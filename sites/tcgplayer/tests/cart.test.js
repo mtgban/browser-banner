@@ -23,14 +23,14 @@ const stashed = (it) => it.stash().items.map((s) => CARDS[s.sku].productName);
 const SET_ASIDE = ["Llanowar Elves", "Giant Growth", "Lightning Bolt"];
 
 describe("the cart", () => {
-  test("puts Only this seller in a row above each package's Remove all items and Save all items, and back after a redraw", async () => {
+  test("puts Only this seller in a row below each package's Remove all items and Save all items, and back after a redraw", async () => {
     const it = mountCart();
     expect(it.buttons()).toBe(3);
     for (const b of it.doc.querySelectorAll(".ban-only")) {
       expect(b.textContent).toBe("Only this seller");
       expect(b.parentElement.className).toBe("ban-row");
       expect(b.parentElement.firstElementChild).toBe(b);
-      expect([...b.parentElement.nextElementSibling.children].map((c) => c.textContent)).toEqual(["Remove all items", "Save all items"]);
+      expect([...b.parentElement.previousElementSibling.children].map((c) => c.textContent)).toEqual(["Remove all items", "Save all items"]);
     }
     it.only("Seller A").parentElement.remove();
     await it.settle(600);
@@ -301,7 +301,7 @@ describe("Consolidate", () => {
     expect(it.doc.querySelectorAll(".ban-consolidate").length).toBe(1);
     expect(it.consolidate().closest("article").getAttribute("data-testid")).toBe("packageContainerFor-TCGplayer Direct");
     expect([...it.consolidate().parentElement.children].map((c) => c.textContent)).toEqual(["Only this seller", "Consolidate"]);
-    expect(it.consolidate().parentElement.nextElementSibling.className).toBe("all-items-actions");
+    expect(it.consolidate().parentElement.previousElementSibling.className).toBe("all-items-actions");
   });
 
   test("moves every other item into Direct from its own seller at its price, and sets aside what Direct has none of", async () => {

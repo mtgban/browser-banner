@@ -520,9 +520,9 @@
   {
     "guard": "a redraw gets its button back",
     "file": "src/cartpage.js",
-    "find": "if (above && above.classList.contains(\"ban-row\")) {",
+    "find": "if (below && below.classList.contains(\"ban-row\")) {",
     "replace": "if (document.querySelector(\".ban-row\")) {",
-    "expectFailing": "puts Only this seller in a row above each package's Remove all items and Save all items, and back after a redraw"
+    "expectFailing": "puts Only this seller in a row below each package's Remove all items and Save all items, and back after a redraw"
   },
   {
     "guard": "one run at a time",
