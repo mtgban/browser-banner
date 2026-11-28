@@ -1,0 +1,73 @@
+// Cuts a fixture from one of Hareruya's pages, given as a parsed document:
+// the order list, or an order. What the scripts read stays, renumbered and
+// redated; the account's name, addresses, payment and delivery go. Plain
+// script, so a page can run it as it is.
+
+globalThis.HACUT = (function () {
+  "use strict";
+
+  // Made-up dates, newest first, as the English pages print them.
+  var DATES = ["11/21/2026", "11/19/2026", "10/26/2026", "10/13/2026", "05/26/2026", "05/05/2026", "05/06/2023", "10/21/2019", "10/15/2019", "10/09/2019"];
+
+  // tidy drops the indentation and blank lines, which the page has plenty
+  // of and the scripts never read.
+  function tidy(html) {
+    return html.replace(/^[ \t]+/gm, "").replace(/\n{2,}/g, "\n");
+  }
+
+  function id(n) {
+    return String(1000001 + n);
+  }
+
+  function number(n) {
+    return String(9000001 + n).padStart(8, "0");
+  }
+
+  // list keeps the list and its count, every order renumbered and redated.
+  function list(doc) {
+    var ul = doc.querySelector("ul.ec-orderHistory__list");
+    var count = doc.querySelector(".navipage_.top_");
+    var n = 0;
+    Array.prototype.forEach.call(ul.children, function (entry) {
+      if (entry.classList.contains("ec-orderHistory__list__item--th")) {
+        return;
+      }
+      entry.querySelectorAll("a[href]").forEach(function (a) {
+        a.setAttribute("href", "https://www.hareruyamtg.com/en/mypage/shopping_history/detail/" + id(n));
+      });
+      entry.querySelector(".ec-orderHistory__list__item__id a").textContent = number(n);
+      entry.querySelector(".ec-orderHistory__list__item__date .ec-orderHistory__list__item__content__rightSideInSp").textContent = DATES[n % DATES.length];
+      entry.querySelectorAll("img[src]").forEach(function (img) {
+        img.setAttribute("src", "/en/assets/img/sys_en/" + img.getAttribute("src").split("/").pop().replace(/_\w{4}\.gif$/, ".gif"));
+      });
+      n++;
+    });
+    return tidy('<div id="main_middle">\n' + count.outerHTML + "\n" + ul.outerHTML + "\n</div>\n");
+  }
+
+  // order keeps its heading table, progress picture, items and totals, as
+  // order n of the list.
+  function order(doc, n) {
+    var head = doc.querySelector("table.formdetail_.order_");
+    head.querySelectorAll("tr").forEach(function (tr) {
+      var label = tr.querySelector("th").textContent.trim();
+      var td = tr.querySelector("td");
+      if (label === "Order ID") {
+        td.textContent = number(n);
+      } else if (td.textContent.trim()) {
+        td.textContent = DATES[n % DATES.length];
+      }
+    });
+    var img = doc.querySelector(".processimage_ img");
+    var status = img ? img.getAttribute("src").split("/").pop() : "";
+    var parts = [
+      head.outerHTML,
+      '<div class="rightfloat_ processimage_"><img src="/en/assets/img/sys_en/' + status + '"></div>',
+      doc.querySelector("table.formlist_.goodslist_").outerHTML,
+      doc.querySelector("table.formdetail_.sales_").outerHTML,
+    ];
+    return tidy('<div id="main_middle">\n' + parts.join("\n") + "\n</div>\n");
+  }
+
+  return { list: list, order: order, id: id, number: number };
+})();

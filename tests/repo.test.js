@@ -27,6 +27,7 @@ const HOSTS = {
   tcgplayer: ["store.tcgplayer.com", "www.tcgplayer.com"],
   manapool: ["manapool.com"],
   starcitygames: ["starcitygames.com"],
+  hareruya: ["www.hareruyamtg.com"],
 };
 
 describe("the manifest", () => {
@@ -127,12 +128,12 @@ describe("the sites", () => {
     // for another's.
     const touching = files("core")
       .filter((path) => path.endsWith(".js"))
-      .filter((path) => /\b(MKM|CKB|TCGB|MPB|SCGB)\b/.test(read(path)) || /globalThis\.(?!BAN\b)\w+/.test(read(path)));
+      .filter((path) => /\b(MKM|CKB|TCGB|MPB|SCGB|HAB)\b/.test(read(path)) || /globalThis\.(?!BAN\b)\w+/.test(read(path)));
     expect(touching).toEqual([]);
   });
 
   test("core names no store", () => {
-    const names = [...Object.values(HOSTS).flat().map((host) => host.replace(/^(www|store)\./, "")), "Cardmarket", "Card Kingdom", "TCGplayer", "ManaPool", "Mana Pool", "Star City Games"];
+    const names = [...Object.values(HOSTS).flat().map((host) => host.replace(/^(www|store)\./, "")), "Cardmarket", "Card Kingdom", "TCGplayer", "ManaPool", "Mana Pool", "Star City Games", "Hareruya"];
     const naming = files("core").flatMap((path) => names.filter((name) => read(path).includes(name)).map((name) => path + " names " + name));
     expect(naming).toEqual([]);
   });

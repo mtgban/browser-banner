@@ -17,6 +17,7 @@ upload. There is no build step: the repository's root is the extension.
 | TCGplayer | `store.tcgplayer.com`, `www.tcgplayer.com` | TCG | `TCGB` | [`sites/tcgplayer`](sites/tcgplayer/SPECIFICATIONS.md) |
 | ManaPool | `manapool.com` | MP | `MPB` | [`sites/manapool`](sites/manapool/SPECIFICATIONS.md) |
 | Star City Games | `starcitygames.com` | SCG | `SCGB` | [`sites/starcitygames`](sites/starcitygames/SPECIFICATIONS.md) |
+| Hareruya | `www.hareruyamtg.com` | HA | `HAB` | [`sites/hareruya`](sites/hareruya/SPECIFICATIONS.md) |
 
 | | Order history | One order | Carts and lists |
 |---|---|---|---|
@@ -25,6 +26,7 @@ upload. There is no build step: the repository's root is the extension.
 | TCGplayer | orders | CSV, Send to BAN | the cart: *Only this seller*, *Consolidate*, *Put back* |
 | ManaPool | orders | an order or a package: CSV, Send to BAN | the cart: *Remove seller*, *Only this seller*, *Put back* |
 | Star City Games | orders | CSV, Send to BAN | |
+| Hareruya | orders | CSV, Send to BAN | |
 
 ## 2. What it asks for
 
@@ -38,7 +40,8 @@ TCGplayer's cart, which asks the store's cart service and catalogue
 (`mpgateway.tcgplayer.com`, `mp-search-api.tcgplayer.com`) as its own page
 does, and two public files read
 without it: Card Kingdom's price list and the exchange rates Cardmarket's
-prices are converted by. Nothing is posted to mtgban from here (section 7).
+and Hareruya's prices are converted by. Nothing is posted to mtgban from
+here (section 7).
 Four things change something at a store, each on a click: *Update price* on
 Card Kingdom's sell cart, the order range TCGplayer keeps in its session, put
 back after a walk, and ManaPool's and TCGplayer's carts. What is kept between
@@ -114,10 +117,10 @@ The upload needs mtgban's session, and its cookie is not sent on a request
 made from another site. So the rows go to a page of mtgban's own,
 `/upload/handoff`, opened by the visitor's click, and that page uploads them.
 It takes a list only from the sites in mtgban-website's `handoff_origins`,
-which lists all five.
+so a store's origin has to be listed there for its Send to BAN to work.
 
 Each game has its own deployment (`core/handoff.js`, `HOSTS`); Magic's is
-`mtgban.com`. Cardmarket sends every game it and BAN share; the other four
+`mtgban.com`. Cardmarket sends every game it and BAN share; the other five
 send Magic alone.
 
 **By message**, every store but ManaPool. The click opens the tab, with

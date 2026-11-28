@@ -12,6 +12,7 @@ on the stores' pages, each with its own panel.
 | TCGplayer | [`sites/tcgplayer`](sites/tcgplayer) | the order history, an order to send, and the cart |
 | ManaPool | [`sites/manapool`](sites/manapool) | the order history, an order or a package to send, and the cart by seller |
 | Star City Games | [`sites/starcitygames`](sites/starcitygames) | the order history, and an order to send |
+| Hareruya | [`sites/hareruya`](sites/hareruya) | the order history, and an order to send |
 
 Each store's own README says what it does there; its SPECIFICATIONS.md
 says what is known about the store's markup.
