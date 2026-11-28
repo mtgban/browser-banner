@@ -22,7 +22,7 @@
   product id, so every card resolves to its exact printing.
 
 On your cart (`www.tcgplayer.com/cart`) it adds one button to each seller's
-package, in a row above *Remove all items* and *Save all items*:
+package, in a row below *Remove all items* and *Save all items*:
 
 - **Only this seller** takes every other seller's items out of the cart and
   keeps them, each with its seller and price, so only that seller is left to

@@ -1,4 +1,4 @@
-// The content script on TCGplayer's cart: Only this seller in a row above
+// The content script on TCGplayer's cart: Only this seller in a row below
 // each package's Remove all items and Save all items, Consolidate
 // beside it on Direct's, and Put back on the panel.
 //
@@ -455,12 +455,12 @@ globalThis.TCGB = globalThis.TCGB || {};
     }
 
     // buttons puts a row with Only this seller, and Consolidate on Direct's,
-    // above each package's own actions, where TCGplayer's redraw has not
+    // below each package's own actions, where TCGplayer's redraw has not
     // left one already.
     function buttons() {
       TCGB.packages(document).forEach(function (pkg) {
-        var above = pkg.actions.previousElementSibling;
-        if (above && above.classList.contains("ban-row")) {
+        var below = pkg.actions.nextElementSibling;
+        if (below && below.classList.contains("ban-row")) {
           return;
         }
         var row = document.createElement("div");
@@ -481,7 +481,7 @@ globalThis.TCGB = globalThis.TCGB || {};
           merge.addEventListener("click", consolidate);
           row.appendChild(merge);
         }
-        pkg.actions.parentNode.insertBefore(row, pkg.actions);
+        pkg.actions.parentNode.insertBefore(row, pkg.actions.nextSibling);
       });
     }
 
