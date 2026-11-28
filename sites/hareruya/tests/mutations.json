@@ -1,0 +1,282 @@
+[
+  {
+    "guard": "a date is a day of its month",
+    "file": "src/read.js",
+    "find": "return date.month >= 1 && date.month <= 12 && date.day >= 1 && date.day <= BAN.daysIn(date.year, date.month) ? date : null;",
+    "replace": "return date;",
+    "expectFailing": "a date is month, day and year, and a day of that month"
+  },
+  {
+    "guard": "yen is whole and grouped by thousands",
+    "file": "src/read.js",
+    "find": "var WHOLE = \"(\\\\d{1,3}(?:,\\\\d{3})+|\\\\d+)\";",
+    "replace": "var WHOLE = \"([\\\\d.,]+)\";",
+    "expectFailing": "yen and points are whole numbers, grouped or not"
+  },
+  {
+    "guard": "a status picture it does not know is no status",
+    "file": "src/read.js",
+    "find": "return m && HAB.STATUSES[m[1]] ? HAB.STATUSES[m[1]] : \"\";",
+    "replace": "return m ? HAB.STATUSES[m[1]] || \"Shipped\" : \"\";",
+    "expectFailing": "a status is the progress picture's, and none for a picture it does not know"
+  },
+  {
+    "guard": "a page with no list is refused",
+    "file": "src/read.js",
+    "find": "if (!list) {\n      throw new Error(HAB.NO_LIST);",
+    "replace": "if (!list) {\n      return { orders: [], unreadable: 0, count: 0 };",
+    "expectFailing": "a page with no list says to sign in and saves nothing"
+  },
+  {
+    "guard": "an order with no page, number or date is counted",
+    "file": "src/read.js",
+    "find": "if (!id || !/^\\d+$/.test(number) || !date) {",
+    "replace": "if (!id) {",
+    "expectFailing": "counts an order with no page, number or date"
+  },
+  {
+    "guard": "an order's page is the order asked for",
+    "file": "src/read.js",
+    "find": "(number && head[\"Order ID\"] !== number)",
+    "replace": "false",
+    "expectFailing": "is refused with no order on it, or another order than the one asked for"
+  },
+  {
+    "guard": "a total not known is said",
+    "file": "src/read.js",
+    "find": "order.why = order.why || \"a total headed \" + label;",
+    "replace": "",
+    "expectFailing": "says which total it does not know, or cannot read"
+  },
+  {
+    "guard": "a total that does not read is said",
+    "file": "src/read.js",
+    "find": "order.why = order.why || label + \" does not read\";",
+    "replace": "",
+    "expectFailing": "says which total it does not know, or cannot read"
+  },
+  {
+    "guard": "a count that does not read is unknown",
+    "file": "src/read.js",
+    "find": "quantity: /^\\d+$/.test(q) ? Number(q) : null,",
+    "replace": "quantity: Number(q) || 0,",
+    "expectFailing": "keeps a line whose count or amount does not read, as unknown"
+  },
+  {
+    "guard": "a canceled order came to nothing",
+    "file": "src/history.js",
+    "find": "if (order.status === HAB.CANCELED) {\n      return { items: 0, postage: 0, fee: 0, points: 0, total: 0 };\n    }",
+    "replace": "",
+    "expectFailing": "a canceled order came to nothing"
+  },
+  {
+    "guard": "a missing total leaves the amounts empty",
+    "file": "src/history.js",
+    "find": "return { why: \"no \" + NEEDED[i] + \" total\" };",
+    "replace": "continue;",
+    "expectFailing": "leaves the amounts empty where the totals do not add up, or one is missing"
+  },
+  {
+    "guard": "the lines must come to the item total",
+    "file": "src/history.js",
+    "find": "if (sum !== t.items) {",
+    "replace": "if (false) {",
+    "expectFailing": "leaves the amounts empty, and says why, for an order whose lines do not add up"
+  },
+  {
+    "guard": "the totals must add up",
+    "file": "src/history.js",
+    "find": "if (t.items + t.postage + t.fee - t.points !== t.total) {",
+    "replace": "if (false) {",
+    "expectFailing": "leaves the amounts empty where the totals do not add up, or one is missing"
+  },
+  {
+    "guard": "an unreadable line leaves the amounts empty",
+    "file": "src/history.js",
+    "find": "return { why: \"a line does not read\" };",
+    "replace": "continue;",
+    "expectFailing": "leaves the amounts empty where the totals do not add up, or one is missing"
+  },
+  {
+    "guard": "Japanese markers are the list's English",
+    "file": "src/split.js",
+    "find": "words.push(TREATMENTS.hasOwnProperty(w) ? TREATMENTS[w] : w);",
+    "replace": "words.push(w);",
+    "expectFailing": "writes each Japanese treatment as the list's English does"
+  },
+  {
+    "guard": "a stamped promo is a promo pack's",
+    "file": "src/split.js",
+    "find": "\"プロモスタンプ付\": \"Promo Pack\",",
+    "replace": "\"プロモスタンプ付\": \"Promo Stamped\",",
+    "expectFailing": "reads a stamped promo as a promo pack's, in either language"
+  },
+  {
+    "guard": "a planeswalker-symbol reprint is The List",
+    "file": "src/split.js",
+    "find": "out.set = \"The List\";",
+    "replace": "out.set = g;",
+    "expectFailing": "files a reprint with the planeswalker symbol under The List, by its own set and number"
+  },
+  {
+    "guard": "a promo mark names no set",
+    "file": "src/split.js",
+    "find": "} else if (!MARKS[g]) {",
+    "replace": "} else {",
+    "expectFailing": "takes a promo's set from its parentheses where the brackets hold only the promo mark"
+  },
+  {
+    "guard": "a promo suffix is the promo set",
+    "file": "src/split.js",
+    "find": "return coded[2] === \"P\" ? \"P\" + coded[1] : coded[1];",
+    "replace": "return coded[1];",
+    "expectFailing": "reads a promo set's suffix as its promo set, and any other as the set's own"
+  },
+  {
+    "guard": "an etched foil is etched",
+    "file": "src/split.js",
+    "find": "out.finish = \"Etched\";\n      words.push(\"Etched\");",
+    "replace": "out.finish = \"Foil\";",
+    "expectFailing": "tells a special foil, and an etched one, from a plain foil"
+  },
+  {
+    "guard": "the first name names the card",
+    "file": "src/split.js",
+    "find": "out.name = names.length ? names[0] : \"\";",
+    "replace": "out.name = names.join(\" // \");",
+    "expectFailing": "names a card by its first face, or by the first of two names"
+  },
+  {
+    "guard": "the colour and rarity are left out",
+    "file": "src/split.js",
+    "find": "var rest = t.replace(RARITY, \" \")",
+    "replace": "var rest = t",
+    "expectFailing": "leaves out the colour and rarity, with or without a space before them"
+  },
+  {
+    "guard": "a number after the name is read",
+    "file": "src/split.js",
+    "find": "if (!number && /^\\d+$/.test(rest.split(\" \")[0])) {",
+    "replace": "if (false) {",
+    "expectFailing": "reads the number after the name where the page puts it there"
+  },
+  {
+    "guard": "Japanese left over is said",
+    "file": "src/split.js",
+    "find": "out.unread = JAPANESE.test(out.variant) || JAPANESE.test(out.set) || JAPANESE.test(out.name);",
+    "replace": "out.unread = false;",
+    "expectFailing": "keeps a word it does not know, and says so"
+  },
+  {
+    "guard": "a row with no copies is left out",
+    "file": "src/order.js",
+    "find": "if (row.quantity === 0) {\n        left.none++;\n        return;\n      }",
+    "replace": "",
+    "expectFailing": "leave out a row with no copies, and an unreadable one, and count each"
+  },
+  {
+    "guard": "a row with no name is left out",
+    "file": "src/order.js",
+    "find": "if (!row.quantity || row.yen === null || !card.name) {",
+    "replace": "if (!row.quantity || row.yen === null) {",
+    "expectFailing": "leave out a row with no copies, and an unreadable one, and count each"
+  },
+  {
+    "guard": "a copy's price is the row's over its count",
+    "file": "src/order.js",
+    "find": "var each = row.yen / row.quantity;",
+    "replace": "var each = row.yen;",
+    "expectFailing": "price a copy at its row's total over its count, to the sen where it does not part evenly"
+  },
+  {
+    "guard": "yen is converted, not sent as dollars",
+    "file": "src/rates.js",
+    "find": "return rate ? Math.round((yen * 100) / rate) : null;",
+    "replace": "return Math.round(yen * 100);",
+    "expectFailing": "leave the price empty, and say so, when there is no rate"
+  },
+  {
+    "guard": "the rate is a positive number",
+    "file": "src/rates.js",
+    "find": "return typeof quoted === \"number\" && isFinite(quoted) && quoted > 0 ? quoted : null;",
+    "replace": "return quoted || null;",
+    "expectFailing": "take a rate only where the feed quotes the yen as a positive number"
+  },
+  {
+    "guard": "a canceled order has no cards to send",
+    "file": "src/page.js",
+    "find": "if (found.status === HAB.CANCELED) {",
+    "replace": "if (false) {",
+    "expectFailing": "are none of a canceled order's"
+  },
+  {
+    "guard": "the list is read until it holds every order",
+    "file": "src/page.js",
+    "find": "if (!past && short && added > 0) {",
+    "replace": "if (false) {",
+    "expectFailing": "reads the list page by page until it has every order the list holds"
+  },
+  {
+    "guard": "a walk short of the list's count saves nothing",
+    "file": "src/page.js",
+    "find": "if (!past && short) {\n            throw",
+    "replace": "if (false) {\n            throw",
+    "expectFailing": "a page that adds no order, short of the list's count, fails and saves nothing"
+  },
+  {
+    "guard": "a count that does not read saves nothing",
+    "file": "src/page.js",
+    "find": "var short = got.count === null || read + unreadable < got.count;",
+    "replace": "var short = got.count !== null && read + unreadable < got.count;",
+    "expectFailing": "a list whose count does not read fails and saves nothing, unless the range ends first"
+  },
+  {
+    "guard": "an order older than the range ends the read",
+    "file": "src/page.js",
+    "find": "if (!past && short && added > 0) {",
+    "replace": "if (short && added > 0) {",
+    "expectFailing": "a year opens only its own orders, and stops at the first older one"
+  },
+  {
+    "guard": "recent days count back from today",
+    "file": "src/page.js",
+    "find": "if (c.days ? day(o.date) < day(since) : c.year !== null && o.date.year < c.year) {",
+    "replace": "if (c.year !== null && o.date.year < c.year) {",
+    "expectFailing": "recent days are counted back from today"
+  },
+  {
+    "guard": "an order not on its page is counted",
+    "file": "src/page.js",
+    "find": "unreadable++;\n          }\n          return next(i + 1);",
+    "replace": "}\n          return next(i + 1);",
+    "expectFailing": "leaves out an order whose page is not the order, and says so"
+  },
+  {
+    "guard": "requests are paced",
+    "file": "src/page.js",
+    "find": "return (asked++ ? HAB.after(HAB.PACE) : Promise.resolve()).then(function () {",
+    "replace": "return Promise.resolve().then(function () {",
+    "expectFailing": "waits PACE before each request after the first"
+  },
+  {
+    "guard": "Escape stops the read",
+    "file": "src/page.js",
+    "find": "if (run) {\n          run = null;\n          panel.busy(false);",
+    "replace": "if (false) {",
+    "expectFailing": "Escape stops the read, and nothing is saved"
+  },
+  {
+    "guard": "nothing read is a failure",
+    "file": "src/page.js",
+    "find": "if (!done.rows.length && (done.unreadable || (n && !read))) {",
+    "replace": "if (false) {",
+    "expectFailing": "every order unreadable fails rather than saying there are none"
+  },
+  {
+    "guard": "the history shows on the English list alone",
+    "file": "src/page.js",
+    "find": "if (path === \"/en/mypage/shopping_history\") {",
+    "replace": "if (/shopping_history$/.test(path)) {",
+    "expectFailing": "shows on the order list alone, with the year picked"
+  }
+]
