@@ -206,8 +206,8 @@
 
   // cart is the cart's panel, two buttons in each seller's row, Remove
   // seller and Only this seller, which sets every other seller's items
-  // aside for Put back, Remove above each item's Save for later, and a
-  // reminder beside each Tracked shipping option.
+  // aside for Put back or Clear, Remove above each item's Save for later,
+  // and a reminder beside each Tracked shipping option.
   function cart() {
     var panel = MPB.panel();
     var run = null;
@@ -218,6 +218,12 @@
     back.textContent = "Put back";
     panel.actions.appendChild(back);
 
+    var forget = document.createElement("button");
+    forget.type = "button";
+    forget.className = "ban-go ban-clear";
+    forget.textContent = "Clear";
+    panel.actions.appendChild(forget);
+
     function stashed() {
       return MPB.stash().items.length;
     }
@@ -225,9 +231,10 @@
     function idle() {
       var n = stashed();
       back.disabled = !n;
-      panel.word(n ? plural(n, "item", "items") + " set aside" : "");
+      forget.disabled = back.disabled;
+      panel.word(n ? n + " in stash" : "");
       panel.hint(n
-        ? "Put back the items Only this seller set aside, from the sellers they came from"
+        ? "Put back what is in stash, from the sellers it came from; Clear forgets it"
         : "Beside each seller: Remove seller, or Only this seller to set the others aside; on each item: Remove");
     }
 
@@ -389,7 +396,23 @@
       });
     }
 
+    // clearStash forgets what is set aside, once asked, and leaves the cart
+    // as it is.
+    function clearStash() {
+      var n = stashed();
+      if (!n || !window.confirm("Forget the " + plural(n, "item", "items") +
+        " in stash? The cart is left as it is.")) {
+        return;
+      }
+      MPB.keepStash({ items: [] });
+      panel.clear();
+      idle();
+      panel.mark("done");
+      panel.recap("Cleared " + plural(n, "item", "items") + " from stash");
+    }
+
     back.addEventListener("click", putBack);
+    forget.addEventListener("click", clearStash);
     idle();
 
     // saveOf is an item's own Save for later, or null.

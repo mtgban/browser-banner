@@ -163,7 +163,7 @@ describe("the cart", () => {
       ["inv-4", 1, "Seller C", "Pyrrhic Revival", "Eventide", "Foil LP"],
     ]);
     expect(it.tip()).toBe("Set aside 3 items from 2 other sellers; only Seller B is left to check out");
-    expect(it.word()).toBe("3 items set aside");
+    expect(it.word()).toBe("3 in stash");
     expect(it.back().disabled).toBe(false);
   });
 
@@ -204,8 +204,63 @@ describe("the cart", () => {
 
   test("what was set aside is still there on coming back to the cart", () => {
     const it = mountCart({ stash: { items: [{ entry: { inventoryId: "inv-9", quantitySelected: 2 }, seller: { slug: "s", name: "Seller Z" }, item: { name: "X" } }] } });
-    expect(it.word()).toBe("1 item set aside");
+    expect(it.word()).toBe("1 in stash");
     expect(it.back().disabled).toBe(false);
+  });
+
+  test("Clear forgets what is in stash once asked, and leaves the cart alone", async () => {
+    const it = mountCart();
+    it.press("Seller B", "Only this seller");
+    await it.settle(500);
+    const asks = [];
+    it.window.confirm = (text) => (asks.push(text), true);
+    expect(it.tip()).toBe("Set aside 3 items from 2 other sellers; only Seller B is left to check out");
+    expect(it.clear().disabled).toBe(false);
+    it.clear().click();
+    expect(asks).toEqual(["Forget the 3 items in stash? The cart is left as it is."]);
+    expect(it.stash()).toBe(null);
+    expect(it.names()).toEqual(["Alloy Myr"]);
+    expect(it.stored()).toEqual(["inv-3"]);
+    expect(it.word()).toBe("");
+    expect(it.tip()).toBe("Cleared 3 items from stash");
+    expect(it.done()).toBe(true);
+    expect(it.back().disabled).toBe(true);
+    expect(it.clear().disabled).toBe(true);
+  });
+
+  test("Clear after a Put back still waiting on the sync leaves what it wrote in the cart", async () => {
+    const it = mountCart({ noSync: true });
+    it.press("Seller B", "Only this seller");
+    await it.settle(500);
+    it.back().click();
+    await it.settle(500);
+    const asks = [];
+    it.window.confirm = (text) => (asks.push(text), true);
+    it.clear().click();
+    expect(asks).toEqual(["Forget the 3 items in stash? The cart is left as it is."]);
+    expect(it.stash()).toBe(null);
+    expect(it.stored().sort()).toEqual(["inv-1", "inv-2", "inv-3", "inv-4"]);
+  });
+
+  test("Clear keeps the stash when the question is turned down", () => {
+    const stash = { items: [{ entry: { inventoryId: "inv-9", quantitySelected: 2 }, seller: { slug: "s", name: "Seller Z" }, item: { name: "X" } }] };
+    const it = mountCart({ stash });
+    it.window.confirm = () => false;
+    it.clear().click();
+    expect(it.stash()).toEqual(stash);
+    expect(it.word()).toBe("1 in stash");
+    expect(it.clear().disabled).toBe(false);
+  });
+
+  test("Clear is off with nothing in stash, and while a run goes", async () => {
+    expect(mountCart().clear().disabled).toBe(true);
+    const it = mountCart({ noSync: true });
+    it.press("Seller B", "Only this seller");
+    await it.settle(500);
+    it.back().click();
+    expect(it.clear().disabled).toBe(true);
+    await it.settle(500);
+    expect(it.clear().disabled).toBe(false);
   });
 
   test("an item ManaPool does not take out stops the run and says which", async () => {
