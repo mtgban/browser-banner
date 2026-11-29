@@ -13,7 +13,7 @@ CSV, one line per order. On an order, `/settings/orders/<id>`, it sends the
 order's cards to BAN or saves them as CSV, and on one of its packages,
 `/settings/orders/suborder/<id>`, that seller's alone (section 6). In the
 cart, `/cart`, each seller gets Remove seller and Only this seller, and the
-panel puts back what Only this seller set aside (section 5).
+panel puts back or clears what Only this seller set aside (section 5).
 
 ## 2. The buyer API
 
@@ -156,6 +156,10 @@ Where they do not fit beside the name they wrap under it.
   sync dropped is named, with its seller, as no longer listed. With no sync
   in 15 seconds (the page out of focus), the set-aside list is kept and
   Put back says so.
+- **Clear**, in red beside it, forgets what is set aside once the visitor
+  says yes to the browser's question, and leaves the cart as it is. Both
+  are off while nothing is set aside or a run goes, and the panel counts
+  what is set aside as "in stash", as TCGplayer's does.
 
 - **Remove**, a red link on a line of its own above each item's *Save for
   later*, at the right, takes that item alone out the same way. The line
