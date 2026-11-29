@@ -459,7 +459,7 @@ globalThis.TCGB = globalThis.TCGB || {};
     function clearStash() {
       var n = TCGB.stash().items.length;
       if (!n || !window.confirm("Forget the " + plural(n, "item", "items") +
-        " in stash? They stay out of the cart.")) {
+        " in stash? The cart is left as it is.")) {
         return;
       }
       TCGB.keepStash({ items: [] });
