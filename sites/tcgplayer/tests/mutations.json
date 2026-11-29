@@ -611,8 +611,8 @@
   {
     "guard": "consigned stock is counted past Direct's cap",
     "file": "src/cart.js",
-    "find": "        if (!q.isConsignment) {\n          n = Math.min(n, free);",
-    "replace": "        if (true) {\n          n = Math.min(n, free);",
+    "find": "        if (!q.isConsignment) {\n          n = Math.min(n, free[g.sku]);",
+    "replace": "        if (true) {\n          n = Math.min(n, free[g.sku]);",
     "expectFailing": "counts consigned stock past Direct's cap, as the page does"
   },
   {
@@ -653,16 +653,16 @@
   {
     "guard": "Direct's cap holds seller by seller, not only in total",
     "file": "src/cart.js",
-    "find": "        if (!q.isConsignment) {\n          n = Math.min(n, free);\n        }\n",
+    "find": "        if (!q.isConsignment) {\n          n = Math.min(n, free[g.sku]);\n        }\n",
     "replace": "",
     "expectFailing": "asks sellers not on consignment for no more than Direct's cap, and consigned ones for the rest"
   },
   {
     "guard": "what Direct already ships counts against its free stock",
     "file": "src/cart.js",
-    "find": "return q.isConsignment ? n : n - held(q);",
+    "find": "return item.sku === g.sku && item.isDirect && !item.isConsignment ? n - item.quantity : n;",
     "replace": "return n;",
-    "expectFailing": "counts what Direct already ships of a card against its room"
+    "expectFailing": "counts every copy Direct already ships of a card against its room, from sellers listed at other prices too"
   },
   {
     "guard": "a seller is asked for no more than its listing has",
@@ -670,5 +670,26 @@
     "find": "var n = Math.min(left, q.quantity - held(q));",
     "replace": "var n = left;",
     "expectFailing": "takes from the item's own seller first, then from other Direct sellers"
+  },
+  {
+    "guard": "Direct's room counts copies from sellers the answer does not list",
+    "file": "src/cart.js",
+    "find": "return item.sku === g.sku && item.isDirect && !item.isConsignment ? n - item.quantity : n;",
+    "replace": "return item.sku === g.sku && item.isDirect && !item.isConsignment && d.sellers.some(function (q) { return q.sellerId === item.sellerId; }) ? n - item.quantity : n;",
+    "expectFailing": "counts every copy Direct already ships of a card against its room, from sellers listed at other prices too"
+  },
+  {
+    "guard": "a consigned copy in Direct leaves its room alone",
+    "file": "src/cart.js",
+    "find": "&& item.isDirect && !item.isConsignment ? n - item.quantity : n;",
+    "replace": "&& item.isDirect ? n - item.quantity : n;",
+    "expectFailing": "a consigned copy Direct ships does not count against its room"
+  },
+  {
+    "guard": "Direct's room for a card is shared by its prices",
+    "file": "src/cart.js",
+    "find": "if (!(g.sku in free)) {",
+    "replace": "if (true) {",
+    "expectFailing": "shares Direct's room for a card between the prices it is at"
   }
 ]

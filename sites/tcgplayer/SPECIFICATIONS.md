@@ -496,7 +496,12 @@ per card and price: `sellerQuantities`, each Direct seller's `{sellerId,
 quantity, isConsignment}` at that price, and `directInventoryAvailable`. The
 page counts what Direct can ship as the sellers' quantities not on
 consignment, no more than `directInventoryAvailable`, and the consigned ones
-on top. A seller named in `nonDirectSellersInCart` is left out of the
+on top. `directInventoryAvailable` is the card's, the same at every price
+asked (43 at five prices of one card, 3 at two of another), and counts what
+Direct's package already holds of the card from any seller: a cart holding
+3 of a card in Direct, listed at $0.39 by two sellers, had no room for a
+fourth from the sellers listed at $0.40, and an add of it with `isDirect:
+true` came in as not Direct (read 2026-11-28). A seller named in `nonDirectSellersInCart` is left out of the
 answer, so the extension names none. A listing's quantity counts what the
 cart already holds of it. A seller's listing can ship by Direct and still be
 in the cart as not Direct, when it was added with `isDirect: false`; adding
@@ -533,7 +538,10 @@ is in the cart. For each card and price it plans Direct listings for as
 many as the cart holds there, Direct's and the others together, no more
 than Direct can ship: from the non-Direct items' own sellers first, then
 the other Direct sellers, each no more than its listing has beyond what
-Direct's package already holds of it. Then it keeps every non-Direct item
+Direct's package already holds of it. What Direct can ship of a card is its
+`directInventoryAvailable` less every copy not on consignment Direct's
+package holds of the card, at any price, and a card at two prices shares
+it. Then it keeps every non-Direct item
 set aside, as Only this seller does, takes them out in one `bulkdelete`,
 adds the plan in one `bulkadd`, and reads the cart again. What Direct
 gained of a card at a price comes off the set-aside list; the rest stays

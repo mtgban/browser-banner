@@ -173,10 +173,11 @@ globalThis.TCGB = globalThis.TCGB || {};
   // directStock's answer: for each card and price a non-Direct item is at,
   // Direct listings for as many as its non-Direct items there come to, from
   // their own sellers first: each seller no more than its listing has beyond
-  // what Direct's package holds of it, and those not on consignment
-  // together no more than Direct's free stock less what the package holds
-  // of theirs. Each add is { sku, sellerId, quantity, price, isDirect: true,
-  // customListingKey: null }.
+  // what Direct's package holds of it, and those not on consignment no more
+  // than Direct's free stock of the card. That stock is the card's at every
+  // price, so it is less every copy not on consignment the package holds of
+  // the card, and is shared by the card's prices. Each add is { sku,
+  // sellerId, quantity, price, isDirect: true, customListingKey: null }.
   TCGB.directPlan = function (items, stock) {
     var groups = {};
     var order = [];
@@ -192,11 +193,17 @@ globalThis.TCGB = globalThis.TCGB || {};
       groups[key][item.isDirect ? "direct" : "others"].push(item);
     });
     var adds = [];
+    var free = {};
     order.forEach(function (key) {
       var g = groups[key];
       var d = stock[key];
       if (!g.others.length || !d) {
         return;
+      }
+      if (!(g.sku in free)) {
+        free[g.sku] = items.reduce(function (n, item) {
+          return item.sku === g.sku && item.isDirect && !item.isConsignment ? n - item.quantity : n;
+        }, d.free === null ? Infinity : d.free);
       }
       var left = count(g.others);
       var own = g.others.map(function (item) {
@@ -207,9 +214,6 @@ globalThis.TCGB = globalThis.TCGB || {};
           return item.sellerId === q.sellerId;
         }));
       };
-      var free = d.sellers.reduce(function (n, q) {
-        return q.isConsignment ? n : n - held(q);
-      }, d.free === null ? Infinity : d.free);
       var first = d.sellers.filter(function (q) {
         return own.indexOf(q.sellerId) >= 0;
       });
@@ -218,12 +222,12 @@ globalThis.TCGB = globalThis.TCGB || {};
       })).forEach(function (q) {
         var n = Math.min(left, q.quantity - held(q));
         if (!q.isConsignment) {
-          n = Math.min(n, free);
+          n = Math.min(n, free[g.sku]);
         }
         if (n > 0) {
           adds.push({ sku: g.sku, sellerId: q.sellerId, quantity: n, price: g.price, isDirect: true, customListingKey: null });
           left -= n;
-          free -= q.isConsignment ? 0 : n;
+          free[g.sku] -= q.isConsignment ? 0 : n;
         }
       });
     });
