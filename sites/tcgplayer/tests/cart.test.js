@@ -367,6 +367,38 @@ describe("Consolidate", () => {
     expect(it.tip()).toBe("Consolidated 0 cards into Direct; 1 card in stash that Direct has no room for: Lightning Bolt (Near Mint), 1 of 1");
   });
 
+  test("counts every copy Direct already ships of a card against its room, from sellers listed at other prices too", async () => {
+    const three = { ...ITEMS[3], quantity: 3 };
+    const bolt = { ...ITEMS[3], cartItemId: 105, sellerId: 44, sellerKey: "9a9b9c9d", isDirect: false };
+    const it = mountCart({ items: [three, bolt], direct: { "1004-1": { dia: 3, sellers: [seller(44, "9a9b9c9d", 2), seller(55, "5a5b5c5d", 1)] } } });
+    it.consolidate().click();
+    await it.idle();
+    expect(added(it)).toEqual([]);
+    expect(it.lines()).toEqual(["Lightning Bolt 33 x3 Direct"]);
+    expect(it.tip()).toBe("Consolidated 0 cards into Direct; 1 card in stash that Direct has no room for: Lightning Bolt (Near Mint), 1 of 1");
+  });
+
+  test("a consigned copy Direct ships does not count against its room", async () => {
+    const consigned = { ...ITEMS[3], isConsignment: true };
+    const bolt = { ...ITEMS[3], cartItemId: 105, sellerId: 44, sellerKey: "9a9b9c9d", isDirect: false };
+    const it = mountCart({ items: [consigned, bolt], direct: { "1004-1": { dia: 1, sellers: [seller(44, "9a9b9c9d", 1)] } } });
+    it.consolidate().click();
+    await it.idle();
+    expect(added(it)).toEqual([["44 x1 Direct"]]);
+  });
+
+  test("shares Direct's room for a card between the prices it is at", async () => {
+    const dearer = { ...ITEMS[0], cartItemId: 106, sellerId: 66, sellerKey: "6a6b6c6d", quantity: 1, currentPrice: 0.6, savedPrice: 0.6 };
+    const it = mountCart({
+      items: [ITEMS[0], dearer, ITEMS[3]],
+      direct: { "1001-0.5": { dia: 2, sellers: [ELVES] }, "1001-0.6": { dia: 2, sellers: [seller(66, "6a6b6c6d", 1)] } },
+    });
+    it.consolidate().click();
+    await it.idle();
+    expect(added(it)).toEqual([["11 x2 Direct"]]);
+    expect(it.tip()).toBe("Consolidated 2 cards into Direct; 1 card in stash that Direct has no room for: Llanowar Elves (Near Mint), 1 of 1");
+  });
+
   test("takes from the item's own seller first, then from other Direct sellers", async () => {
     const own = mountCart({ items: ELVES_AND_BOLT(), direct: { "1001-0.5": { dia: 10, sellers: [seller(99, "99999999", 5), ELVES] } } });
     own.consolidate().click();
