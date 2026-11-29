@@ -1,0 +1,319 @@
+{
+ "orders": [
+  {
+   "id": 1000001,
+   "code": "20261105test00",
+   "created_at": "2026-11-05T12:00:00.000+01:00",
+   "state": "done",
+   "size": 551,
+   "subtotal_cents": 133093,
+   "subtotal_currency": "USD",
+   "total_cents": 135441,
+   "total_currency": "USD",
+   "buyer_subtotal_cents": 127723,
+   "buyer_subtotal_currency": "EUR",
+   "buyer_total_cents": 129823,
+   "buyer_total_currency": "EUR",
+   "buyer_safeguard_fee_amount_cents": 0,
+   "buyer_safeguard_fee_amount_currency": "USD",
+   "buyer_ct_zero_fee_amount_cents": 0,
+   "buyer_ct_zero_fee_amount_currency": "USD",
+   "order_shipping_method": {
+    "buyer_price_cents": 2100,
+    "buyer_price_currency": "EUR"
+   },
+   "other_user": {
+    "username": "Seller A"
+   }
+  },
+  {
+   "id": 1000002,
+   "code": "20261005test01",
+   "created_at": "2026-10-05T12:00:00.000+01:00",
+   "state": "done",
+   "size": 2091,
+   "subtotal_cents": 946726,
+   "subtotal_currency": "USD",
+   "total_cents": 948073,
+   "total_currency": "USD",
+   "buyer_subtotal_cents": 847246,
+   "buyer_subtotal_currency": "EUR",
+   "buyer_total_cents": 848446,
+   "buyer_total_currency": "EUR",
+   "buyer_safeguard_fee_amount_cents": 0,
+   "buyer_safeguard_fee_amount_currency": "USD",
+   "buyer_ct_zero_fee_amount_cents": 0,
+   "buyer_ct_zero_fee_amount_currency": "USD",
+   "order_shipping_method": {
+    "buyer_price_cents": 1200,
+    "buyer_price_currency": "EUR"
+   },
+   "other_user": {
+    "username": "Seller B"
+   }
+  },
+  {
+   "id": 1000003,
+   "code": "20260521test02",
+   "created_at": "2026-05-21T12:00:00.000+01:00",
+   "state": "done",
+   "size": 419,
+   "subtotal_cents": 191125,
+   "subtotal_currency": "USD",
+   "total_cents": 194611,
+   "total_currency": "USD",
+   "buyer_subtotal_cents": 169406,
+   "buyer_subtotal_currency": "EUR",
+   "buyer_total_cents": 172406,
+   "buyer_total_currency": "EUR",
+   "buyer_safeguard_fee_amount_cents": 0,
+   "buyer_safeguard_fee_amount_currency": "USD",
+   "buyer_ct_zero_fee_amount_cents": 0,
+   "buyer_ct_zero_fee_amount_currency": "USD",
+   "order_shipping_method": {
+    "buyer_price_cents": 3000,
+    "buyer_price_currency": "EUR"
+   },
+   "other_user": {
+    "username": "Seller C"
+   }
+  },
+  {
+   "id": 1000004,
+   "code": "20251230test03",
+   "created_at": "2025-12-30T12:00:00.000+01:00",
+   "state": "done",
+   "size": 1,
+   "subtotal_cents": 12226,
+   "subtotal_currency": "USD",
+   "total_cents": 12915,
+   "total_currency": "USD",
+   "buyer_subtotal_cents": 10514,
+   "buyer_subtotal_currency": "EUR",
+   "buyer_total_cents": 11103,
+   "buyer_total_currency": "EUR",
+   "buyer_safeguard_fee_amount_cents": 0,
+   "buyer_safeguard_fee_amount_currency": "USD",
+   "buyer_ct_zero_fee_amount_cents": 0,
+   "buyer_ct_zero_fee_amount_currency": "USD",
+   "order_shipping_method": {
+    "buyer_price_cents": 589,
+    "buyer_price_currency": "EUR"
+   },
+   "other_user": {
+    "username": "Seller D"
+   }
+  },
+  {
+   "id": 1000005,
+   "code": "20250311test04",
+   "created_at": "2025-03-11T12:00:00.000+01:00",
+   "state": "done",
+   "size": 316,
+   "subtotal_cents": 127725,
+   "subtotal_currency": "USD",
+   "total_cents": 130909,
+   "total_currency": "USD",
+   "buyer_subtotal_cents": 114445,
+   "buyer_subtotal_currency": "EUR",
+   "buyer_total_cents": 117145,
+   "buyer_total_currency": "EUR",
+   "buyer_safeguard_fee_amount_cents": 0,
+   "buyer_safeguard_fee_amount_currency": "USD",
+   "buyer_ct_zero_fee_amount_cents": 0,
+   "buyer_ct_zero_fee_amount_currency": "USD",
+   "order_shipping_method": {
+    "buyer_price_cents": 2700,
+    "buyer_price_currency": "EUR"
+   },
+   "other_user": {
+    "username": "Seller E"
+   }
+  },
+  {
+   "id": 1000006,
+   "code": "20241102test05",
+   "created_at": "2024-11-02T12:00:00.000+01:00",
+   "state": "done",
+   "size": 2681,
+   "subtotal_cents": 564247,
+   "subtotal_currency": "USD",
+   "total_cents": 565523,
+   "total_currency": "USD",
+   "buyer_subtotal_cents": 516883,
+   "buyer_subtotal_currency": "EUR",
+   "buyer_total_cents": 517983,
+   "buyer_total_currency": "EUR",
+   "buyer_safeguard_fee_amount_cents": 0,
+   "buyer_safeguard_fee_amount_currency": "USD",
+   "buyer_ct_zero_fee_amount_cents": 0,
+   "buyer_ct_zero_fee_amount_currency": "USD",
+   "order_shipping_method": {
+    "buyer_price_cents": 1100,
+    "buyer_price_currency": "EUR"
+   },
+   "other_user": {
+    "username": "Seller F"
+   }
+  },
+  {
+   "id": 1000007,
+   "code": "20240115test06",
+   "created_at": "2024-01-15T12:00:00.000+01:00",
+   "state": "done",
+   "size": 19,
+   "subtotal_cents": 19390,
+   "subtotal_currency": "USD",
+   "total_cents": 20305,
+   "total_currency": "USD",
+   "buyer_subtotal_cents": 17035,
+   "buyer_subtotal_currency": "EUR",
+   "buyer_total_cents": 17825,
+   "buyer_total_currency": "EUR",
+   "buyer_safeguard_fee_amount_cents": 0,
+   "buyer_safeguard_fee_amount_currency": "USD",
+   "buyer_ct_zero_fee_amount_cents": 0,
+   "buyer_ct_zero_fee_amount_currency": "USD",
+   "order_shipping_method": {
+    "buyer_price_cents": 790,
+    "buyer_price_currency": "EUR"
+   },
+   "other_user": {
+    "username": "Seller G"
+   }
+  },
+  {
+   "id": 1000008,
+   "code": "20230720test07",
+   "created_at": "2023-07-20T12:00:00.000+01:00",
+   "state": "done",
+   "size": 2016,
+   "subtotal_cents": 524488,
+   "subtotal_currency": "USD",
+   "total_cents": 525773,
+   "total_currency": "USD",
+   "buyer_subtotal_cents": 481801,
+   "buyer_subtotal_currency": "EUR",
+   "buyer_total_cents": 482901,
+   "buyer_total_currency": "EUR",
+   "buyer_safeguard_fee_amount_cents": 0,
+   "buyer_safeguard_fee_amount_currency": "USD",
+   "buyer_ct_zero_fee_amount_cents": 0,
+   "buyer_ct_zero_fee_amount_currency": "USD",
+   "order_shipping_method": {
+    "buyer_price_cents": 1100,
+    "buyer_price_currency": "EUR"
+   },
+   "other_user": {
+    "username": "Seller H"
+   }
+  },
+  {
+   "id": 1000009,
+   "code": "20230201test08",
+   "created_at": "2023-02-01T12:00:00.000+01:00",
+   "state": "done",
+   "size": 21,
+   "subtotal_cents": 3754,
+   "subtotal_currency": "USD",
+   "total_cents": 4171,
+   "total_currency": "USD",
+   "buyer_subtotal_cents": 3458,
+   "buyer_subtotal_currency": "EUR",
+   "buyer_total_cents": 3818,
+   "buyer_total_currency": "EUR",
+   "buyer_safeguard_fee_amount_cents": 0,
+   "buyer_safeguard_fee_amount_currency": "USD",
+   "buyer_ct_zero_fee_amount_cents": 0,
+   "buyer_ct_zero_fee_amount_currency": "USD",
+   "order_shipping_method": {
+    "buyer_price_cents": 360,
+    "buyer_price_currency": "EUR"
+   },
+   "other_user": {
+    "username": "Seller I"
+   }
+  },
+  {
+   "id": 1000010,
+   "code": "20190630test09",
+   "created_at": "2019-06-30T12:00:00.000+01:00",
+   "state": "done",
+   "size": 12,
+   "subtotal_cents": 1359,
+   "subtotal_currency": "USD",
+   "total_cents": 1776,
+   "total_currency": "USD",
+   "buyer_subtotal_cents": 1293,
+   "buyer_subtotal_currency": "EUR",
+   "buyer_total_cents": 1653,
+   "buyer_total_currency": "EUR",
+   "buyer_safeguard_fee_amount_cents": 0,
+   "buyer_safeguard_fee_amount_currency": "USD",
+   "buyer_ct_zero_fee_amount_cents": 0,
+   "buyer_ct_zero_fee_amount_currency": "USD",
+   "order_shipping_method": {
+    "buyer_price_cents": 360,
+    "buyer_price_currency": "EUR"
+   },
+   "other_user": {
+    "username": "Seller J"
+   }
+  },
+  {
+   "id": 1000011,
+   "code": "20180328test10",
+   "created_at": "2018-03-28T12:00:00.000+01:00",
+   "state": "done",
+   "size": 4,
+   "subtotal_cents": 192,
+   "subtotal_currency": "USD",
+   "total_cents": 378,
+   "total_currency": "USD",
+   "buyer_subtotal_cents": 203,
+   "buyer_subtotal_currency": "EUR",
+   "buyer_total_cents": 363,
+   "buyer_total_currency": "EUR",
+   "buyer_safeguard_fee_amount_cents": 0,
+   "buyer_safeguard_fee_amount_currency": "USD",
+   "buyer_ct_zero_fee_amount_cents": 0,
+   "buyer_ct_zero_fee_amount_currency": "USD",
+   "order_shipping_method": {
+    "buyer_price_cents": 160,
+    "buyer_price_currency": "EUR"
+   },
+   "other_user": {
+    "username": "Seller K"
+   }
+  },
+  {
+   "id": 1000012,
+   "code": "20180102test11",
+   "created_at": "2018-01-02T12:00:00.000+01:00",
+   "state": "done",
+   "size": 3,
+   "subtotal_cents": 1403,
+   "subtotal_currency": "USD",
+   "total_cents": 1821,
+   "total_currency": "USD",
+   "buyer_subtotal_cents": 1245,
+   "buyer_subtotal_currency": "EUR",
+   "buyer_total_cents": 1605,
+   "buyer_total_currency": "EUR",
+   "buyer_safeguard_fee_amount_cents": 0,
+   "buyer_safeguard_fee_amount_currency": "USD",
+   "buyer_ct_zero_fee_amount_cents": 0,
+   "buyer_ct_zero_fee_amount_currency": "USD",
+   "order_shipping_method": {
+    "buyer_price_cents": 360,
+    "buyer_price_currency": "EUR"
+   },
+   "other_user": {
+    "username": "Seller L"
+   }
+  }
+ ],
+ "order_counts": {
+  "buyer_done": 12
+ }
+}

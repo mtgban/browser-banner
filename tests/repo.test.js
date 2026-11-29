@@ -28,6 +28,7 @@ const HOSTS = {
   manapool: ["manapool.com"],
   starcitygames: ["starcitygames.com"],
   hareruya: ["www.hareruyamtg.com"],
+  cardtrader: ["www.cardtrader.com"],
 };
 
 describe("the manifest", () => {

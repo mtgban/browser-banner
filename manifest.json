@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "BANner",
   "version": "0.2.0",
-  "description": "Get a card store's lists to BAN: Cardmarket, Card Kingdom, TCGplayer, ManaPool, Star City Games and Hareruya.",
+  "description": "Get a card store's lists to BAN: Cardmarket, Card Kingdom, TCGplayer, ManaPool, Star City Games, Hareruya and CardTrader.",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -279,6 +279,30 @@
         "core/handoff.js",
         "sites/hareruya/src/handoff.js",
         "sites/hareruya/src/page.js"
+      ],
+      "css": [
+        "core/panel.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.cardtrader.com/*/orders*",
+        "https://www.cardtrader.com/orders*"
+      ],
+      "js": [
+        "core/net.js",
+        "core/csv.js",
+        "core/money.js",
+        "core/ranges.js",
+        "core/ui.js",
+        "sites/cardtrader/src/ui.js",
+        "sites/cardtrader/src/read.js",
+        "sites/cardtrader/src/history.js",
+        "sites/cardtrader/src/order.js",
+        "core/handoff.js",
+        "sites/cardtrader/src/handoff.js",
+        "sites/cardtrader/src/page.js"
       ],
       "css": [
         "core/panel.css"
