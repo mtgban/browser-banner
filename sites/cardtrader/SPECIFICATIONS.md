@@ -11,8 +11,8 @@ orders.
 A content script on `https://www.cardtrader.com/*/orders*`, with the panel
 every store shares (the "CT BANner" heading, a mark, a drawn tooltip, one
 row of controls). Its row is a range, *Download CSV* for the Done tab
-(section 3), and *Send to BAN* and *CSV* for the order the page shows
-(section 4), whichever tab that is.
+(section 3), and *Load ids* (section 6), *Send to BAN* and *CSV* for the
+order the page shows (section 4), whichever tab that is.
 
 ## 2. The pages
 
@@ -47,10 +47,10 @@ row of controls). Its row is a range, *Download CSV* for the Done tab
   `collector_number`, as "058", "58★" or "T 12/16"), and `blueprint`: `id`,
   `name`, `version` ("Borderless", "Display Commander", "" or none),
   `category_id` (1 single, 2 token, 3 oversized; 9 books and 13 boxed sets
-  were in the same orders) and `expansion` (`code`,
-  `name`). No item carries a Scryfall, TCGplayer or Cardmarket id, nor does
+  were in the same orders) and `expansion` (`id`, `code`, `name`). No item
+  carries a Scryfall, TCGplayer or Cardmarket id, nor does
   `/en-EU/cards/<id>.json`; the order's *Download Excel* carries the same
-  columns as the JSON.
+  columns as the JSON. CardTrader's API does (section 6).
 - **Every order adds up**: the quantities to `size`, the items to the
   subtotal paid, and the subtotal and shipping to the total. The fees, on
   14 of the 348, are charged apart from the total.
@@ -78,7 +78,8 @@ row. *Send to BAN* opens mtgban's `/upload/handoff` on the click and hands
 it the lines once the order is read; *CSV* saves them. A cancelled order is
 refused.
 
-One line per item with copies, in the order's order: every Magic item,
+One line per item with copies, in the order's order, led by `Scryfall or
+TCGplayer ID` (section 6), the id kept for its blueprint: every Magic item,
 sealed products too, which mtgban's upload sorts from the singles; other
 games counted apart; a removed item counted. `Name`, `Set` (the
 expansion's name), `Variant` (the collector number, then the version),
@@ -106,8 +107,43 @@ It is up on every orders address and follows the app: every half second it
 looks for the order shown, and Send to BAN and CSV are off while there is
 none. Escape stops what runs.
 
+## 6. Ids
+
+CardTrader's API (`https://api.cardtrader.com/api/v2`) wants the account's
+own token, which its API page, `/en-EU/docs/api/full/reference`, shows the
+signed-in visitor in `textarea#token`; the API answers a request from
+`www.cardtrader.com` with it. `/blueprints/export?expansion_id=<id>` lists
+an expansion's blueprints with `scryfall_id`, `tcg_player_id` and
+`card_market_ids`; `/blueprints/<id>` carries none of them. Its
+documentation allows 200 requests per 10 seconds in all, and the browser's
+preflight for the token's header counts: four exports at once, started as
+soon as each could, drew a 429 on a preflight after 9 seconds, which the
+browser reports only as "Failed to fetch".
+
+A line's id is its blueprint's `scryfall_id`, or its `tcg_player_id` where
+that is empty; mtgban's upload reads both in one column. *Load ids* reads
+the order shown and asks for the expansions whose blueprints are not kept,
+or for all of the order's where every one is, `API_AT_ONCE` (4) at a time,
+each started `API_GAP` (150 ms) after the last; each expansion's ids, "" for a blueprint with neither, are kept in
+localStorage (`banner-cardtrader-ids`) as it answers, with the token
+(`banner-cardtrader-token`). A token the API refuses is read again once.
+*Send to BAN* and *CSV* carry the ids kept and ask the API nothing; the
+panel counts the lines with none loaded and the lines CardTrader names no
+id for.
+
+The account's largest order, 493 Magic lines of 187 blueprints in 124
+expansions, asked 124 exports, 41.6 MB, in 21 seconds (71 one at a time,
+250 ms apart); its CSV with the ids kept took a second. 459 lines have a
+Scryfall id and 26 more a TCGplayer id. Through mtgban's upload they
+resolve to 488 printings, against 474 with the Scryfall ids alone and 459
+by name. The Scryfall ids agree with the name on 436 lines, find 15 promos
+the name does not (CardTrader's "136", mtgban's "136p"), and differ on 8,
+where the id is the right printing each time (an Unfinity attraction's
+201d, Warhammer's surge foil 69★, promo pack cards CardTrader shelves under
+the pack's set). The TCGplayer ids find the tokens ("T 12/16") and more
+promos, and agree with the name wherever it resolves but one Wilds of
+Eldraine promo the name takes for a Modern Masters printing.
+
 ## Not yet
 
 - Other games: they are counted, not sent.
-- Scryfall ids from CardTrader's API, whose blueprints carry them, against
-  the token on the account's API page.

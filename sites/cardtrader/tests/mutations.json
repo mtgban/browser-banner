@@ -156,7 +156,7 @@
   {
     "guard": "with no order shown, its buttons are off",
     "file": "src/page.js",
-    "find": "    send.disabled = csv.disabled = !shown;\n",
+    "find": "    load.disabled = send.disabled = csv.disabled = !shown;\n",
     "replace": "",
     "expectFailing": "offers no order where the page shows none"
   },
@@ -177,8 +177,134 @@
   {
     "guard": "one thing runs at a time",
     "file": "src/page.js",
-    "find": "if (run || !shown) {",
-    "replace": "if (!shown) {",
+    "find": "  function save() {\n    if (run || !shown) {",
+    "replace": "  function save() {\n    if (!shown) {",
     "expectFailing": "runs one thing at a time"
+  },
+  {
+    "guard": "the token is kept",
+    "file": "src/ids.js",
+    "find": "if (typeof kept === \"string\" && kept) {",
+    "replace": "if (false) {",
+    "expectFailing": "asks only for blueprints not kept, with the token kept"
+  },
+  {
+    "guard": "an expansion is asked only for blueprints not kept",
+    "file": "src/ids.js",
+    "find": "return l.blueprint && l.expansion && !(l.blueprint in ids);",
+    "replace": "return l.blueprint && l.expansion;",
+    "expectFailing": "asks only for blueprints not kept, with the token kept"
+  },
+  {
+    "guard": "an order whose ids are all kept is asked again",
+    "file": "src/ids.js",
+    "find": "(missing.length ? missing : lines).forEach(function (l) {",
+    "replace": "missing.forEach(function (l) {",
+    "expectFailing": "refreshes every expansion of an order whose ids are all kept"
+  },
+  {
+    "guard": "a refused token is read again once for the whole load",
+    "file": "src/ids.js",
+    "find": "if (!fresh) {\n            fresh = CTB.token(locale, true);",
+    "replace": "if (true) {\n            fresh = CTB.token(locale, true);",
+    "expectFailing": "reads the token again, once, when the one kept is refused"
+  },
+  {
+    "guard": "an API page with no token gives no ids",
+    "file": "src/ids.js",
+    "find": "if (!token) {\n        throw new Error(CTB.NO_TOKEN);",
+    "replace": "if (false) {\n        throw new Error(CTB.NO_TOKEN);",
+    "expectFailing": "says why when the API page shows no token"
+  },
+  {
+    "guard": "the API is asked with the account's token",
+    "file": "src/ids.js",
+    "find": "headers: { Authorization: \"Bearer \" + token },",
+    "replace": "headers: {},",
+    "expectFailing": "asks four expansions at a time with the account's token, and keeps what it finds"
+  },
+  {
+    "guard": "the API is asked four at a time",
+    "file": "src/ids.js",
+    "find": "for (var i = 0; i < Math.min(CTB.API_AT_ONCE, expansions.length); i++) {",
+    "replace": "for (var i = 0; i < expansions.length; i++) {",
+    "expectFailing": "asks four expansions at a time with the account's token, and keeps what it finds"
+  },
+  {
+    "guard": "the TCGplayer id stands in for a missing Scryfall id",
+    "file": "src/ids.js",
+    "find": "return typeof b.tcg_player_id === \"number\" ? String(b.tcg_player_id) : \"\";",
+    "replace": "return \"\";",
+    "expectFailing": "takes the TCGplayer id where there is no Scryfall id, and counts a blueprint with neither"
+  },
+  {
+    "guard": "a blueprint with no id is kept as none",
+    "file": "src/ids.js",
+    "find": "        ids[id] = found[id] || \"\";",
+    "replace": "        if (found[id]) ids[id] = found[id];",
+    "expectFailing": "takes the TCGplayer id where there is no Scryfall id, and counts a blueprint with neither"
+  },
+  {
+    "guard": "a stopped run asks no more",
+    "file": "src/ids.js",
+    "find": "if (next === expansions.length || failed || !alive()) {",
+    "replace": "if (next === expansions.length || failed) {",
+    "expectFailing": "stops asking when Escape stops it, keeping what it found"
+  },
+  {
+    "guard": "ids are kept as each expansion answers",
+    "file": "src/ids.js",
+    "find": "        ids[id] = found[id] || \"\";\n      });\n      keep(CTB.IDS_KEY, ids);",
+    "replace": "        ids[id] = found[id] || \"\";\n      });",
+    "expectFailing": "stops asking when Escape stops it, keeping what it found"
+  },
+  {
+    "guard": "lines not loaded are counted",
+    "file": "src/ids.js",
+    "find": "      if (!(l.blueprint in ids)) {\n        counts.unloaded++;",
+    "replace": "      if (false) {\n        counts.unloaded++;",
+    "expectFailing": "go without ids not loaded, and say so"
+  },
+  {
+    "guard": "Send to BAN and CSV carry the ids kept",
+    "file": "src/page.js",
+    "find": "      r.ids = CTB.keptIds(r.lines);\n      return r;",
+    "replace": "      r.ids = { unloaded: 0, none: 0 };\n      return r;",
+    "expectFailing": "carry the ids kept, asking the API nothing"
+  },
+  {
+    "guard": "the id is a column",
+    "file": "src/order.js",
+    "find": "      [\"Scryfall or TCGplayer ID\", function (l) { return l.id; }],\n",
+    "replace": "",
+    "expectFailing": "carry the ids a Load ids click found"
+  },
+  {
+    "guard": "a failed request stops the others",
+    "file": "src/ids.js",
+    "find": "if (next === expansions.length || failed || !alive()) {",
+    "replace": "if (next === expansions.length || !alive()) {",
+    "expectFailing": "stops every request once one fails"
+  },
+  {
+    "guard": "a 429 is the API asking to slow down",
+    "file": "src/ids.js",
+    "find": "var net = BAN.net(\"CardTrader\", { slowDown: true });",
+    "replace": "var net = BAN.net(\"CardTrader\");",
+    "expectFailing": "says why when the API asks to slow down"
+  },
+  {
+    "guard": "exports start API_GAP apart",
+    "file": "src/ids.js",
+    "find": "      startAt = at + CTB.API_GAP;",
+    "replace": "      startAt = at;",
+    "expectFailing": "asks four expansions at a time with the account's token, and keeps what it finds"
+  },
+  {
+    "guard": "a load stopped partway says how far it got",
+    "file": "src/ids.js",
+    "find": "return { asked: done, of: expansions.length, why: err && err.message ? err.message : String(err) };",
+    "replace": "return { asked: 0, of: expansions.length, why: err && err.message ? err.message : String(err) };",
+    "expectFailing": "stops every request once one fails"
   }
 ]

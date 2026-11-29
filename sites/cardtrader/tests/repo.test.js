@@ -29,9 +29,9 @@ describe("the manifest", () => {
 });
 
 describe("the source", () => {
-  test("names no site, asking only CardTrader's own paths", () => {
+  test("names no site but CardTrader's API, asking only CardTrader's own paths", () => {
     const urls = files("src").flatMap((name) => [...read(name).matchAll(/https?:\/\/[^"'\s)\\]+/g)].map((m) => name + ": " + m[0]));
-    expect(urls).toEqual([]);
+    expect(urls).toEqual(["src/ids.js: https://api.cardtrader.com/api/v2/blueprints/export?expansion_id="]);
   });
 });
 

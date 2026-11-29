@@ -12,13 +12,19 @@
   unless it read every order the tab counts.
 - **The order shown, to BAN or as CSV.** On any tab (Done, Paid, Sent,
   Arrived and the rest), *Send to BAN* opens mtgban's uploader and hands it
-  the order's Magic cards: name, set, collector number and version, finish,
-  condition, language, how many, and what each copy cost in dollars at the
-  order's own rate. mtgban finds each printing from those columns. *CSV*
+  the order's Magic cards: each card's Scryfall id (its TCGplayer id where
+  CardTrader names no Scryfall id), then name, set, collector number and
+  version, finish, condition, language, how many, and what each copy cost
+  in dollars at the order's own rate. mtgban takes the printing the id
+  names, and finds it from the other columns where there is none. *CSV*
   saves the same lines, with the price you paid and CardTrader's set code
   and blueprint. Sealed Magic goes too; other games are left out and
   counted; a cancelled order is refused.
 
 It reads CardTrader's own order JSON with the session your browser already
-has, so it needs no permission. Send to BAN works once mtgban lists
+has, so it needs no permission. The ids come from CardTrader's API, with the
+token its API page shows your account, when you click *Load ids*: a large
+order takes about 20 seconds the first time, and the ids are kept, so *Send to BAN* and *CSV* never wait for them and later
+orders ask only for cards not seen. *Load ids* on an order whose ids are
+all kept asks for them again. Send to BAN works once mtgban lists
 `https://www.cardtrader.com` among the sites it takes lists from.

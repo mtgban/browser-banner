@@ -35,8 +35,10 @@ src/ui.js        core/ui.js's panel and download, the panel headed CT
 src/read.js      the paths of the Done tab and of an order, and their JSON
 src/history.js   a Done order to its line, and the history CSV
 src/order.js     an order's Magic cards, priced at its rate, and their CSV
+src/ids.js       their ids from CardTrader's API, and what is kept of them
 src/handoff.js   core/handoff.js's sender, Magic only, CardTrader's words
 src/page.js      content script: the panel, following the order shown
+src/panel.css    the panel's two rows of controls
 scripts/cut.js            cuts a fixture from a saved response
 scripts/cut-fixtures.mjs  runs it on saved responses, locally only
 tests/panel.js   stands the script up in a window; JSON from the fixtures
@@ -46,14 +48,22 @@ tests/           bun + happy-dom, no browser
 
 ## Rules
 
-- **Columns, not printings.** `order.js` writes CardTrader's name, set name,
-  collector number and version, and mtgban's matcher finds the printing.
-  Nothing here decides which printing a line is.
+- **CardTrader's ids, not ours.** A line's id is the Scryfall id, or else
+  the TCGplayer product id, CardTrader's blueprint carries, and its other
+  columns are CardTrader's name, set name, collector number and version,
+  for mtgban's matcher where there is none. Nothing here decides which
+  printing a line is.
+- **Send to BAN never waits on the API.** Ids are loaded on their own click
+  and kept; a send carries what is kept and says how many lines have none.
+- **The token stays on CardTrader.** It is read off the account's API page,
+  kept in CardTrader's own localStorage, and sent to CardTrader's API alone.
 - **Measure a column change against mtgban's upload.** Run every line of the
   saved orders through `internal/docparse` in mtgban-website, before and
   after, and look at every card that moved.
 - **Prices go in dollars or not at all.** A copy's dollars come from the
   order's own rate, its dollar subtotal over the subtotal paid, and only
   where the items add up to that subtotal.
-- **One request at a time, PACE apart.** A history reads every page of its
-  range.
+- **The store's pages one at a time, PACE apart.** A history reads every
+  page of its range. The API takes API_AT_ONCE exports together, each
+  started API_GAP after the last: an export is two requests with its
+  preflight, and the documentation allows 200 per 10 seconds.

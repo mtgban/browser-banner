@@ -86,17 +86,21 @@ globalThis.CTB = globalThis.CTB || {};
         paid: item.buyer_unit_price_cents,
         price: r.why ? null : r.convert(item.buyer_unit_price_cents),
         blueprint: bp.id || item.blueprint_id || "",
+        expansion: (bp.expansion && bp.expansion.id) || "",
+        id: "",
       });
     });
     return { lines: lines, left: left, why: r.why || "", currency: order.buyer_subtotal_currency || "" };
   };
 
   // [header, field of a line], named so mtgban's upload reads the first
-  // eight. Variant carries the collector number with CardTrader's version,
-  // since the upload reads one column for both; the rest are read by no
-  // rule, and none of their names is one it reads.
+  // nine: it takes the printing an id names, and the rest where there is
+  // none. Variant carries the collector number with CardTrader's
+  // version, since the upload reads one column for both; the last three are
+  // read by no rule, and none of their names is one it reads.
   function columns(currency) {
     return [
+      ["Scryfall or TCGplayer ID", function (l) { return l.id; }],
       ["Name", function (l) { return l.name; }],
       ["Set", function (l) { return l.set; }],
       ["Variant", function (l) { return l.variant; }],
