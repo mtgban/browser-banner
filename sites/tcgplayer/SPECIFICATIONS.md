@@ -507,7 +507,7 @@ cart already holds of it. A seller's listing can ship by Direct and still be
 in the cart as not Direct, when it was added with `isDirect: false`; adding
 it again with `isDirect: true` puts it in Direct's package (read 2026-11-28).
 
-### 12.3 Only this seller and Put back
+### 12.3 Only this seller, Put back and Clear
 
 **Only this seller** sits in a row of its own below each package's *Remove
 all items* and *Save all items*. It
@@ -529,6 +529,10 @@ that is not the one set aside is named with both. Only then, and only for
 those, does it ask the catalogue for the cards' names; a card it does not
 name is told by its SKU. If the add is refused, everything that did not
 come back stays set aside to try again.
+
+**Clear**, in red beside it, forgets what is set aside once the visitor says
+yes to the browser's question, and asks TCGplayer nothing: the cart stays as
+it is. Both are off while nothing is set aside or a run goes.
 
 **Consolidate**, in green, follows *Only this seller* on Direct's package
 alone.

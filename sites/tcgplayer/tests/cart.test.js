@@ -201,7 +201,7 @@ describe("Put back", () => {
     const it = mountCart({ items: kept(["Counterspell"]), stash: stashOf(SET_ASIDE) });
     expect(it.back().disabled).toBe(false);
     expect(it.word()).toBe("3 in stash");
-    expect(it.tip()).toBe("Put back what is in stash, from the sellers it came from");
+    expect(it.tip()).toBe("Put back what is in stash, from the sellers it came from; Clear forgets it");
     it.back().click();
     await it.idle();
     expect(it.cart().sort()).toEqual(["Counterspell", "Giant Growth", "Lightning Bolt", "Llanowar Elves"]);
@@ -282,6 +282,47 @@ describe("Put back", () => {
     it.press("Seller A");
     await it.idle();
     expect(it.asked.length).toBe(3);
+  });
+});
+
+describe("Clear", () => {
+  test("forgets what is in stash once asked, and leaves the cart alone", () => {
+    const it = mountCart({ items: kept(["Counterspell"]), stash: stashOf(SET_ASIDE) });
+    const asks = [];
+    it.window.confirm = (text) => (asks.push(text), true);
+    expect(it.clear().disabled).toBe(false);
+    it.clear().click();
+    expect(asks).toEqual(["Forget the 3 items in stash? They stay out of the cart."]);
+    expect(it.stash()).toBe(null);
+    expect(it.asked).toEqual([]);
+    expect(it.cart()).toEqual(["Counterspell"]);
+    expect(it.word()).toBe("");
+    expect(it.tip()).toBe("Cleared 3 items from stash");
+    expect(it.done()).toBe(true);
+    expect(it.back().disabled).toBe(true);
+    expect(it.clear().disabled).toBe(true);
+    expect(it.reloads()).toBe(0);
+  });
+
+  test("keeps the stash when the question is turned down", () => {
+    const it = mountCart({ items: kept(["Counterspell"]), stash: stashOf(SET_ASIDE) });
+    it.window.confirm = () => false;
+    it.clear().click();
+    expect(it.stash()).toEqual(stashOf(SET_ASIDE));
+    expect(it.word()).toBe("3 in stash");
+    expect(it.clear().disabled).toBe(false);
+  });
+
+  test("is off with nothing in stash, and while a run goes", async () => {
+    expect(mountCart().clear().disabled).toBe(true);
+    const it = mountCart({ items: kept(["Counterspell"]), stash: stashOf(SET_ASIDE) });
+    let asked = 0;
+    it.window.confirm = () => (asked++, true);
+    it.back().click();
+    expect(it.clear().disabled).toBe(true);
+    it.clear().click();
+    await it.idle();
+    expect(asked).toBe(0);
   });
 });
 

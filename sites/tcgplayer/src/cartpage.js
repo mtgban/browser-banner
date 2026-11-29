@@ -1,11 +1,12 @@
 // The content script on TCGplayer's cart: Only this seller in a row below
 // each package's Remove all items and Save all items, Consolidate
-// beside it on Direct's, and Put back on the panel.
+// beside it on Direct's, and Put back and Clear on the panel.
 //
 // Only this seller takes every other package's items out of the cart and
 // keeps them, each with its seller and price; Consolidate does the same
 // with every item Direct does not ship and adds back from Direct what it
-// can at the same price; Put back adds again what is kept.
+// can at the same price; Put back adds again what is kept, and Clear
+// forgets it.
 // TCGplayer's page does not hear of a change made through its API, so each
 // ends by reloading it, and the panel says what was done once it is back.
 
@@ -78,12 +79,19 @@ globalThis.TCGB = globalThis.TCGB || {};
     back.textContent = "Put back";
     panel.actions.appendChild(back);
 
+    var forget = document.createElement("button");
+    forget.type = "button";
+    forget.className = "ban-go ban-clear";
+    forget.textContent = "Clear";
+    panel.actions.appendChild(forget);
+
     function idle() {
       var n = TCGB.stash().items.length;
       back.disabled = !n || !!run;
+      forget.disabled = back.disabled;
       panel.word(n ? n + " in stash" : "");
       panel.hint(n
-        ? "Put back what is in stash, from the sellers it came from"
+        ? "Put back what is in stash, from the sellers it came from; Clear forgets it"
         : "Beside each seller: Only this seller, to set the others aside; beside Direct: Consolidate");
     }
 
@@ -446,7 +454,23 @@ globalThis.TCGB = globalThis.TCGB || {};
         .catch(failed);
     }
 
+    // clearStash forgets what is set aside, once asked, and leaves the cart
+    // as it is.
+    function clearStash() {
+      var n = TCGB.stash().items.length;
+      if (!n || !window.confirm("Forget the " + plural(n, "item", "items") +
+        " in stash? They stay out of the cart.")) {
+        return;
+      }
+      TCGB.keepStash({ items: [] });
+      panel.clear();
+      idle();
+      panel.mark("done");
+      panel.recap("Cleared " + plural(n, "item", "items") + " from stash");
+    }
+
     back.addEventListener("click", putBack);
+    forget.addEventListener("click", clearStash);
     idle();
     var last = said();
     if (last) {
