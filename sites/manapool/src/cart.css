@@ -43,3 +43,33 @@
   outline: 2px solid #8ab4f8;
   outline-offset: 2px;
 }
+
+/* An item's Remove, a red link on a line of its own at the right, above
+   ManaPool's Save for later and in its size. */
+.ban-item {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ban-item button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #c62828;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.ban-item button:hover {
+  color: #a31f1f;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ban-item button:focus-visible {
+  outline: 2px solid #8ab4f8;
+  outline-offset: 2px;
+}
