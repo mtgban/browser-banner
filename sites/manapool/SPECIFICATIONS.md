@@ -165,6 +165,17 @@ Where they do not fit beside the name they wrap under it.
   copies an item copies the button without its listener. It does nothing
   while another run is going.
 
+Under each seller's items, ManaPool offers its shipping, each option a
+`label`. With a choice, the options are a radio group laid out as a grid,
+each label `display: contents` with five cells: the radio (`data-value`
+`first_class` for Letter, `ground_advantage` for Tracked), a help button,
+the name, the price and a note ("est. 1-4 weeks", "usually faster"). For 15
+or more cards Tracked is the only option, one label holding a row of the
+name and the price. Either way the extension adds "picked for 15 or more
+cards" in amber to the end of the Tracked label's last element: after the
+note where there is a choice, after the price where there is none (read
+2026-11-29, a live cart of 6 and a saved one of 17).
+
 Remove seller reads the seller's items when clicked, since ManaPool may
 have redrawn them since the buttons were drawn.
 
