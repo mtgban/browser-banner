@@ -134,6 +134,7 @@ export function mountCart({ path = "/cart", items = ITEMS, cookie = "StoreCart_P
     word: () => at(".ban-word").textContent,
     tip: () => at(".ban-tip").textContent,
     back: () => at(".ban-go"),
+    clear: () => at(".ban-clear"),
     busy: () => panel().classList.contains("ban-busy"),
     failed: () => !at(".ban-mark").hidden && at(".ban-mark").classList.contains("ban-failed"),
     done: () => !at(".ban-mark").hidden && !at(".ban-mark").classList.contains("ban-failed"),

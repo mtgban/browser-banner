@@ -41,3 +41,14 @@
   outline: 2px solid #8ab4f8;
   outline-offset: 2px;
 }
+
+/* Clear on the panel, beside Put back: only as wide as its word, and red,
+   since it forgets what is set aside. */
+#ban-panel .ban-clear {
+  flex: none;
+  background: #b3261e;
+}
+
+#ban-panel .ban-clear:hover {
+  background: #c62828;
+}

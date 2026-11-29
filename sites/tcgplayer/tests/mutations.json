@@ -490,6 +490,27 @@
     "expectFailing": "refused, keeps everything set aside to try again"
   },
   {
+    "guard": "Clear asks before it forgets",
+    "file": "src/cartpage.js",
+    "find": "if (!n || !window.confirm(",
+    "replace": "if (!n || false && !window.confirm(",
+    "expectFailing": "keeps the stash when the question is turned down"
+  },
+  {
+    "guard": "Clear forgets the stash",
+    "file": "src/cartpage.js",
+    "find": "      TCGB.keepStash({ items: [] });\n      panel.clear();",
+    "replace": "      panel.clear();",
+    "expectFailing": "forgets what is in stash once asked, and leaves the cart alone"
+  },
+  {
+    "guard": "Clear is off when Put back is",
+    "file": "src/cartpage.js",
+    "find": "      forget.disabled = back.disabled;\n",
+    "replace": "",
+    "expectFailing": "is off with nothing in stash, and while a run goes"
+  },
+  {
     "guard": "a listing gone is named",
     "file": "src/cartpage.js",
     "find": "(gone.length && !refused ? \"; no longer for sale: \"",

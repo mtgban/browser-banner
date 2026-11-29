@@ -27,7 +27,8 @@ package, in a row below *Remove all items* and *Save all items*:
 - **Only this seller** takes every other seller's items out of the cart and
   keeps them, each with its seller and price, so only that seller is left to
   check out. *Put back*, on the panel, adds them again from the same sellers,
-  and names any that are no longer for sale or now cost something else.
+  and names any that are no longer for sale or now cost something else;
+  *Clear* forgets them, once you say yes, and leaves the cart alone.
   TCGplayer's own *Save for later* would keep the card but not the seller.
 - **Consolidate**, on TCGplayer Direct's package alone, moves every
   item from outside Direct into it, at the same price and from the same
