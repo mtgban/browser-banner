@@ -19,9 +19,6 @@ stores share and what the whole extension promises.
 - **No permissions, no background script, no web-accessible files.** A site
   runs on its own store's host and nowhere else. If something seems to need a
   permission, check whether the web platform already offers it.
-- **Never answer a Cloudflare challenge in code**, and never fan out
-  requests: one page at a time, with a wait before each. A challenge is for
-  the person at the keyboard: stop, and say so.
 - **Do not write a short history.** A walk that missed a page, or saw the list
   move while it read, writes nothing.
 - **`core/` holds what every store shares**, as factories on `globalThis.BAN`
