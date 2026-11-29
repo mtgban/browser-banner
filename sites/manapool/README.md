@@ -20,7 +20,9 @@
   every other seller's cards aside, so you can check out from that one
   seller alone; afterwards *Put back*, on the panel, returns them from the
   same sellers, and names any that sold out meanwhile. Each card also gets
-  *Remove*, above its *Save for later*, which takes out that card alone.
+  *Remove*, above its *Save for later*, which takes out that card alone,
+  and each seller's *Tracked* shipping option reminds that it is picked
+  for 15 or more cards.
 
 It reads your orders from ManaPool's own buyer API, with the session your
 browser already has, so it needs no token and no permission.

@@ -1,6 +1,6 @@
 // The cart: Remove seller and Only this seller at the right of each
-// seller's row, Remove above each item's Save for later, and Put back on the
-// panel.
+// seller's row, Remove above each item's Save for later, a reminder in each
+// Tracked shipping option, and Put back on the panel.
 
 import { test, expect, describe } from "bun:test";
 import { mountCart } from "./cart.js";
@@ -36,6 +36,23 @@ describe("the cart", () => {
     await it.settle(600);
     expect(lines().length).toBe(4);
     expect(it.doc.querySelector("li").querySelectorAll(".ban-item").length).toBe(1);
+  });
+
+  test("reminds that Tracked is picked for 15 or more cards, after its note or, where it is the only option, its price", async () => {
+    const it = mountCart();
+    const notes = () => [...it.doc.querySelectorAll(".ban-ship")];
+    expect(notes().map((n) => n.textContent)).toEqual(["picked for 15 or more cards", "picked for 15 or more cards"]);
+    const [choice, only] = notes();
+    expect(choice.parentElement.firstChild.textContent).toBe("usually faster");
+    expect(choice.parentElement === choice.closest("label").lastElementChild).toBe(true);
+    expect(only.previousElementSibling.textContent).toBe("$6.49");
+    expect(only.closest("label").textContent).toContain("Tracked");
+    const letter = [...it.doc.querySelectorAll("label")].find((l) => l.textContent.includes("Letter"));
+    expect(letter.querySelector(".ban-ship")).toBe(null);
+    notes()[0].remove();
+    await it.settle(600);
+    expect(notes().length).toBe(2);
+    expect(it.doc.querySelector("label + label").querySelectorAll(".ban-ship").length).toBe(1);
   });
 
   test("an item's Remove takes out that item alone, through ManaPool's own list, and sets nothing aside", async () => {
@@ -240,5 +257,6 @@ describe("the cart", () => {
     expect(it.shown()).toBe(false);
     expect(it.rows()).toBe(0);
     expect(it.doc.querySelectorAll(".ban-item").length).toBe(0);
+    expect(it.doc.querySelectorAll(".ban-ship").length).toBe(0);
   });
 });

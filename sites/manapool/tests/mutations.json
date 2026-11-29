@@ -254,7 +254,7 @@
   {
     "guard": "leaving the cart takes the seller buttons",
     "file": "src/page.js",
-    "find": "Array.prototype.forEach.call(document.querySelectorAll(\".ban-seller, .ban-item\"), function (row) {\n          row.remove();\n        });",
+    "find": "Array.prototype.forEach.call(document.querySelectorAll(\".ban-seller, .ban-item, .ban-ship\"), function (row) {\n          row.remove();\n        });",
     "replace": "",
     "expectFailing": "leaving the cart takes the panel and the seller buttons away"
   },
@@ -625,8 +625,36 @@
   {
     "guard": "leaving the cart takes every item's Remove away",
     "file": "src/page.js",
-    "find": "querySelectorAll(\".ban-seller, .ban-item\")",
-    "replace": "querySelectorAll(\".ban-seller\")",
+    "find": "querySelectorAll(\".ban-seller, .ban-item, .ban-ship\")",
+    "replace": "querySelectorAll(\".ban-seller, .ban-ship\")",
+    "expectFailing": "leaving the cart takes the panel and the seller buttons away"
+  },
+  {
+    "guard": "only the Tracked option gets the reminder",
+    "file": "src/page.js",
+    "find": "if (spans[i].textContent.trim() === \"Tracked\") {",
+    "replace": "if (true) {",
+    "expectFailing": "reminds that Tracked is picked for 15 or more cards, after its note or, where it is the only option, its price"
+  },
+  {
+    "guard": "the reminder goes in the option's last cell",
+    "file": "src/page.js",
+    "find": "(label.lastElementChild || label).appendChild(note);",
+    "replace": "label.appendChild(note);",
+    "expectFailing": "reminds that Tracked is picked for 15 or more cards, after its note or, where it is the only option, its price"
+  },
+  {
+    "guard": "an option gets one reminder however often the page redraws",
+    "file": "src/page.js",
+    "find": "if (label.querySelector(\".ban-ship\") || !tracked(label)) {",
+    "replace": "if (!tracked(label)) {",
+    "expectFailing": "reminds that Tracked is picked for 15 or more cards, after its note or, where it is the only option, its price"
+  },
+  {
+    "guard": "leaving the cart takes the reminders away",
+    "file": "src/page.js",
+    "find": "querySelectorAll(\".ban-seller, .ban-item, .ban-ship\")",
+    "replace": "querySelectorAll(\".ban-seller, .ban-item\")",
     "expectFailing": "leaving the cart takes the panel and the seller buttons away"
   }
 ]

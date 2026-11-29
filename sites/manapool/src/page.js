@@ -206,7 +206,8 @@
 
   // cart is the cart's panel, two buttons in each seller's row, Remove
   // seller and Only this seller, which sets every other seller's items
-  // aside for Put back, and Remove above each item's Save for later.
+  // aside for Put back, Remove above each item's Save for later, and a
+  // reminder beside each Tracked shipping option.
   function cart() {
     var panel = MPB.panel();
     var run = null;
@@ -402,9 +403,22 @@
       return null;
     }
 
+    // tracked says whether a shipping option is Tracked: a span of its own
+    // says so.
+    function tracked(label) {
+      var spans = label.querySelectorAll("span");
+      for (var i = 0; i < spans.length; i++) {
+        if (spans[i].textContent.trim() === "Tracked") {
+          return true;
+        }
+      }
+      return false;
+    }
+
     // buttons puts Remove seller and Only this seller at the right of each
-    // seller's row, and Remove on a line of its own above each item's Save
-    // for later, where ManaPool's redraw has not left them already.
+    // seller's row, Remove on a line of its own above each item's Save for
+    // later, and the reminder in each Tracked option, where ManaPool's
+    // redraw has not left them already.
     function buttons() {
       MPB.sellers(document).forEach(function (seller) {
         seller.items.forEach(function (li) {
@@ -437,6 +451,17 @@
         });
         seller.header.appendChild(row);
       });
+      // The option's last cell, its note where ManaPool offers a choice
+      // and its price where Tracked is the only option.
+      Array.prototype.forEach.call(document.querySelectorAll("label"), function (label) {
+        if (label.querySelector(".ban-ship") || !tracked(label)) {
+          return;
+        }
+        var note = document.createElement("span");
+        note.className = "ban-ship";
+        note.textContent = "picked for 15 or more cards";
+        (label.lastElementChild || label).appendChild(note);
+      });
     }
 
     return {
@@ -453,7 +478,7 @@
         stop();
         panel.root.remove();
         document.removeEventListener("click", clicked);
-        Array.prototype.forEach.call(document.querySelectorAll(".ban-seller, .ban-item"), function (row) {
+        Array.prototype.forEach.call(document.querySelectorAll(".ban-seller, .ban-item, .ban-ship"), function (row) {
           row.remove();
         });
       },
