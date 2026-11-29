@@ -43,7 +43,7 @@ the rows and the component, drop every `__cmtkn` input, keep only the
 ```
 src/rates.js     the currency feed, and the inversion it needs
 src/parse.js     DOM → offers. The volatile half; see SPECIFICATIONS.md §3
-src/pages.js     one page → every page, at Cloudflare's pace; see §6
+src/pages.js     one page → every page; see §6
 src/csv.js       offers → CSV, quoted by core/csv.js; the mtgban contract, §4
 src/ui.js        core/ui.js's panel and download, the panel headed CM
 src/handoff.js   core/handoff.js's sender, every game BAN prices, "use the CSV"
@@ -89,20 +89,6 @@ one it was.
 
 **Icons are cached hard.** Removing and re-adding the extension is the
 reliable way to see a new one.
-
-**Cardmarket is behind Cloudflare, and it is the thing that decides whether
-this works.** A `curl` gets a flat 403; three `fetch`es inside a second get a
-challenge and then a "Verify you are human" checkbox on the next ordinary
-page load. Treat that budget as the real constraint on anything that adds a
-request, and never try to answer the challenge in code - it is meant for the
-person at the keyboard, it is theirs to clear, and code that got around it
-would be the worst thing in this repository. `PACE` in `src/pages.js` is a
-guess at politeness, not a measured limit; if you change it, say in the commit
-what you actually observed.
-
-That budget includes a saved page loaded into happy-dom, which fetches the
-page's own files; that happened once and left the process hanging on the
-requests.
 
 ## Things not to do
 
