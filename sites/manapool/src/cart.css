@@ -74,6 +74,13 @@
   outline-offset: 2px;
 }
 
+/* ManaPool's quantity lists, while a removal answers them by keyboard: open
+   but unseen, and out of the cursor's way so it cannot move the highlight. */
+.ban-quiet [role="listbox"] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 /* The reminder in a Tracked shipping option, after its note or its price. */
 .ban-ship {
   margin-left: 6px;

@@ -65,6 +65,24 @@ describe("the cart", () => {
     expect(it.tip()).toBe("Removed Pinnacle Monk // Mystic Peak from Seller A");
   });
 
+  test("an item's Remove answers ManaPool's list unseen, until the list is gone, and a list opened after shows", async () => {
+    const it = mountCart({ listLinger: 300 });
+    it.removeItem("Alloy Myr");
+    await it.settle(2);
+    expect(it.list()).toBe(null);
+    await it.settle(8);
+    expect(it.list()).toEqual({ seen: false, reached: false });
+    await it.settle(190);
+    expect(it.names()).toEqual(["Grim Guardian", "Pinnacle Monk // Mystic Peak", "Pyrrhic Revival"]);
+    expect(it.done()).toBe(true);
+    expect(it.list()).toEqual({ seen: false, reached: false });
+    await it.settle(200);
+    expect(it.list()).toBe(null);
+    it.open("Grim Guardian");
+    await it.settle(10);
+    expect(it.list()).toEqual({ seen: true, reached: true });
+  });
+
   test("an item's Remove works on an item ManaPool redrew by copying it, and names its own seller", async () => {
     const it = mountCart();
     it.redraw("Seller B");

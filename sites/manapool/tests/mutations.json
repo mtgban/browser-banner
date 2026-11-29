@@ -677,5 +677,33 @@
     "find": "querySelectorAll(\".ban-seller, .ban-item, .ban-ship\")",
     "replace": "querySelectorAll(\".ban-seller, .ban-item\")",
     "expectFailing": "leaving the cart takes the panel and the seller buttons away"
+  },
+  {
+    "guard": "a removal hides ManaPool's quantity lists",
+    "file": "src/cart.js",
+    "find": "    hush();\n    var run = walk(",
+    "replace": "    var run = walk(",
+    "expectFailing": "an item's Remove answers ManaPool's list unseen, until the list is gone, and a list opened after shows"
+  },
+  {
+    "guard": "a list stays hidden until it is off the page",
+    "file": "src/cart.js",
+    "find": "return !document.querySelector('[role=\"listbox\"]');",
+    "replace": "return true;",
+    "expectFailing": "an item's Remove answers ManaPool's list unseen, until the list is gone, and a list opened after shows"
+  },
+  {
+    "guard": "the lists show again once the removals are done",
+    "file": "src/cart.js",
+    "find": "if (--quiets === 0) {",
+    "replace": "if (false) {",
+    "expectFailing": "an item's Remove answers ManaPool's list unseen, until the list is gone, and a list opened after shows"
+  },
+  {
+    "guard": "a hidden list is out of the cursor's way",
+    "file": "src/cart.css",
+    "find": "  pointer-events: none !important;\n",
+    "replace": "",
+    "expectFailing": "an item's Remove answers ManaPool's list unseen, until the list is gone, and a list opened after shows"
   }
 ]

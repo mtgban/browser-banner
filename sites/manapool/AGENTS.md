@@ -40,7 +40,7 @@ src/order.js     an order's detail to one line per card received, and its CSV
 src/handoff.js   the link to mtgban's upload that carries an order's cards
 src/cart.js      the cart: sellers, an item taken out, listings put back
 src/cart.css     the seller buttons, each item's Remove, the Tracked reminder,
-                 the red Clear
+                 the red Clear, ManaPool's lists hidden while removing
 src/page.js      content script: follows the address, each page's panel
 tests/panel.js   stands the script up in a window; the API from the fixture
 tests/cart.js    the cart page, and ManaPool's own cart behaviour faked
