@@ -28,7 +28,7 @@ upload. There is no build step: the repository's root is the extension.
 | ManaPool | orders | an order or a package: CSV, Send to BAN | the cart: *Remove seller*, *Only this seller*, *Put back*, *Clear*, an item's *Remove*, a reminder on *Tracked* shipping |
 | Star City Games | orders | CSV, Send to BAN | |
 | Hareruya | orders | CSV, Send to BAN | |
-| CardTrader | Done orders | the order shown, on any tab: CSV, Send to BAN | |
+| CardTrader | Done orders | the order shown, on any tab: *Load ids*, CSV, Send to BAN | |
 
 ## 2. What it asks for
 
@@ -40,7 +40,9 @@ and `core/`'s alone. Root tests hold all of it.
 Requests go to the store's own origin, with the session the page has, but for
 TCGplayer's cart, which asks the store's cart service and catalogue
 (`mpgateway.tcgplayer.com`, `mp-search-api.tcgplayer.com`) as its own page
-does, and two public files read
+does, CardTrader's *Load ids*, which asks CardTrader's API
+(`api.cardtrader.com`) with the token the account's own API page shows it,
+and two public files read
 without it: Card Kingdom's price list and the exchange rates Cardmarket's
 and Hareruya's prices are converted by. Nothing is posted to mtgban from
 here (section 7).
@@ -48,8 +50,8 @@ Four things change something at a store, each on a click: *Update price* on
 Card Kingdom's sell cart, the order range TCGplayer keeps in its session, put
 back after a walk, and ManaPool's and TCGplayer's carts. What is kept between
 pages is kept in the store's own origin: Card Kingdom's price list and CSVs in
-IndexedDB, and ManaPool's and TCGplayer's set-aside cart items in
-localStorage.
+IndexedDB, ManaPool's and TCGplayer's set-aside cart items in localStorage,
+and CardTrader's API token and the ids it found in localStorage.
 
 ## 3. How it is put together
 
@@ -98,7 +100,8 @@ counted or stops the walk is each store's own.
 ## 6. Reading
 
 - **Requests** are one at a time, a walk's 1.2 s apart (`PACE`, each store's
-  own), each with a deadline: 30 s, but 120 s for Card Kingdom's price list,
+  own), but for CardTrader's API, four at a time (its own section 6), each
+  with a deadline: 30 s, but 120 s for Card Kingdom's price list,
   download included, and 15 s for the peek that says whether it has a newer
   one. A Cloudflare challenge, told by its `cf-mitigated: challenge` header,
   stops the work and is never answered or retried. On TCGplayer a 429 without

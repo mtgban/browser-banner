@@ -2,7 +2,9 @@
 // window on the orders, the manifest's scripts in order, evaluated in that
 // window. The Done tab is served from list.json, fifty or PER_PAGE orders a
 // page and filtered by its one bound as CardTrader does; an order from
-// order.json under any id. Everything that leaves the page is recorded.
+// order.json under any id; the API page with TOKEN; and the API's export of
+// an expansion with the blueprints order.json holds of it, each with
+// scryfallOf(id). Everything that leaves the page is recorded.
 
 import { Window } from "happy-dom";
 import { readFileSync } from "fs";
@@ -11,6 +13,10 @@ import { siteManifest } from "../../../tests/manifest.js";
 
 const SITE = "https://www.cardtrader.com";
 export const DONE = "/en-EU/orders/buyer_done";
+export const DOCS = "/en-EU/docs/api/full/reference";
+export const TOKEN = "test-token";
+export const scryfallOf = (id) => "00000000-0000-4000-8000-" + String(id).padStart(12, "0");
+export const tcgOf = (id) => 700000 + id;
 
 export function fixture(name) {
   return JSON.parse(readFileSync(new URL("./fixtures/" + name, import.meta.url), "utf8"));
@@ -23,18 +29,37 @@ function source(name) {
 // mount opens path. orders are the Done tab's, newest first; count is what
 // the tab says it holds, the orders in range by default; order(id), when
 // given, is what an order answers with; answer(url), when given, answers
-// instead where it answers at all; perPage is CTB.PER_PAGE.
-export function mount({ path = DONE, orders = fixture("list.json").orders, count, order, answer, perPage = 50, blockPopups, html } = {}) {
+// instead where it answers at all; perPage is CTB.PER_PAGE; token is what the
+// API page shows and accepts, ids and tcg the Scryfall and TCGplayer ids of
+// each blueprint, by id, where the export names them, stored what
+// localStorage holds at load, apiDelay how long the API takes to answer, and
+// apiStatus(expansion) what it answers with where the token is accepted.
+export function mount({ path = DONE, orders = fixture("list.json").orders, count, order, answer, perPage = 50, blockPopups, html, token = TOKEN, ids = scryfallOf, tcg = tcgOf, stored = {}, apiDelay = 50, apiStatus = () => 200 } = {}) {
   const window = new Window({ url: SITE + path });
   const time = clock(window);
   const asked = [];
   window.document.body.innerHTML = html !== undefined ? html : readFileSync(new URL("./fixtures/orders.html", import.meta.url), "utf8");
-  const json = (body, status = 200) => Promise.resolve({ ok: status < 400, status, headers: { get: () => null }, json: () => Promise.resolve(body) });
+  for (const [key, value] of Object.entries(stored)) window.localStorage.setItem(key, JSON.stringify(value));
+  const json = (body, status = 200) => Promise.resolve({ ok: status < 400, status, headers: { get: () => null }, json: () => Promise.resolve(body), text: () => Promise.resolve(typeof body === "string" ? body : JSON.stringify(body)) });
+  const api = [];
   window.fetch = (url, init = {}) => {
     const u = new URL(String(url), SITE);
-    asked.push({ path: u.pathname + u.search, accept: init.headers && init.headers.Accept, credentials: init.credentials, at: window.Date.now() });
+    const auth = init.headers && init.headers.Authorization;
+    if (u.host === "api.cardtrader.com") {
+      api.push({ expansion: u.searchParams.get("expansion_id"), auth, at: window.Date.now() });
+      const later = (answer) => new Promise((done) => window.setTimeout(() => done(answer()), apiDelay));
+      if (auth !== "Bearer " + token) return later(() => json({ error: "unauthorized" }, 401));
+      const expansion = Number(u.searchParams.get("expansion_id"));
+      if (apiStatus(expansion) !== 200) return later(() => json({}, apiStatus(expansion)));
+      const held = fixture("order.json").order_items.map((i) => i.blueprint).filter((b) => b.expansion.id === expansion);
+      return later(() => json(held.map((b) => ({ id: b.id, name: b.name, expansion_id: expansion, scryfall_id: ids(b.id) || null, tcg_player_id: tcg(b.id) || null }))));
+    }
+    asked.push({ path: u.pathname + u.search, accept: init.headers && init.headers.Accept, credentials: init.credentials, auth, at: window.Date.now() });
     const own = answer && answer(u.pathname + u.search);
     if (own) return own;
+    if (u.pathname === DOCS) {
+      return json('<p>Or just copy it from below.</p><textarea name="token" id="token" readonly>' + (token || "") + "\n</textarea>");
+    }
     if (u.pathname === DONE + ".json") {
       const since = u.searchParams.get("filter[created_at_date_gteq]");
       const page = Number(u.searchParams.get("page") || 1);
@@ -77,6 +102,7 @@ export function mount({ path = DONE, orders = fixture("list.json").orders, count
     }
   }
   window.CTB.PACE = 100;
+  window.CTB.API_GAP = 10;
   window.CTB.PER_PAGE = perPage;
   const panel = () => window.document.getElementById("ban-panel");
   const at = (s) => panel() && panel().querySelector(s);
@@ -84,6 +110,8 @@ export function mount({ path = DONE, orders = fixture("list.json").orders, count
     window,
     CTB: window.CTB,
     asked,
+    api,
+    stored: (key) => JSON.parse(window.localStorage.getItem(key)),
     saved,
     tabs,
     ready: (i = 0) =>

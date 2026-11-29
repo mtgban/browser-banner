@@ -84,9 +84,9 @@
     if (run) {
       return;
     }
-    send.disabled = csv.disabled = !shown;
+    load.disabled = send.disabled = csv.disabled = !shown;
     panel.hint(shown
-      ? "Send the order shown to BAN, or save its cards as CSV; Download CSV saves your Done orders in range, one line each"
+      ? "Load ids, once, for the order shown, then Send to BAN or save its cards as CSV; Download CSV saves your Done orders in range"
       : "Download CSV saves your Done orders in range, one line each; open an order to send it to BAN");
   }
 
@@ -211,12 +211,19 @@
     return out.length ? "; left out: " + out.join(", ") : "";
   }
 
-  function left(r) {
-    return leftOut(r) + (r.why ? "; no prices, since " + r.why : "");
+  // ids says which lines go without an id: none loaded yet, or none at
+  // CardTrader.
+  function ids(r) {
+    return (r.ids.unloaded ? "; " + plural(r.ids.unloaded, "line", "lines") + " without ids loaded: Load ids first" : "") +
+      (r.ids.none ? "; " + plural(r.ids.none, "line", "lines") + " CardTrader names no id for" : "");
   }
 
-  // readShown fetches the order shown and reads its cards, refusing an order
-  // with none to act on.
+  function left(r) {
+    return leftOut(r) + (r.why ? "; no prices, since " + r.why : "") + ids(r);
+  }
+
+  // readShown fetches the order shown and reads its cards, with the ids
+  // kept, refusing an order with none to act on.
   function readShown(id, what) {
     return CTB.fetchJSON(CTB.orderURL(locale, id)).then(function (order) {
       if (order.state === "cancelled") {
@@ -227,8 +234,61 @@
         throw new Error("No Magic cards to " + what + leftOut(r));
       }
       r.code = order.code;
+      r.ids = CTB.keptIds(r.lines);
       return r;
     });
+  }
+
+  // loadShown asks CardTrader's API for the ids of the order shown that are
+  // not kept, or again for all of them where every one is.
+  function loadShown() {
+    if (run || !shown) {
+      return;
+    }
+    var token = {};
+    run = token;
+    panel.clear();
+    panel.word("reading");
+    panel.busy(true);
+    var r = null;
+    var refresh = false;
+    readShown(shown, "load ids for")
+      .then(function (got) {
+        r = got;
+        refresh = !r.ids.unloaded;
+        return CTB.loadIds(r.lines, locale, function (done, of) {
+          panel.word("ids " + done + "/" + of);
+        }, function () {
+          return run === token;
+        });
+      })
+      .then(function (loaded) {
+        if (run !== token) {
+          return;
+        }
+        stop();
+        r.ids = CTB.keptIds(r.lines);
+        var have = r.lines.filter(function (l) {
+          return l.id;
+        }).length;
+        panel.word(have + "/" + plural(r.lines.length, "id", "ids"));
+        if (loaded.why) {
+          panel.fail((loaded.asked ? "Stopped after " + loaded.asked + " of " + plural(loaded.of, "expansion", "expansions")
+            : "No ids loaded") + ": " + loaded.why + ids(r));
+          return;
+        }
+        panel.mark("done");
+        panel.recap((refresh ? "Refreshed" : "Loaded") + " ids from " + plural(loaded.asked, "expansion", "expansions") +
+          ": " + have + " of " + plural(r.lines.length, "line", "lines") + " have one" + ids(r));
+      })
+      .catch(function (err) {
+        if (run !== token) {
+          return;
+        }
+        stop();
+        panel.word("");
+        panel.fail(saying(err));
+      });
   }
 
   function save() {
@@ -307,10 +367,15 @@
     });
   }
 
+  var load = button("ban-go ban-ids", "Load ids", loadShown);
   var send = button("ban-go ban-send", "Send to BAN", sendShown);
   var csv = button("ban-go ban-csv", "CSV", save);
   panel.actions.appendChild(picker);
   panel.actions.appendChild(button("ban-go ban-history", "Download CSV", history));
+  var row = document.createElement("span");
+  row.className = "ban-break";
+  panel.actions.appendChild(row);
+  panel.actions.appendChild(load);
   panel.actions.appendChild(send);
   panel.actions.appendChild(csv);
 

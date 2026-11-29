@@ -11,13 +11,14 @@ describe("the panel", () => {
     const it = mount();
     expect(it.heading()).toBe("CT BANner");
     expect(it.button(".ban-send").disabled).toBe(false);
-    expect(it.tip()).toBe("Send the order shown to BAN, or save its cards as CSV; Download CSV saves your Done orders in range, one line each");
+    expect(it.tip()).toBe("Load ids, once, for the order shown, then Send to BAN or save its cards as CSV; Download CSV saves your Done orders in range");
   });
 
   test("offers no order where the page shows none", () => {
     const it = mount({ path: "/en-EU/orders/buyer_paid", html: NONE });
     expect(it.button(".ban-send").disabled).toBe(true);
     expect(it.button(".ban-csv").disabled).toBe(true);
+    expect(it.button(".ban-ids").disabled).toBe(true);
     expect(it.tip()).toBe("Download CSV saves your Done orders in range, one line each; open an order to send it to BAN");
   });
 
@@ -65,7 +66,7 @@ describe("the panel", () => {
     it.send();
     it.csv();
     await it.settle();
-    expect(it.asked.length).toBe(1);
+    expect(it.asked.filter((a) => /orders\/\d+\.json$/.test(a.path)).length).toBe(1);
     expect(it.saved.length).toBe(0);
   });
 });

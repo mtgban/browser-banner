@@ -300,12 +300,14 @@
         "sites/cardtrader/src/read.js",
         "sites/cardtrader/src/history.js",
         "sites/cardtrader/src/order.js",
+        "sites/cardtrader/src/ids.js",
         "core/handoff.js",
         "sites/cardtrader/src/handoff.js",
         "sites/cardtrader/src/page.js"
       ],
       "css": [
-        "core/panel.css"
+        "core/panel.css",
+        "sites/cardtrader/src/panel.css"
       ],
       "run_at": "document_idle"
     }

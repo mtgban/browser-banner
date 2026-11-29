@@ -2,11 +2,12 @@
 // at the order's own rate.
 
 import { test, expect, describe } from "bun:test";
-import { mount, fixture } from "./panel.js";
+import { mount, fixture, scryfallOf } from "./panel.js";
 
-const HEADER = "Name,Set,Variant,Finish,Condition,Language,Quantity,Price,EUR,Set Code,Blueprint";
+const HEADER = "Scryfall or TCGplayer ID,Name,Set,Variant,Finish,Condition,Language,Quantity,Price,EUR,Set Code,Blueprint";
 const ORDER = fixture("order.json");
-const at = (opts = {}) => mount({ path: "/en-EU/orders/1000001", ...opts });
+const KEPT = Object.fromEntries(ORDER.order_items.map((i) => [i.blueprint.id, scryfallOf(i.blueprint.id)]));
+const at = (opts = {}) => mount({ path: "/en-EU/orders/1000001", stored: { "banner-cardtrader-ids": KEPT }, ...opts });
 const changed = (change) => () => {
   const o = structuredClone(ORDER);
   change(o);
@@ -23,15 +24,15 @@ describe("an order's cards", () => {
     expect(name).toBe("cardtrader-order-20261105test00.csv");
     expect(rows[0]).toBe(HEADER);
     expect(rows.slice(1)).toEqual([
-      "Twitching Doll,Buy a Box,417 Buy A Box,,NM,en,1,0.61,0.59,bab,299140",
-      "Kiku's Shadow,Saviors of Kamigawa,077,Foil,SP,en,1,0.55,0.53,sok,24693",
-      "Allosaurus Rider,Duel Decks: Elves vs. Goblins,002,,MP,en,1,1.78,1.71,dd1,21567",
-      "Squall Line,Time Spiral,222,,HP,en,1,0.41,0.39,tsp,22915",
-      "Island,Magic Premiere Shop,002 Magic Premiere Shop 2008,,SP,jp,1,0.99,0.95,pmps,44809",
-      "Insect // Spider,Commander: Duskmourn House of Horror,T 12/16,,NM,en,1,0.33,0.32,dsc,301143",
-      "Imprison This Insolent Wretch,Promotional Schemes,58★ Oversized,,MP,en,1,0.30,0.29,parc,18515",
-      "Prickly Boggart,Morningtide,074,Foil,NM,en,1,0.00,0.00,mor,21393",
-      "Secret Lair Drop Series | Calling All Hydra Heads,Secret Lair Drop Series,WPN Exclusive,Foil,,en,1,47.55,45.63,sld,270917",
+      "00000000-0000-4000-8000-000000299140,Twitching Doll,Buy a Box,417 Buy A Box,,NM,en,1,0.61,0.59,bab,299140",
+      "00000000-0000-4000-8000-000000024693,Kiku's Shadow,Saviors of Kamigawa,077,Foil,SP,en,1,0.55,0.53,sok,24693",
+      "00000000-0000-4000-8000-000000021567,Allosaurus Rider,Duel Decks: Elves vs. Goblins,002,,MP,en,1,1.78,1.71,dd1,21567",
+      "00000000-0000-4000-8000-000000022915,Squall Line,Time Spiral,222,,HP,en,1,0.41,0.39,tsp,22915",
+      "00000000-0000-4000-8000-000000044809,Island,Magic Premiere Shop,002 Magic Premiere Shop 2008,,SP,jp,1,0.99,0.95,pmps,44809",
+      "00000000-0000-4000-8000-000000301143,Insect // Spider,Commander: Duskmourn House of Horror,T 12/16,,NM,en,1,0.33,0.32,dsc,301143",
+      "00000000-0000-4000-8000-000000018515,Imprison This Insolent Wretch,Promotional Schemes,58★ Oversized,,MP,en,1,0.30,0.29,parc,18515",
+      "00000000-0000-4000-8000-000000021393,Prickly Boggart,Morningtide,074,Foil,NM,en,1,0.00,0.00,mor,21393",
+      "00000000-0000-4000-8000-000000270917,Secret Lair Drop Series | Calling All Hydra Heads,Secret Lair Drop Series,WPN Exclusive,Foil,,en,1,47.55,45.63,sld,270917",
     ]);
     expect(it.tip()).toBe("Saved cardtrader-order-20261105test00.csv; left out: 2 lines of other games");
     expect(it.heading()).toContain("9 cards");
@@ -49,7 +50,7 @@ describe("an order's cards", () => {
     const it = at({ order: changed((o) => { o.buyer_subtotal_cents += 1; }) });
     it.csv();
     await it.done();
-    expect((await it.file()).text.split("\n")[1]).toBe("Twitching Doll,Buy a Box,417 Buy A Box,,NM,en,1,,0.59,bab,299140");
+    expect((await it.file()).text.split("\n")[1]).toBe("00000000-0000-4000-8000-000000299140,Twitching Doll,Buy a Box,417 Buy A Box,,NM,en,1,,0.59,bab,299140");
     expect(it.tip()).toBe("Saved cardtrader-order-20261105test00.csv; left out: 2 lines of other games; no prices, since its items do not add up to its subtotal");
   });
 
