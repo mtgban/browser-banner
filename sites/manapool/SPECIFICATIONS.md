@@ -144,6 +144,14 @@ Where they do not fit beside the name they wrap under it.
   list is found by its own button's `aria-controls`, and the run ends once
   the items are off the page. Taken out this quickly, ManaPool asks for one
   new checkout preview for the lot; a second apart, for one each.
+  None of those lists is seen: while a run goes the root carries
+  `ban-quiet`, and every `role="listbox"` under it is transparent and out
+  of the cursor's way, which would otherwise move the highlight off
+  "remove". The class stays until the last list is off the page. The list
+  is a `div[role="listbox"][data-select-content]` in a floating wrapper on
+  `body`, drawn some 8 ms after ArrowDown, and hidden it still opens with
+  "remove" highlighted (read 2026-11-29 in a live cart, opened and closed
+  with Escape).
 - **Only this seller** takes every other seller's items out the same way,
   and keeps each listing the stored cart lost, with its quantity, seller,
   name, set and tags, in localStorage beside it, `banner-manapool-stash`.

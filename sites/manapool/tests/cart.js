@@ -4,7 +4,8 @@
 //
 // - a quantity list opens soon after ArrowDown, "remove" highlighted, named
 //   by its button's aria-controls, and Enter takes the item out of the stored
-//   cart at once and off the page, its list with it, a moment later;
+//   cart at once and off the page, its list with it, a moment later (or, with
+//   listLinger, the list later still);
 // - a write to the stored cart announced by a storage event is synced: new
 //   listings come back under their seller, unless marked sold out.
 
@@ -16,7 +17,7 @@ import { text } from "./panel.js";
 
 const SITE = "https://manapool.com";
 
-export function mountCart({ path = "/cart", refuse = [], noRemove = [], soldOut = [], stash, noSync = false, answer = 2, linger = 80 } = {}) {
+export function mountCart({ path = "/cart", refuse = [], noRemove = [], soldOut = [], stash, noSync = false, answer = 2, linger = 80, listLinger = linger } = {}) {
   const window = new Window({ url: SITE + path });
   const time = clock(window);
   window.document.body.innerHTML = text("cart.html");
@@ -59,7 +60,7 @@ export function mountCart({ path = "/cart", refuse = [], noRemove = [], soldOut 
     } else if (event.key === "Enter" && open) {
       const highlighted = open.querySelector("[data-highlighted]");
       box.removeAttribute("aria-controls");
-      window.setTimeout(() => open.remove(), linger);
+      window.setTimeout(() => open.remove(), listLinger);
       if (highlighted.getAttribute("data-value") === "0" && !refuse.includes(listing.name)) {
         window.setTimeout(() => listing.li.remove(), linger);
         window.setTimeout(() => {
@@ -97,6 +98,11 @@ export function mountCart({ path = "/cart", refuse = [], noRemove = [], soldOut 
   window.URL.createObjectURL = () => "blob:none";
   window.URL.revokeObjectURL = () => {};
   for (const entry of siteManifest("manapool").content_scripts) {
+    for (const sheet of entry.css || []) {
+      const style = doc.createElement("style");
+      style.textContent = readFileSync(new URL("../" + sheet, import.meta.url), "utf8");
+      doc.head.appendChild(style);
+    }
     for (const script of entry.js) {
       window.eval(readFileSync(new URL("../" + script, import.meta.url), "utf8"));
     }
@@ -142,6 +148,19 @@ export function mountCart({ path = "/cart", refuse = [], noRemove = [], soldOut 
     names: () => [...doc.querySelectorAll("li h3")].map((h) => h.textContent.trim()),
     stored: () => read().cart.entries.map((e) => e.inventoryId),
     stash: () => JSON.parse(window.localStorage.getItem("banner-manapool-stash") || "null"),
+    // list is ManaPool's open quantity list, as drawn: whether it is seen, and
+    // whether the cursor reaches it.
+    list: () => {
+      const open = doc.querySelector('[role="listbox"]');
+      if (!open) return null;
+      const style = window.getComputedStyle(open);
+      return { seen: style.opacity !== "0", reached: style.pointerEvents !== "none" };
+    },
+    // open opens an item's quantity list as the person would.
+    open: (name) => {
+      const li = [...doc.querySelectorAll("li")].find((l) => l.querySelector("h3").textContent.trim() === name);
+      li.querySelector('[aria-label="Update Quantity"]').dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    },
     escape: () => doc.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" })),
     visit: (to) => window.history.pushState({}, "", SITE + to),
     settle: (ms = 60) => time.settle(ms),

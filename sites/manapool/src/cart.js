@@ -172,10 +172,40 @@ globalThis.MPB = globalThis.MPB || {};
       });
   };
 
+  // QUIET is on the root while removals drive ManaPool's quantity lists, and
+  // cart.css hides every list under it: each would otherwise open where the
+  // person is looking and stay until its item leaves. quiets counts the runs.
+  MPB.QUIET = "ban-quiet";
+  var quiets = 0;
+
+  function hush() {
+    quiets++;
+    document.documentElement.classList.add(MPB.QUIET);
+  }
+
+  // unhush lifts QUIET once the last run's lists are off the page too.
+  function unhush() {
+    return waitFor(function () {
+      return !document.querySelector('[role="listbox"]');
+    }, MPB.LEAVE).then(function () {
+      if (--quiets === 0) {
+        document.documentElement.classList.remove(MPB.QUIET);
+      }
+    });
+  }
+
   // removeAll takes items out one at a time, each as soon as ManaPool has
   // answered the last, calling took(li, gone) after each; going() answers
-  // false to stop. It ends once the page has drawn them off.
+  // false to stop. It ends once the page has drawn them off, no list of
+  // theirs seen on the way.
   MPB.removeAll = function (items, took, going) {
+    hush();
+    var run = walk(items, took, going);
+    run.then(unhush, unhush);
+    return run;
+  };
+
+  function walk(items, took, going) {
     var i = 0;
     function next() {
       if (i >= items.length || !going()) {
@@ -192,7 +222,7 @@ globalThis.MPB = globalThis.MPB || {};
       });
     }
     return next();
-  };
+  }
 
   // stash is what Only this seller set aside: { items: [{ entry, seller,
   // item }] }, kept in ManaPool's own localStorage beside the cart.
