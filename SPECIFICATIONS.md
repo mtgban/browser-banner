@@ -18,6 +18,7 @@ upload. There is no build step: the repository's root is the extension.
 | ManaPool | `manapool.com` | MP | `MPB` | [`sites/manapool`](sites/manapool/SPECIFICATIONS.md) |
 | Star City Games | `starcitygames.com` | SCG | `SCGB` | [`sites/starcitygames`](sites/starcitygames/SPECIFICATIONS.md) |
 | Hareruya | `www.hareruyamtg.com` | HA | `HAB` | [`sites/hareruya`](sites/hareruya/SPECIFICATIONS.md) |
+| CardTrader | `www.cardtrader.com` | CT | `CTB` | [`sites/cardtrader`](sites/cardtrader/SPECIFICATIONS.md) |
 
 | | Order history | One order | Carts and lists |
 |---|---|---|---|
@@ -27,6 +28,7 @@ upload. There is no build step: the repository's root is the extension.
 | ManaPool | orders | an order or a package: CSV, Send to BAN | the cart: *Remove seller*, *Only this seller*, *Put back*, *Clear*, an item's *Remove*, a reminder on *Tracked* shipping |
 | Star City Games | orders | CSV, Send to BAN | |
 | Hareruya | orders | CSV, Send to BAN | |
+| CardTrader | Done orders | the order shown, on any tab: CSV, Send to BAN | |
 
 ## 2. What it asks for
 
@@ -120,7 +122,7 @@ It takes a list only from the sites in mtgban-website's `handoff_origins`,
 so a store's origin has to be listed there for its Send to BAN to work.
 
 Each game has its own deployment (`core/handoff.js`, `HOSTS`); Magic's is
-`mtgban.com`. Cardmarket sends every game it and BAN share; the other five
+`mtgban.com`. Cardmarket sends every game it and BAN share; the other six
 send Magic alone.
 
 **By message**, every store but ManaPool. The click opens the tab, with

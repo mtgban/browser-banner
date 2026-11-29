@@ -1,0 +1,184 @@
+[
+  {
+    "guard": "the history is asked from the range's first day",
+    "file": "src/read.js",
+    "find": "(since ? \"filter%5Bcreated_at_date_gteq%5D=\" + since + \"&\" : \"\")",
+    "replace": "\"\"",
+    "expectFailing": "saves the year's orders, asked from its first day"
+  },
+  {
+    "guard": "requests carry the visitor's session",
+    "file": "src/read.js",
+    "find": "      credentials: \"same-origin\",\n",
+    "replace": "",
+    "expectFailing": "saves the year's orders, asked from its first day"
+  },
+  {
+    "guard": "a year keeps its own orders alone",
+    "file": "src/page.js",
+    "find": "if (c.year === null || Number(row.date.slice(0, 4)) === c.year) {",
+    "replace": "if (true) {",
+    "expectFailing": "keeps only the year chosen, CardTrader sending every later order too"
+  },
+  {
+    "guard": "a short history is not saved",
+    "file": "src/page.js",
+    "find": "if (read !== count) {",
+    "replace": "if (false) {",
+    "expectFailing": "saves nothing when the tab lists fewer orders than it counts"
+  },
+  {
+    "guard": "the walk goes on past a full page",
+    "file": "src/page.js",
+    "find": "if (orders.length >= CTB.PER_PAGE && read < count) {",
+    "replace": "if (false) {",
+    "expectFailing": "reads every page, a pace apart, until a short one"
+  },
+  {
+    "guard": "the walk ends once every order counted is read",
+    "file": "src/page.js",
+    "find": "if (orders.length >= CTB.PER_PAGE && read < count) {",
+    "replace": "if (orders.length >= CTB.PER_PAGE) {",
+    "expectFailing": "stops at a full last page once it has every order counted"
+  },
+  {
+    "guard": "pages are asked a pace apart",
+    "file": "src/page.js",
+    "find": "return (asked++ ? CTB.after(CTB.PACE) : Promise.resolve()).then(",
+    "replace": "return Promise.resolve(asked++).then(",
+    "expectFailing": "reads every page, a pace apart, until a short one"
+  },
+  {
+    "guard": "an order that does not add up has no amounts",
+    "file": "src/history.js",
+    "find": "if (subtotal + shipping !== total) {",
+    "replace": "if (false) {",
+    "expectFailing": "leaves the amounts of an order that does not add up empty, and names it"
+  },
+  {
+    "guard": "a fee in another currency is refused",
+    "file": "src/history.js",
+    "find": "if (cents === null || (cents && o[f[1]] !== currency)) {",
+    "replace": "if (cents === null) {",
+    "expectFailing": "refuses a fee in another currency"
+  },
+  {
+    "guard": "a fee of nothing is taken in any currency",
+    "file": "src/history.js",
+    "find": "if (cents === null || (cents && o[f[1]] !== currency)) {",
+    "replace": "if (cents === null || o[f[1]] !== currency) {",
+    "expectFailing": "takes a fee of nothing in any currency"
+  },
+  {
+    "guard": "items that do not add up carry no price",
+    "file": "src/order.js",
+    "find": "if (!same || sum !== order.buyer_subtotal_cents) {",
+    "replace": "if (false) {",
+    "expectFailing": "carry no price, and say why, when the items do not add up to the subtotal"
+  },
+  {
+    "guard": "a price paid in dollars is taken as it is",
+    "file": "src/order.js",
+    "find": "if (currency === \"USD\") {",
+    "replace": "if (false) {",
+    "expectFailing": "take a price paid in dollars as it is"
+  },
+  {
+    "guard": "an order with no dollar amount carries no price",
+    "file": "src/order.js",
+    "find": "if (order.subtotal_currency === \"USD\" && order.buyer_subtotal_cents > 0) {",
+    "replace": "if (order.buyer_subtotal_cents > 0) {",
+    "expectFailing": "carry no price when the order gives no dollar amount"
+  },
+  {
+    "guard": "other games are left out",
+    "file": "src/order.js",
+    "find": "if (item.game_id !== MAGIC) {",
+    "replace": "if (false) {",
+    "expectFailing": "are one line per Magic item, in the order's order, priced in dollars at its rate"
+  },
+  {
+    "guard": "a removed line is left out",
+    "file": "src/order.js",
+    "find": "      if (item.deleted_at) {\n        left.removed++;\n        return;\n      }\n",
+    "replace": "",
+    "expectFailing": "leave out a removed line, and count it"
+  },
+  {
+    "guard": "CardTrader's Played is HP",
+    "file": "src/order.js",
+    "find": "    \"Played\": \"HP\",\n",
+    "replace": "",
+    "expectFailing": "are one line per Magic item, in the order's order, priced in dollars at its rate"
+  },
+  {
+    "guard": "a condition not mapped is kept as written",
+    "file": "src/order.js",
+    "find": "condition: CONDITIONS[condition] || condition,",
+    "replace": "condition: CONDITIONS[condition] || \"\",",
+    "expectFailing": "keep a condition the upload already reads as CardTrader writes it"
+  },
+  {
+    "guard": "a cancelled order is refused",
+    "file": "src/page.js",
+    "find": "if (order.state === \"cancelled\") {",
+    "replace": "if (false) {",
+    "expectFailing": "refuses a cancelled order"
+  },
+  {
+    "guard": "the order shown is the one the address names",
+    "file": "src/page.js",
+    "find": "var named = /\\/orders\\/(\\d+)\\/?$/.exec(path);",
+    "replace": "var named = null;",
+    "expectFailing": "is the one the address names"
+  },
+  {
+    "guard": "only the highlighted row is the order shown",
+    "file": "src/page.js",
+    "find": "doc.querySelector(\"tr.orders__row--active[id^='order-']\")",
+    "replace": "doc.querySelector(\"tr.orders__row[id^='order-']\")",
+    "expectFailing": "or none"
+  },
+  {
+    "guard": "the panel goes off the orders",
+    "file": "src/page.js",
+    "find": "} else if (!on && attached) {",
+    "replace": "} else if (false) {",
+    "expectFailing": "goes when the app leaves the orders, and comes back with them"
+  },
+  {
+    "guard": "the panel follows the order opened",
+    "file": "src/page.js",
+    "find": "if (id !== shown) {",
+    "replace": "if (false) {",
+    "expectFailing": "follows the order the app opens"
+  },
+  {
+    "guard": "with no order shown, its buttons are off",
+    "file": "src/page.js",
+    "find": "    send.disabled = csv.disabled = !shown;\n",
+    "replace": "",
+    "expectFailing": "offers no order where the page shows none"
+  },
+  {
+    "guard": "paths keep the page's locale",
+    "file": "src/read.js",
+    "find": "return locale + \"/orders/\" + id + \".json\";",
+    "replace": "return \"/en-EU/orders/\" + id + \".json\";",
+    "expectFailing": "keeps every path's locale"
+  },
+  {
+    "guard": "Escape stops a walk",
+    "file": "src/page.js",
+    "find": "if (event.key === \"Escape\" && run) {",
+    "replace": "if (false) {",
+    "expectFailing": "Escape stops a walk"
+  },
+  {
+    "guard": "one thing runs at a time",
+    "file": "src/page.js",
+    "find": "if (run || !shown) {",
+    "replace": "if (!shown) {",
+    "expectFailing": "runs one thing at a time"
+  }
+]

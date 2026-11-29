@@ -1,0 +1,370 @@
+{
+ "id": 1000001,
+ "code": "20261105test00",
+ "created_at": "2026-11-05T12:00:00.000+01:00",
+ "state": "done",
+ "size": 11,
+ "subtotal_cents": 5435,
+ "subtotal_currency": "USD",
+ "total_cents": 7624,
+ "total_currency": "USD",
+ "buyer_subtotal_cents": 5216,
+ "buyer_subtotal_currency": "EUR",
+ "buyer_total_cents": 7316,
+ "buyer_total_currency": "EUR",
+ "buyer_safeguard_fee_amount_cents": 0,
+ "buyer_safeguard_fee_amount_currency": "USD",
+ "buyer_ct_zero_fee_amount_cents": 0,
+ "buyer_ct_zero_fee_amount_currency": "USD",
+ "order_shipping_method": {
+  "buyer_price_cents": 2100,
+  "buyer_price_currency": "EUR"
+ },
+ "other_user": {
+  "username": "Seller A"
+ },
+ "order_items": [
+  {
+   "id": 5000001,
+   "game_id": 1,
+   "quantity": 1,
+   "deleted_at": null,
+   "free_from_order_item_id": null,
+   "buyer_unit_price_cents": 59,
+   "buyer_unit_price_currency": "EUR",
+   "properties_hash": {
+    "mtg_rarity": "Rare",
+    "condition": "Near Mint",
+    "mtg_language": "en",
+    "mtg_foil": false,
+    "signed": false,
+    "altered": false,
+    "collector_number": "417",
+    "cmc": "2",
+    "mtg_card_colors": "G",
+    "tournament_legal": true
+   },
+   "blueprint": {
+    "id": 299140,
+    "name": "Twitching Doll",
+    "version": "Buy A Box",
+    "category_id": 1,
+    "expansion": {
+     "id": 480,
+     "code": "bab",
+     "name": "Buy a Box"
+    }
+   }
+  },
+  {
+   "id": 5000002,
+   "game_id": 1,
+   "quantity": 1,
+   "deleted_at": null,
+   "free_from_order_item_id": null,
+   "buyer_unit_price_cents": 53,
+   "buyer_unit_price_currency": "EUR",
+   "properties_hash": {
+    "mtg_rarity": "Uncommon",
+    "condition": "Slightly Played",
+    "mtg_language": "en",
+    "mtg_foil": true,
+    "signed": false,
+    "altered": false,
+    "collector_number": "077",
+    "cmc": "2.0",
+    "mtg_card_colors": "B",
+    "tournament_legal": true
+   },
+   "blueprint": {
+    "id": 24693,
+    "name": "Kiku's Shadow",
+    "version": null,
+    "category_id": 1,
+    "expansion": {
+     "id": 286,
+     "code": "sok",
+     "name": "Saviors of Kamigawa"
+    }
+   }
+  },
+  {
+   "id": 5000003,
+   "game_id": 1,
+   "quantity": 1,
+   "deleted_at": null,
+   "free_from_order_item_id": null,
+   "buyer_unit_price_cents": 171,
+   "buyer_unit_price_currency": "EUR",
+   "properties_hash": {
+    "mtg_rarity": "Rare",
+    "condition": "Moderately Played",
+    "mtg_language": "en",
+    "mtg_foil": false,
+    "signed": false,
+    "altered": false,
+    "collector_number": "002",
+    "cmc": "7.0",
+    "mtg_card_colors": "G",
+    "tournament_legal": true
+   },
+   "blueprint": {
+    "id": 21567,
+    "name": "Allosaurus Rider",
+    "version": null,
+    "category_id": 1,
+    "expansion": {
+     "id": 252,
+     "code": "dd1",
+     "name": "Duel Decks: Elves vs. Goblins"
+    }
+   }
+  },
+  {
+   "id": 5000004,
+   "game_id": 1,
+   "quantity": 1,
+   "deleted_at": null,
+   "free_from_order_item_id": null,
+   "buyer_unit_price_cents": 39,
+   "buyer_unit_price_currency": "EUR",
+   "properties_hash": {
+    "mtg_rarity": "Rare",
+    "condition": "Played",
+    "mtg_language": "en",
+    "mtg_foil": false,
+    "signed": false,
+    "altered": false,
+    "collector_number": "222",
+    "cmc": "2.0",
+    "mtg_card_colors": "G",
+    "tournament_legal": true
+   },
+   "blueprint": {
+    "id": 22915,
+    "name": "Squall Line",
+    "version": null,
+    "category_id": 1,
+    "expansion": {
+     "id": 268,
+     "code": "tsp",
+     "name": "Time Spiral"
+    }
+   }
+  },
+  {
+   "id": 5000005,
+   "game_id": 1,
+   "quantity": 1,
+   "deleted_at": null,
+   "free_from_order_item_id": null,
+   "buyer_unit_price_cents": 95,
+   "buyer_unit_price_currency": "EUR",
+   "properties_hash": {
+    "mtg_rarity": "Special",
+    "condition": "Slightly Played",
+    "mtg_language": "jp",
+    "mtg_foil": false,
+    "signed": false,
+    "altered": false,
+    "collector_number": "002",
+    "cmc": "0.0",
+    "mtg_card_colors": "L",
+    "tournament_legal": true
+   },
+   "blueprint": {
+    "id": 44809,
+    "name": "Island",
+    "version": "Magic Premiere Shop 2008",
+    "category_id": 1,
+    "expansion": {
+     "id": 288,
+     "code": "pmps",
+     "name": "Magic Premiere Shop"
+    }
+   }
+  },
+  {
+   "id": 5000006,
+   "game_id": 1,
+   "quantity": 1,
+   "deleted_at": null,
+   "free_from_order_item_id": null,
+   "buyer_unit_price_cents": 32,
+   "buyer_unit_price_currency": "EUR",
+   "properties_hash": {
+    "mtg_rarity": "Common",
+    "condition": "Near Mint",
+    "mtg_language": "en",
+    "mtg_foil": false,
+    "signed": false,
+    "altered": false,
+    "collector_number": "T 12/16",
+    "cmc": "",
+    "mtg_card_colors": "",
+    "artist": ""
+   },
+   "blueprint": {
+    "id": 301143,
+    "name": "Insect // Spider",
+    "version": null,
+    "category_id": 2,
+    "expansion": {
+     "id": 3789,
+     "code": "dsc",
+     "name": "Commander: Duskmourn House of Horror"
+    }
+   }
+  },
+  {
+   "id": 5000007,
+   "game_id": 1,
+   "quantity": 1,
+   "deleted_at": null,
+   "free_from_order_item_id": null,
+   "buyer_unit_price_cents": 29,
+   "buyer_unit_price_currency": "EUR",
+   "properties_hash": {
+    "mtg_rarity": "Special",
+    "condition": "Moderately Played",
+    "mtg_language": "en",
+    "mtg_foil": false,
+    "signed": false,
+    "altered": false,
+    "collector_number": "58★",
+    "cmc": "0.0",
+    "mtg_card_colors": "C"
+   },
+   "blueprint": {
+    "id": 18515,
+    "name": "Imprison This Insolent Wretch",
+    "version": "Oversized",
+    "category_id": 3,
+    "expansion": {
+     "id": 204,
+     "code": "parc",
+     "name": "Promotional Schemes"
+    }
+   }
+  },
+  {
+   "id": 5000008,
+   "game_id": 1,
+   "quantity": 1,
+   "deleted_at": null,
+   "free_from_order_item_id": 5000001,
+   "buyer_unit_price_cents": 0,
+   "buyer_unit_price_currency": "EUR",
+   "properties_hash": {
+    "mtg_rarity": "Common",
+    "condition": "Near Mint",
+    "mtg_language": "en",
+    "mtg_foil": true,
+    "signed": false,
+    "altered": false,
+    "collector_number": "074",
+    "cmc": "1.0",
+    "mtg_card_colors": "B",
+    "tournament_legal": true
+   },
+   "blueprint": {
+    "id": 21393,
+    "name": "Prickly Boggart",
+    "version": null,
+    "category_id": 1,
+    "expansion": {
+     "id": 245,
+     "code": "mor",
+     "name": "Morningtide"
+    }
+   }
+  },
+  {
+   "id": 5000009,
+   "game_id": 1,
+   "quantity": 1,
+   "deleted_at": null,
+   "free_from_order_item_id": null,
+   "buyer_unit_price_cents": 4563,
+   "buyer_unit_price_currency": "EUR",
+   "properties_hash": {
+    "mtg_language": "en",
+    "mtg_foil": true,
+    "sealed": true
+   },
+   "blueprint": {
+    "id": 270917,
+    "name": "Secret Lair Drop Series | Calling All Hydra Heads",
+    "version": "WPN Exclusive",
+    "category_id": 13,
+    "expansion": {
+     "id": 990,
+     "code": "sld",
+     "name": "Secret Lair Drop Series"
+    }
+   }
+  },
+  {
+   "id": 5000010,
+   "game_id": 18,
+   "quantity": 1,
+   "deleted_at": null,
+   "free_from_order_item_id": null,
+   "buyer_unit_price_cents": 75,
+   "buyer_unit_price_currency": "EUR",
+   "properties_hash": {
+    "condition": "Near Mint",
+    "signed": false,
+    "altered": false,
+    "collector_number": "028",
+    "lorcana_language": "en",
+    "lorcana_rarity": "Super Rare",
+    "lorcana_foil": false
+   },
+   "blueprint": {
+    "id": 321497,
+    "name": "Lady - Miss Park Avenue",
+    "version": "",
+    "category_id": 214,
+    "expansion": {
+     "id": 4033,
+     "code": "lor7",
+     "name": "Archazia's Island"
+    }
+   }
+  },
+  {
+   "id": 5000011,
+   "game_id": 5,
+   "quantity": 1,
+   "deleted_at": null,
+   "free_from_order_item_id": null,
+   "buyer_unit_price_cents": 100,
+   "buyer_unit_price_currency": "EUR",
+   "properties_hash": {
+    "condition": "Near Mint",
+    "signed": false,
+    "altered": false,
+    "collector_number": "55",
+    "first_edition": false,
+    "pokemon_rarity": "Holo Rare",
+    "pokemon_language": "en",
+    "pokemon_attack": "Block | Collapse",
+    "tournament_legal": true,
+    "pokemon_reverse": false,
+    "pokemon_species": ""
+   },
+   "blueprint": {
+    "id": 218067,
+    "name": "Snorlax",
+    "version": "Holo Rare | 055/078",
+    "category_id": 73,
+    "expansion": {
+     "id": 3058,
+     "code": "pkmgo",
+     "name": "Pokémon TCG: Pokémon GO"
+    }
+   }
+  }
+ ]
+}

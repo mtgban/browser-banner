@@ -1,0 +1,113 @@
+# BANner for CardTrader: specification
+
+What the extension does on CardTrader, what it reads, and the rules it
+keeps. Every fact here was read on 2026-11-29 off a signed-in account with
+348 Done orders, 2018 to 2026: every page of its Done tab, 34 of its
+orders, one of each of its Lost and Cancelled tabs, and a saved page of its
+orders.
+
+## 1. What it is
+
+A content script on `https://www.cardtrader.com/*/orders*`, with the panel
+every store shares (the "CT BANner" heading, a mark, a drawn tooltip, one
+row of controls). Its row is a range, *Download CSV* for the Done tab
+(section 3), and *Send to BAN* and *CSV* for the order the page shows
+(section 4), whichever tab that is.
+
+## 2. The pages
+
+- **The orders are one app** (`data-react-class="OrdersApp"`) under a locale,
+  `/en-EU/orders/<tab>`, the tabs `buyer_hub_pending` (CT Zero),
+  `buyer_presale`, `buyer_paid`, `buyer_sent`, `buyer_arrived`,
+  `buyer_done`, `buyer_lost` and `buyer_cancelled`, and the sales' own.
+  Opening an order changes the address to `/en-EU/orders/<id>` without a
+  load, and the app fetches `/en-EU/orders/<id>.json`. On a tab's own
+  address the first order is open, its row `tr.orders__row--active`,
+  `id="order-<id>"`.
+- **A tab's orders** are `/en-EU/orders/<tab>.json?page=<n>`: `orders`, fifty
+  a page, newest first, a page past the last empty; `order_counts`, how many
+  each tab holds; and `order`, the first in full. The tab's range select
+  sends `filter[created_at_date_gteq]=<YYYY-MM-DD>`, and `order_counts` then
+  counts the range. `filter[created_at_date_lteq]` is not read: the tab
+  answers with every later order too.
+- **An order** has `code`, its date and six letters and digits
+  (`20261105ajukfd`), `state`, `created_at`, `size` (every copy in it), the
+  seller as `other_user.username`, its amounts in the currency the buyer
+  paid in (`buyer_subtotal_cents`, `order_shipping_method.buyer_price_cents`,
+  `buyer_total_cents`) and in CardTrader's own (`subtotal_cents`,
+  `total_cents`, in dollars, but in euros on the 163 orders up to
+  2019-04-19), and `buyer_safeguard_fee_amount_cents` and
+  `buyer_ct_zero_fee_amount_cents`, each with its currency, dollars where
+  it is zero.
+- **An order's items**, `order_items` of `/orders/<id>.json`: `game_id`
+  (Magic is 1; Yu-Gi-Oh! 4, Pokemon 5, Lorcana 18, Riftbound 22 and Gundam
+  23 were in the same orders), `quantity`, `buyer_unit_price_cents` and its
+  currency, `deleted_at`, `free_from_order_item_id` on a free item at 0,
+  `properties_hash` (`condition`, `mtg_language`, `mtg_foil`,
+  `collector_number`, as "058", "58★" or "T 12/16"), and `blueprint`: `id`,
+  `name`, `version` ("Borderless", "Display Commander", "" or none),
+  `category_id` (1 single, 2 token, 3 oversized; 9 books and 13 boxed sets
+  were in the same orders) and `expansion` (`code`,
+  `name`). No item carries a Scryfall, TCGplayer or Cardmarket id, nor does
+  `/en-EU/cards/<id>.json`; the order's *Download Excel* carries the same
+  columns as the JSON.
+- **Every order adds up**: the quantities to `size`, the items to the
+  subtotal paid, and the subtotal and shipping to the total. The fees, on
+  14 of the 348, are charged apart from the total.
+
+## 3. The Done tab as CSV
+
+The range is a year, every year, or the last 30, 90 or 120 days. The tab
+is read from the range's first day (none for every year), a page at a time,
+`PACE` apart, until a page of fewer than fifty or every order counted; it
+must then have read every order `order_counts.buyer_done` counts, or
+nothing is saved. A year keeps the orders created in it, the tab having
+sent the later ones too.
+
+One line per order, newest first: `Order` (its code), `Date`
+(`created_at`'s day), `Seller`, `State`, `Cards` (`size`), then `Subtotal`,
+`Shipping`, `Fees` and `Total` in `Currency`, the one paid in, and `Total
+USD` where CardTrader's own total is in dollars. An order whose amounts are
+in two currencies, or whose subtotal and shipping are not its total, has
+its amounts left empty and is named on the panel.
+
+## 4. The order shown
+
+The order shown is the one the address names, or else the list's active
+row. *Send to BAN* opens mtgban's `/upload/handoff` on the click and hands
+it the lines once the order is read; *CSV* saves them. A cancelled order is
+refused.
+
+One line per item with copies, in the order's order: every Magic item,
+sealed products too, which mtgban's upload sorts from the singles; other
+games counted apart; a removed item counted. `Name`, `Set` (the
+expansion's name), `Variant` (the collector number, then the version),
+`Finish` ("Foil" or empty), `Condition` (NM, SP, MP, HP or PO; CardTrader's
+"Played" is HP), `Language`, `Quantity`, `Price`, a copy's dollars, then
+what a copy cost in the currency paid (headed by its code), `Set Code` and
+`Blueprint`, which the upload does not read.
+
+A copy's dollars are its price paid times the order's `subtotal_cents`
+over `buyer_subtotal_cents`, rounded to the cent, or the price itself
+where the buyer paid in dollars. Where the items do not add up to the
+subtotal paid, or the order names no dollar amount (the euro orders up to
+2019-04-19), the prices are empty and the panel says why.
+
+Run through mtgban's upload (`internal/docparse`, datastore of
+2026-11-19), the 1,112 distinct Magic lines of the 34 orders resolve to a
+printing but 48, and with `Set` as the expansion's code instead, but 79,
+never to another printing. The 48 are mostly promos, numbered "136" where
+mtgban's list numbers them "136s" and "136p", and tokens numbered
+"T 12/16".
+
+## 5. The panel
+
+It is up on every orders address and follows the app: every half second it
+looks for the order shown, and Send to BAN and CSV are off while there is
+none. Escape stops what runs.
+
+## Not yet
+
+- Other games: they are counted, not sent.
+- Scryfall ids from CardTrader's API, whose blueprints carry them, against
+  the token on the account's API page.
