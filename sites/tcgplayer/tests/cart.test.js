@@ -292,7 +292,7 @@ describe("Clear", () => {
     it.window.confirm = (text) => (asks.push(text), true);
     expect(it.clear().disabled).toBe(false);
     it.clear().click();
-    expect(asks).toEqual(["Forget the 3 items in stash? They stay out of the cart."]);
+    expect(asks).toEqual(["Forget the 3 items in stash? The cart is left as it is."]);
     expect(it.stash()).toBe(null);
     expect(it.asked).toEqual([]);
     expect(it.cart()).toEqual(["Counterspell"]);
