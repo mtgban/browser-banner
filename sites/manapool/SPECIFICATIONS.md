@@ -157,6 +157,14 @@ Where they do not fit beside the name they wrap under it.
   in 15 seconds (the page out of focus), the set-aside list is kept and
   Put back says so.
 
+- **Remove**, a red link on a line of its own above each item's *Save for
+  later*, at the right, takes that item alone out the same way. The line
+  goes in the item's `li`, before the row that holds *Replace/Modify* and
+  *Save for later*; an item with no *Save for later* gets none. One
+  listener on the page hears every item's Remove, since a redraw that
+  copies an item copies the button without its listener. It does nothing
+  while another run is going.
+
 Remove seller reads the seller's items when clicked, since ManaPool may
 have redrawn them since the buttons were drawn.
 

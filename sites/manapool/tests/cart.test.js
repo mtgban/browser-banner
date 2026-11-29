@@ -1,5 +1,6 @@
 // The cart: Remove seller and Only this seller at the right of each
-// seller's row, and Put back on the panel.
+// seller's row, Remove above each item's Save for later, and Put back on the
+// panel.
 
 import { test, expect, describe } from "bun:test";
 import { mountCart } from "./cart.js";
@@ -20,7 +21,62 @@ describe("the cart", () => {
     await it.settle(600);
     expect(it.rows()).toBe(3);
     expect(it.back().disabled).toBe(true);
-    expect(it.tip()).toBe("Beside each seller: Remove seller, or Only this seller to set the others aside");
+    expect(it.tip()).toBe("Beside each seller: Remove seller, or Only this seller to set the others aside; on each item: Remove");
+  });
+
+  test("puts Remove on a line of its own above each item's Save for later, and back after a redraw", async () => {
+    const it = mountCart();
+    const lines = () => [...it.doc.querySelectorAll(".ban-item")];
+    expect(lines().length).toBe(4);
+    for (const line of lines()) {
+      expect([...line.children].map((b) => b.textContent)).toEqual(["Remove"]);
+      expect([...line.nextElementSibling.querySelectorAll("button")].pop().textContent).toBe("Save for later");
+    }
+    lines()[0].remove();
+    await it.settle(600);
+    expect(lines().length).toBe(4);
+    expect(it.doc.querySelector("li").querySelectorAll(".ban-item").length).toBe(1);
+  });
+
+  test("an item's Remove takes out that item alone, through ManaPool's own list, and sets nothing aside", async () => {
+    const it = mountCart();
+    it.removeItem("Pinnacle Monk // Mystic Peak");
+    await it.settle(400);
+    expect(it.names()).toEqual(["Grim Guardian", "Alloy Myr", "Pyrrhic Revival"]);
+    expect(it.stored()).toEqual(["inv-1", "inv-3", "inv-4"]);
+    expect(it.stash()).toBe(null);
+    expect(it.tip()).toBe("Removed Pinnacle Monk // Mystic Peak from Seller A");
+  });
+
+  test("an item's Remove works on an item ManaPool redrew by copying it, and names its own seller", async () => {
+    const it = mountCart();
+    it.redraw("Seller B");
+    it.removeItem("Alloy Myr");
+    await it.settle(400);
+    expect(it.names()).toEqual(["Grim Guardian", "Pinnacle Monk // Mystic Peak", "Pyrrhic Revival"]);
+    expect(it.tip()).toBe("Removed Alloy Myr from Seller B");
+  });
+
+  test("coming back to the cart, an item's Remove takes it out once", async () => {
+    const it = mountCart();
+    it.visit("/cards");
+    await it.settle(600);
+    it.visit("/cart");
+    await it.settle(600);
+    it.removeItem("Pyrrhic Revival");
+    await it.settle(400);
+    expect(it.names()).toEqual(["Grim Guardian", "Pinnacle Monk // Mystic Peak", "Alloy Myr"]);
+    expect(it.failed()).toBe(false);
+    expect(it.tip()).toBe("Removed Pyrrhic Revival from Seller C");
+  });
+
+  test("an item's Remove does nothing while a run is going", async () => {
+    const it = mountCart();
+    it.press("Seller A", "Remove seller");
+    it.removeItem("Alloy Myr");
+    await it.settle(400);
+    expect(it.names()).toEqual(["Alloy Myr", "Pyrrhic Revival"]);
+    expect(it.tip()).toBe("Removed 2 items from Seller A");
   });
 
   test("goes in the name's box where the page draws no row across", () => {
@@ -183,5 +239,6 @@ describe("the cart", () => {
     await it.settle(600);
     expect(it.shown()).toBe(false);
     expect(it.rows()).toBe(0);
+    expect(it.doc.querySelectorAll(".ban-item").length).toBe(0);
   });
 });

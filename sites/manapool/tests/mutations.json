@@ -254,7 +254,7 @@
   {
     "guard": "leaving the cart takes the seller buttons",
     "file": "src/page.js",
-    "find": "Array.prototype.forEach.call(document.querySelectorAll(\".ban-seller\"), function (row) {\n          row.remove();\n        });",
+    "find": "Array.prototype.forEach.call(document.querySelectorAll(\".ban-seller, .ban-item\"), function (row) {\n          row.remove();\n        });",
     "replace": "",
     "expectFailing": "leaving the cart takes the panel and the seller buttons away"
   },
@@ -586,5 +586,47 @@
     "find": "var refunded = cash + Math.round(mana / MANA_PER_CENT);",
     "replace": "var refunded = cash + Math.round(mana / MANA_PER_CENT / 2) * 2;",
     "expectFailing": "round the Extra Mana once, on its sum"
+  },
+  {
+    "guard": "an item's Remove is heard from any copy of its button",
+    "file": "src/page.js",
+    "find": "    document.addEventListener(\"click\", clicked);\n",
+    "replace": "",
+    "expectFailing": "an item's Remove takes out that item alone, through ManaPool's own list, and sets nothing aside"
+  },
+  {
+    "guard": "an item's Remove sits on its own line above Save for later",
+    "file": "src/page.js",
+    "find": "save.parentElement.parentElement.insertBefore(line, save.parentElement);",
+    "replace": "li.appendChild(line);",
+    "expectFailing": "puts Remove on a line of its own above each item's Save for later, and back after a redraw"
+  },
+  {
+    "guard": "an item gets one Remove however often the page redraws",
+    "file": "src/page.js",
+    "find": "if (!save || li.querySelector(\".ban-item\")) {",
+    "replace": "if (!save) {",
+    "expectFailing": "puts Remove on a line of its own above each item's Save for later, and back after a redraw"
+  },
+  {
+    "guard": "an item's Remove names the seller it is under",
+    "file": "src/page.js",
+    "find": "return s.items.indexOf(li) >= 0;",
+    "replace": "return true;",
+    "expectFailing": "an item's Remove works on an item ManaPool redrew by copying it, and names its own seller"
+  },
+  {
+    "guard": "leaving the cart stops hearing an item's Remove",
+    "file": "src/page.js",
+    "find": "        document.removeEventListener(\"click\", clicked);\n",
+    "replace": "",
+    "expectFailing": "coming back to the cart, an item's Remove takes it out once"
+  },
+  {
+    "guard": "leaving the cart takes every item's Remove away",
+    "file": "src/page.js",
+    "find": "querySelectorAll(\".ban-seller, .ban-item\")",
+    "replace": "querySelectorAll(\".ban-seller\")",
+    "expectFailing": "leaving the cart takes the panel and the seller buttons away"
   }
 ]

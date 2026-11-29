@@ -204,9 +204,9 @@
     };
   }
 
-  // cart is the cart's panel, and two buttons in each seller's row:
-  // Remove seller, and Only this seller, which sets every other seller's
-  // items aside for Put back.
+  // cart is the cart's panel, two buttons in each seller's row, Remove
+  // seller and Only this seller, which sets every other seller's items
+  // aside for Put back, and Remove above each item's Save for later.
   function cart() {
     var panel = MPB.panel();
     var run = null;
@@ -227,7 +227,7 @@
       panel.word(n ? plural(n, "item", "items") + " set aside" : "");
       panel.hint(n
         ? "Put back the items Only this seller set aside, from the sellers they came from"
-        : "Beside each seller: Remove seller, or Only this seller to set the others aside");
+        : "Beside each seller: Remove seller, or Only this seller to set the others aside; on each item: Remove");
     }
 
     function stop() {
@@ -288,6 +288,29 @@
         return "Removed " + plural(n, "item", "items") + " from " + seller.name;
       });
     }
+
+    function removeOne(li) {
+      var seller = MPB.sellers(document).filter(function (s) {
+        return s.items.indexOf(li) >= 0;
+      })[0];
+      if (!seller) {
+        return;
+      }
+      var name = MPB.itemOf(li).name;
+      take([li], "removing", function () {}, function () {
+        return "Removed " + name + " from " + seller.name;
+      });
+    }
+
+    // One listener for every item's Remove: ManaPool may redraw an item by
+    // copying it, and a copied button keeps no listener of its own.
+    function clicked(event) {
+      var button = event.target.closest && event.target.closest(".ban-item button");
+      if (button) {
+        removeOne(button.closest("li"));
+      }
+    }
+    document.addEventListener("click", clicked);
 
     function onlySeller(seller) {
       var others = MPB.sellers(document).filter(function (s) {
@@ -368,10 +391,35 @@
     back.addEventListener("click", putBack);
     idle();
 
+    // saveOf is an item's own Save for later, or null.
+    function saveOf(li) {
+      var found = li.querySelectorAll("button");
+      for (var i = 0; i < found.length; i++) {
+        if (found[i].textContent.trim() === "Save for later") {
+          return found[i];
+        }
+      }
+      return null;
+    }
+
     // buttons puts Remove seller and Only this seller at the right of each
-    // seller's row, where ManaPool's redraw has not left them already.
+    // seller's row, and Remove on a line of its own above each item's Save
+    // for later, where ManaPool's redraw has not left them already.
     function buttons() {
       MPB.sellers(document).forEach(function (seller) {
+        seller.items.forEach(function (li) {
+          var save = saveOf(li);
+          if (!save || li.querySelector(".ban-item")) {
+            return;
+          }
+          var line = document.createElement("div");
+          line.className = "ban-item";
+          var remove = document.createElement("button");
+          remove.type = "button";
+          remove.textContent = "Remove";
+          line.appendChild(remove);
+          save.parentElement.parentElement.insertBefore(line, save.parentElement);
+        });
         if (seller.header.querySelector(".ban-seller")) {
           return;
         }
@@ -404,7 +452,8 @@
       leave: function () {
         stop();
         panel.root.remove();
-        Array.prototype.forEach.call(document.querySelectorAll(".ban-seller"), function (row) {
+        document.removeEventListener("click", clicked);
+        Array.prototype.forEach.call(document.querySelectorAll(".ban-seller, .ban-item"), function (row) {
           row.remove();
         });
       },

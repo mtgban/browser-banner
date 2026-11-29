@@ -3,10 +3,10 @@
 Guidance for AI coding agents working on ManaPool's part of **BANner**, the
 browser extension: it saves a ManaPool buyer's order history as CSV, one
 line per order, sends an order's or a package's cards to mtgban's uploader
-or saves them as CSV, and in the cart removes a seller's items or sets the
-other sellers' aside and puts them back. Read `SPECIFICATIONS.md` for what
-it does and what is known about ManaPool; this file is about how to work on
-it without breaking it.
+or saves them as CSV, and in the cart removes an item or a seller's items,
+or sets the other sellers' aside and puts them back. Read
+`SPECIFICATIONS.md` for what it does and what is known about ManaPool; this
+file is about how to work on it without breaking it.
 
 The root's `AGENTS.md` holds here too: how to run the tests, the rules, the
 traps and the commits. This file says only what is this store's own.
@@ -39,7 +39,7 @@ src/history.js   an order to its line, its sellers' suborders folded in
 src/order.js     an order's detail to one line per card received, and its CSV
 src/handoff.js   the link to mtgban's upload that carries an order's cards
 src/cart.js      the cart: sellers, an item taken out, listings put back
-src/cart.css     the seller buttons, in ManaPool's own page
+src/cart.css     the seller buttons and each item's Remove, in ManaPool's page
 src/page.js      content script: follows the address, each page's panel
 tests/panel.js   stands the script up in a window; the API from the fixture
 tests/cart.js    the cart page, and ManaPool's own cart behaviour faked

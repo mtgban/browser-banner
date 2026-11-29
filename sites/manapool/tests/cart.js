@@ -135,6 +135,7 @@ export function mountCart({ path = "/cart", refuse = [], noRemove = [], soldOut 
     back: () => at(".ban-go"),
     failed: () => !at(".ban-mark").hidden && at(".ban-mark").classList.contains("ban-failed"),
     rows: () => doc.querySelectorAll(".ban-seller").length,
+    removeItem: (name) => [...doc.querySelectorAll("li")].find((li) => li.querySelector("h3").textContent.trim() === name).querySelector(".ban-item button").click(),
     press: (seller, label) => [...sellerRow(seller).querySelectorAll("button")].find((b) => b.textContent === label).click(),
     names: () => [...doc.querySelectorAll("li h3")].map((h) => h.textContent.trim()),
     stored: () => read().cart.entries.map((e) => e.inventoryId),
