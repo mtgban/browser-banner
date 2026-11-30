@@ -34,12 +34,15 @@ a page is saved through a window it opens, not by posting it.
 ## Layout
 
 ```
-src/ui.js        core/ui.js's panel and download, the panel headed JE
+src/ui.js        core/ui.js's panel and download, the panel headed JE, its words and buttons
 src/split.js     a single's title into the columns mtgban's upload reads
 src/read.js      an order's page, "Show more", and the catalogue's products
 src/order.js     an order's cards, and their CSV
+src/history.js   the order list's orders, an order's date and totals, the history CSV
+src/orderpanel.js    an order's panel: Send to BAN and CSV
+src/historypanel.js  the list's panel: the range, and the walk through the orders
 src/handoff.js   core/handoff.js's sender, Magic only, the store's words
-src/page.js      content script: follows the app's address, an order's panel
+src/page.js      content script: follows the app's address to the panel it calls for
 scripts/cut.js            cuts a fixture from a drawn order and its products
 scripts/cut-fixtures.mjs  runs it on saved pages, locally only
 tests/panel.js   stands the script up in a window, drawing an order as the app does
@@ -59,6 +62,10 @@ tests/           bun + happy-dom, no browser
   trusting a new kind of tag.
 - **The title, not the tags, says the card.** The tags carry a set and a
   grade on some products only, and write the set two ways.
+- **The app is moved as its own links move it.** `JEB.go` replaces the
+  address and tells the app, which draws the page; nothing else drives it.
+  The history goes back to the list between orders, since straight from one
+  order to another the app shows the old lines under the new heading.
 - **An order is read whole or not at all.** The lines must come to the
   subtotal's items and amount, so a list the app has not finished drawing is
   refused rather than sent short.

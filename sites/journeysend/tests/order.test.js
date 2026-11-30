@@ -144,12 +144,13 @@ describe("Send to BAN", () => {
 });
 
 describe("the panel", () => {
-  test("is on an order and nowhere else, and follows the app from page to page", async () => {
+  test("is an order's on an order, the history's on the list, and none elsewhere, following the app", async () => {
     const it = mount({ path: "/orders" });
-    expect(it.shown()).toBe(false);
+    expect(it.shown()).toBe(true);
+    expect(it.tip()).toBe("Save your orders as CSV, one line per order; each order is opened in turn for its date and totals");
     it.go("/orders/7837799022748");
     await it.settle(600);
-    expect(it.shown()).toBe(true);
+    expect(it.tip()).toBe("Send this order's Magic singles to BAN, or save them as CSV");
     it.go("/profile");
     await it.settle(600);
     expect(it.shown()).toBe(false);

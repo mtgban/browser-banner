@@ -3,17 +3,19 @@
 What the extension does on Journey's End Games, what it reads, and the rules
 it keeps. Every fact about the pages here was read on 2026-11-30, off a
 signed-in account's three orders, 2, 37 and 54 lines, each saved with every
-line drawn, and the catalogue's answer for their 93 products.
+line drawn, the catalogue's answer for their 93 products, and the order
+list; the history's walk was run on that list, live.
 
 ## 1. What it is
 
 A content script on `https://account.journeysendgames.com/*`, the shop's
 Shopify customer account pages, with the panel every store shares (the "JE
-BANner" heading, a mark, a drawn tooltip, one row of controls). On an order,
-`/orders/<id>`, it sends the order's Magic singles to BAN or saves them as
-CSV (section 4). The pages are one app that changes its address without
-loading, so the script runs on every account page and puts the panel up on
-an order alone, looking at the address twice a second. The storefront,
+BANner" heading, a mark, a drawn tooltip, one row of controls). On the
+order list, `/orders`, it saves the order history as CSV, one line an order
+(section 5); on an order, `/orders/<id>`, it sends the order's Magic singles
+to BAN or saves them as CSV (section 4). The pages are one app that changes
+its address without loading, so the script runs on every account page and
+puts up the panel the address calls for, looking at it twice a second. The storefront,
 `journeysendgames.com`, is not read: its cart and pages sit behind a
 Cloudflare challenge.
 
@@ -23,8 +25,15 @@ Cloudflare challenge.
   none of the order. The order's lines come from a Shopify API the app asks
   with a token of its own, which nothing here asks for. So the order is read
   as drawn.
-- **The heading** is `Order #<number>`, the shop's number, not the id in
-  the address.
+- **The order list** draws 50 orders, newest first, and a "Load more"
+  button while there are more. Each order is a card: a heading, the first
+  few titles, a status ("Confirmed", "Delivered Jun 5") and a link reading
+  `#<number>` to `/orders/<id>`, labelled "View order #<number>, <status>,
+  <total>". It shows no date.
+- **The heading** of an order is `Order #<number>`, the shop's number, not
+  the id in the address. The line after it is the order's status and date,
+  `Confirmed May 29`: the app writes the year only for another year's date,
+  `Jun 5, 2025`. A heading `Fulfillment status: <status>` follows.
 - **The lines** are a `[role=table]` labelled by a heading reading "Order
   items", one `[role=row]` a line, with three `[role=cell]`s: a link to the
   product, `journeysendgames.com/products/<handle>`, holding "Quantity" and
@@ -34,9 +43,14 @@ Cloudflare challenge.
   before it struck through (`s`) and the amount after.
 - **"Show more"** draws 15 more lines a press; the app draws 15 at first.
 - **The totals** are a second table, labelled "Order totals": `Subtotal ·
-  <n> items` and its amount, Shipping, Total, and Refunded where there was
-  a refund. In all three orders the subtotal is the lines' amounts after
-  discounts, and its items their copies.
+  <n> items` and its amount, Shipping, Total (`USD$128.85`), and Refunded
+  (`-$25.00`) where there was a refund. In all three orders the subtotal's
+  amount is the lines' amounts after discounts. Its items are not the
+  shop's: the app counts the copies of the lines it has drawn, 37 for an
+  order of 114 until "Show more" draws the rest.
+- **Moving the app** from one order straight to another, it draws the new
+  heading over the old order's lines and totals for a moment; moving it to
+  the list first, the next order is drawn whole in one step.
 - **The account** (contact, address, payment, delivery) is the rest of the
   page; none of it is read.
 
@@ -61,9 +75,10 @@ is a product the store no longer lists.
 Read from the page on the click, after pressing "Show more" until it goes;
 a press that draws nothing in ten seconds stops the read. The lines must
 come to the subtotal's items and amount, or nothing is read: a list not
-wholly drawn would pass for the order. A line whose count, title or amounts
-do not read is counted; the items are checked whenever every count reads,
-and the amount only when every line reads.
+wholly drawn would pass for the order. Since the app counts the items from
+the lines drawn, the amount is the check that holds. A line whose count,
+title or amounts do not read is counted; the items are checked whenever
+every count reads, and the amount only when every line reads.
 
 One line per Magic single, in the page's order: TCGplayer Product ID, Name,
 Set, Variant, Finish, Condition, Language, Quantity, Price, Title, headed so
@@ -98,16 +113,45 @@ Send to BAN opens mtgban's `/upload/handoff` on the click, and hands it
 the CSV once the order is read; mtgban takes it once
 `https://account.journeysendgames.com` is one of its `handoff_origins`.
 
-## 5. The panel
+## 5. The order history
 
-Send to BAN and CSV on an order. The heading counts the cards sent or
-saved; what a finished read has to say is on the tooltip. Escape stops a
-read. Moving to another order starts the panel afresh.
+One line per order: Order Number, Order Date, Status, Items, Subtotal,
+Shipping, Taxes, Discount, Total and Refunded, in dollars, newest first. The
+range is the other stores': the last 30, 90 or 120 days, every year, or one
+year back to 2015. The file is `journeysend-orders-<range>.csv`.
+
+The list says nothing of dates or amounts, so the history presses "Load
+more" until the list holds every order, refuses a list whose numbers do not
+fall (sorted otherwise than newest first), then shows each order in turn,
+`WALK` apart: the app is moved to the list, then to the order, as its own
+links move it (the address replaced in place and the app told, section 2, so
+the tab's Back is left where it was), and the
+order is read once its heading and totals are drawn and "Show more" has
+drawn every line. It stops at the first order older than the range. An
+order that does not draw in fifteen seconds stops the walk and saves
+nothing; the app is moved back to the list at the end, or on Escape.
+
+- **Date** is the line under the heading, this year's where it has no year.
+  An order whose date does not read is left out and counted.
+- **Status** is the fulfillment status, or the word before the date where
+  there is none.
+- **Items** are the copies, counted once every line is drawn.
+- **Amounts** are the totals table's, read where every label is one of
+  Subtotal, Shipping, Taxes, Discount, Total and Refunded, every amount
+  reads, Subtotal, Shipping and Taxes less Discount come to Total, and the
+  lines come to the subtotal. Otherwise they are empty and the panel names
+  the order and why. Free is nothing; Refunded is what came back.
+
+## 6. The panel
+
+A range picker and Download CSV on the list; Send to BAN and CSV on an
+order. While the history walks the orders its panel stays up, the heading
+counting the orders as they are shown. What finished work has to say is on
+the tooltip. Escape stops a read. Moving to another order starts the
+order's panel afresh.
 
 ## Not yet
 
-- **The order history.** The list shows three titles an order and a count
-  of the rest, so a history would open every order, each drawn by the app.
 - **The cart.** It is on the storefront, behind Cloudflare; an empty one was
   seen through `/cart.js`, which lists each line's handle and price.
 - **Other games and sealed product.** Left out; no rule reads them yet.

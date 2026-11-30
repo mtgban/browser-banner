@@ -374,6 +374,7 @@
         "core/net.js",
         "core/csv.js",
         "core/money.js",
+        "core/ranges.js",
         "core/ui.js",
         "sites/journeysend/src/ui.js",
         "sites/journeysend/src/split.js",
@@ -381,6 +382,9 @@
         "sites/journeysend/src/order.js",
         "core/handoff.js",
         "sites/journeysend/src/handoff.js",
+        "sites/journeysend/src/history.js",
+        "sites/journeysend/src/orderpanel.js",
+        "sites/journeysend/src/historypanel.js",
         "sites/journeysend/src/page.js"
       ],
       "css": [

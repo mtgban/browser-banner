@@ -46,9 +46,12 @@ describe("the fixtures", () => {
     for (const name of files("tests/fixtures")) {
       const body = read(name);
       if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(body)) leaks.push(name + ": an email address");
-      if (/Contact|Ship to|Payment|Billing|Method|Delivered|Tracking|USPS|\+1\d{10}|\bclass=|\bsrc=|variant=|sso=/i.test(body)) leaks.push(name + ": more of the account than is read");
-      for (const m of body.matchAll(/Order #(\d+)/g)) {
+      if (/Contact|Ship to|Payment|Billing|Method|Tracking|USPS|Buy again|\+1\d{10}|\bclass=|\bsrc=|variant=|sso=/i.test(body)) leaks.push(name + ": more of the account than is read");
+      for (const m of body.matchAll(/#(\d{5,})/g)) {
         if (!/^10000\d$/.test(m[1])) leaks.push(name + ": a real order number, " + m[1]);
+      }
+      for (const m of body.matchAll(/\/orders\/(\d+)/g)) {
+        if (!/^90000000000\d\d$/.test(m[1])) leaks.push(name + ": a real order's page, " + m[1]);
       }
       if (name.endsWith(".json")) {
         for (const p of Object.values(JSON.parse(body).data)) {

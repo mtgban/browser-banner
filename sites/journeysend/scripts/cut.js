@@ -1,9 +1,10 @@
-// Cuts a fixture from an order's page on Journey's End Games' account site,
-// given as a parsed document, and from the catalogue's answer for its
-// products. The order's heading, renumbered, and its two tables stay, with
-// the attributes the scripts read; the account's contact, address, payment
-// and delivery go, with every picture and style. Plain script, so a page
-// can run it as it is.
+// Cuts a fixture from a page of Journey's End Games' account site, given as
+// a parsed document: an order, with the catalogue's answer for its
+// products, or the order list. An order keeps its heading, renumbered, its
+// date line and fulfillment status, and its two tables, with the attributes
+// the scripts read; the list keeps each order's link, renumbered, status
+// and total. The account's contact, address, payment and delivery go, with
+// every picture and style. Plain script, so a page can run it as it is.
 
 globalThis.JECUT = (function () {
   "use strict";
@@ -13,6 +14,37 @@ globalThis.JECUT = (function () {
 
   function number(n) {
     return String(100001 + n);
+  }
+
+  // id is the made-up id of the n-th order, in its page's address.
+  function id(n) {
+    return String(9000000000001 + n);
+  }
+
+  var DATED = /^.+? (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}(, \d{4})?$/;
+
+  function text(el) {
+    return el.textContent.replace(/\s+/g, " ").trim();
+  }
+
+  // dated is the order's date line and fulfillment status, as plain markup.
+  function dated(doc) {
+    var heading = [].filter.call(doc.querySelectorAll("h1, h2"), function (h) {
+      return /^Order #\d+$/.test(text(h));
+    })[0];
+    var out = [];
+    var line = [].filter.call(doc.querySelectorAll("span, p"), function (e) {
+      return !e.children.length && heading && heading.compareDocumentPosition(e) & 4 && DATED.test(text(e));
+    })[0];
+    if (line) {
+      out.push("<span>" + text(line) + "</span>");
+    }
+    [].forEach.call(doc.querySelectorAll("h2"), function (h) {
+      if (/^Fulfillment status: /.test(text(h))) {
+        out.push("<h2>" + text(h) + "</h2>");
+      }
+    });
+    return out;
   }
 
   // strip keeps only what KEEP names, and a product link without its query.
@@ -51,7 +83,7 @@ globalThis.JECUT = (function () {
 
   // order is the fixture: the n-th order's heading and its tables.
   function order(doc, n) {
-    var out = ["<!doctype html>\n<html><head><title>Order</title></head><body>", "<h2>Order #" + number(n) + "</h2>"];
+    var out = ["<!doctype html>\n<html><head><title>Order</title></head><body>", "<h1>Order #" + number(n) + "</h1>"].concat(dated(doc));
     ["Order items", "Order totals"].forEach(function (heading) {
       table(doc, heading).forEach(function (node) {
         out.push(strip(node.cloneNode(true)).outerHTML);
@@ -72,5 +104,24 @@ globalThis.JECUT = (function () {
     return JSON.stringify({ data: data }, null, 1) + "\n";
   }
 
-  return { number: number, order: order, products: products };
+  // list is the order list: each order's link, its status and its total,
+  // numbers the made-up ones of the orders given as { real number: n }.
+  function list(doc, numbers) {
+    var out = ["<!doctype html>\n<html><head><title>Orders</title></head><body>", "<h1>Orders</h1>"];
+    [].forEach.call(doc.querySelectorAll('a[href^="/orders/"]'), function (a) {
+      var real = /^#(\d+)$/.exec(text(a));
+      if (!real || !(real[1] in numbers)) {
+        return;
+      }
+      var n = numbers[real[1]];
+      var label = (a.getAttribute("aria-label") || "").replace(/#\d+/, "#" + number(n));
+      var status = label.split(", ")[1] || "";
+      var total = label.split(", ")[2] || "";
+      out.push("<div><h2>Order #" + number(n) + "</h2><span>" + status + '</span><a href="/orders/' + id(n) + '" aria-label="' + label + '">#' + number(n) + "</a><span>" + total + "</span></div>");
+    });
+    out.push("</body></html>\n");
+    return out.join("\n");
+  }
+
+  return { number: number, id: id, order: order, products: products, list: list };
 })();
