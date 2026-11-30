@@ -14,7 +14,9 @@ row of controls). Its row is a range, *Download CSV* for the Done tab
 (section 3), and *Load ids* (section 6), *Send to BAN* and *CSV* for the
 order the page shows (section 4), whichever tab that is. Another, on
 `https://www.cardtrader.com/*/users/*`, puts *Load ids*, *Send to BAN* and
-*CSV* for everything the account lists on its own profile (section 7).
+*CSV* for everything the account lists on its own profile (section 7), and
+a third, on `https://www.cardtrader.com/*/cart/edit*`, the same for the
+cart (section 8).
 
 ## 2. The pages
 
@@ -187,6 +189,39 @@ nothing kept, asked 114 expansions in 18 seconds, and *CSV* then took 0.9.
 1,205 lines have an id, 44 of them TCGplayer's; of the 52 without, 50 are
 sealed products, and the others a Legends card in Italian and a convention
 exclusive CardTrader names no id for.
+
+## 8. The cart
+
+The cart is `/en-EU/cart/edit` (`/en-EU/cart` is a 404), an app
+(`data-react-class="EditCartApp"`) that fetches nothing on load: its
+`data-react-props` hold `currency` (the buyer's) and `subcarts`, one to a
+seller with its `cart_items`, beside the account (`currentUser`, with its
+birthday and payment methods), which is not read. An item has
+`blueprint_id`, `translated_name`, `expansion_translated_name`, `version`
+(or null), `quantity`, `price_cents` (a copy's, in `currency`) and
+`properties`, a list of `{ property: { name }, value }` whose values are
+strings (`mtg_foil` is "true" or "false"). No item names its game, nor its
+expansion's id or code. The API's `/cart` carries less: a product's id and
+English name, and a line's total.
+
+*Send to BAN* and *CSV* read the page again, so the cart is the one
+CardTrader holds and not the one the page loaded with, and make an order's
+lines (section 4) of the items with copies. An item's game is the one its
+`<game>_language` property names (`mtg_language`, `pokemon_language`),
+which every one of 1,754 Magic items read across the saved orders and the
+inventory carries but a Planar Die; Magic goes, other games and items
+naming none are counted apart. `Set Code` is empty, and the currency
+column is a copy's price; `Price`, in dollars, only where the cart is.
+
+*Load ids* reads the page, then gives each line the Magic expansion of
+the API's `/expansions` with its set's name (no two of the 802 share one,
+and the cart names them as the API does under `/en-EU`), and asks for its
+ids as an order's do (section 6). A line whose set the API does not list is
+counted on the panel, by *CSV* and *Send to BAN* too while the page is open.
+
+The account's cart, two Magic items from one seller, reads whole: *CSV*
+took 0.6 seconds, and *Load ids*, one expansion, 1.6, after which both
+lines carry their Scryfall ids.
 
 ## Not yet
 

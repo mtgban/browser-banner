@@ -23,12 +23,14 @@ describe("the manifest", () => {
     expect(named.filter((name) => !existsSync(new URL(name, root)))).toEqual([]);
   });
 
-  test("runs on CardTrader's orders and profiles alone", () => {
+  test("runs on CardTrader's orders, profiles and cart alone", () => {
     expect(manifest.content_scripts.flatMap((cs) => cs.matches)).toEqual([
       "https://www.cardtrader.com/*/orders*",
       "https://www.cardtrader.com/orders*",
       "https://www.cardtrader.com/*/users/*",
       "https://www.cardtrader.com/users/*",
+      "https://www.cardtrader.com/*/cart/edit*",
+      "https://www.cardtrader.com/cart/edit*",
     ]);
   });
 });

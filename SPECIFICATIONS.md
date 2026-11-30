@@ -28,7 +28,7 @@ upload. There is no build step: the repository's root is the extension.
 | ManaPool | orders | an order or a package: CSV, Send to BAN | the cart: *Remove seller*, *Only this seller*, *Put back*, *Clear*, an item's *Remove*, a reminder on *Tracked* shipping |
 | Star City Games | orders | CSV, Send to BAN | |
 | Hareruya | orders | CSV, Send to BAN | |
-| CardTrader | Done orders | the order shown, on any tab: *Load ids*, CSV, Send to BAN | your items: *Load ids*, CSV, Send to BAN |
+| CardTrader | Done orders | the order shown, on any tab: *Load ids*, CSV, Send to BAN | your items and the cart: *Load ids*, CSV, Send to BAN |
 
 ## 2. What it asks for
 

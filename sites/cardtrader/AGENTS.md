@@ -2,8 +2,8 @@
 
 Guidance for AI coding agents working on CardTrader's part of **BANner**,
 the browser extension: it saves a buyer's Done orders as CSV, one line per
-order, and sends the order shown, or everything the account lists, to
-mtgban's uploader or saves its cards as CSV. Read `SPECIFICATIONS.md` for what it does and what is known about
+order, and sends the order shown, everything the account lists, or the
+cart, to mtgban's uploader or saves its cards as CSV. Read `SPECIFICATIONS.md` for what it does and what is known about
 CardTrader's pages; this file is about how to work on it without breaking
 it.
 
@@ -21,7 +21,8 @@ CT_SAVED="<buyer_done.json>:<order.json>" bun test sites/cardtrader
 `tests/saved.test.js` reads each response, a page of the Done tab or an
 order as the app fetches them, prints what it made of it, and checks an
 order's amounts and items add up. It reads the API's `/products/export`
-with its `/expansions`, and a saved profile (`.html`), the same way. Without
+with its `/expansions`, and a saved profile or cart page (`.html`), the
+same way. Without
 the variable it skips.
 
 **Saved responses are not committable as they are.** An order carries the
@@ -39,9 +40,12 @@ src/history.js   a Done order to its line, and the history CSV
 src/order.js     an order's Magic cards, priced at its rate, and their CSV
 src/ids.js       their ids from CardTrader's API, and what is kept of them
 src/inventory.js the account's products from the API, as an order's lines
+src/cart.js      the cart page's items, as an order's lines, and their sets
+src/lists.js     the panel for a list read whole: Load ids, Send to BAN, CSV
 src/handoff.js   core/handoff.js's sender, Magic only, CardTrader's words
 src/page.js      content script: the panel, following the order shown
 src/items.js     content script: the panel on the account's own items
+src/cartpage.js  content script: the panel on the cart
 src/panel.css    the panel's two rows of controls
 scripts/cut.js            cuts a fixture from a saved response
 scripts/cut-fixtures.mjs  runs it on saved responses, locally only

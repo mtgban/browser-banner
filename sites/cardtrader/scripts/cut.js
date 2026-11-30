@@ -1,7 +1,8 @@
 // Cuts a fixture from CardTrader's JSON: a page of the Done tab, an order
 // with its items, or the API's export of the account's products and its
-// expansions. What the scripts read stays, renumbered and redated; the
-// account, addresses, tracking, chat, feedback and a product's own notes go.
+// expansions, or the cart page's props. What the scripts read stays,
+// renumbered and redated; the account, addresses, tracking, chat, feedback,
+// payment methods and a product's own notes go.
 // Plain script, so a page can run it as it is.
 
 globalThis.CTCUT = (function () {
@@ -110,17 +111,47 @@ globalThis.CTCUT = (function () {
     return picks.map(product);
   }
 
-  // expansions keeps the expansions products name, CardTrader's catalogue.
-  function expansions(all, products) {
+  // expansions keeps the expansions products name, and the Magic ones of
+  // sets, by name: CardTrader's catalogue.
+  function expansions(all, products, sets) {
     var named = products.map(function (p) {
       return p.expansion.id;
     });
     return all.filter(function (e) {
-      return named.indexOf(e.id) >= 0;
+      return named.indexOf(e.id) >= 0 || (e.game_id === 1 && (sets || []).indexOf(e.name) >= 0);
     }).map(function (e) {
       return { id: e.id, game_id: e.game_id, code: e.code, name: e.name };
     });
   }
 
-  return { id: id, code: code, order: order, list: list, inventory: inventory, expansions: expansions };
+  // cart keeps what the cart's lines are read from: each subcart's items,
+  // renumbered, its seller made up; the account and its payment go.
+  function cart(props) {
+    var n = 0;
+    return {
+      currency: props.currency,
+      subcarts: props.subcarts.map(function (sub, s) {
+        return {
+          id: 8000001 + s,
+          seller: { username: "Seller " + SELLERS[s % SELLERS.length] },
+          cart_items: sub.cart_items.map(function (i) {
+            return {
+              id: 9000001 + n++,
+              blueprint_id: i.blueprint_id,
+              translated_name: i.translated_name,
+              expansion_translated_name: i.expansion_translated_name,
+              version: i.version,
+              quantity: i.quantity,
+              price_cents: i.price_cents,
+              properties: i.properties.map(function (x) {
+                return { property: { name: x.property.name }, value: x.value };
+              }),
+            };
+          }),
+        };
+      }),
+    };
+  }
+
+  return { id: id, code: code, order: order, list: list, inventory: inventory, expansions: expansions, cart: cart };
 })();

@@ -1,0 +1,119 @@
+{
+ "currency": "EUR",
+ "subcarts": [
+  {
+   "id": 8000001,
+   "seller": {
+    "username": "Seller A"
+   },
+   "cart_items": [
+    {
+     "id": 9000001,
+     "blueprint_id": 37705,
+     "translated_name": "Dandân",
+     "expansion_translated_name": "Arabian Nights",
+     "version": null,
+     "quantity": 2,
+     "price_cents": 2240,
+     "properties": [
+      {
+       "property": {
+        "name": "mtg_language"
+       },
+       "value": "en"
+      },
+      {
+       "property": {
+        "name": "mtg_foil"
+       },
+       "value": "false"
+      },
+      {
+       "property": {
+        "name": "collector_number"
+       },
+       "value": "012"
+      },
+      {
+       "property": {
+        "name": "tournament_legal"
+       },
+       "value": "true"
+      },
+      {
+       "property": {
+        "name": "condition"
+       },
+       "value": "Near Mint"
+      },
+      {
+       "property": {
+        "name": "signed"
+       },
+       "value": "false"
+      },
+      {
+       "property": {
+        "name": "altered"
+       },
+       "value": "false"
+      }
+     ]
+    },
+    {
+     "id": 9000002,
+     "blueprint_id": 37678,
+     "translated_name": "Stone-Throwing Devils",
+     "expansion_translated_name": "Arabian Nights",
+     "version": "Dark Mana Version",
+     "quantity": 1,
+     "price_cents": 3938,
+     "properties": [
+      {
+       "property": {
+        "name": "mtg_language"
+       },
+       "value": "en"
+      },
+      {
+       "property": {
+        "name": "mtg_foil"
+       },
+       "value": "false"
+      },
+      {
+       "property": {
+        "name": "collector_number"
+       },
+       "value": "033a"
+      },
+      {
+       "property": {
+        "name": "tournament_legal"
+       },
+       "value": "true"
+      },
+      {
+       "property": {
+        "name": "condition"
+       },
+       "value": "Slightly Played"
+      },
+      {
+       "property": {
+        "name": "signed"
+       },
+       "value": "false"
+      },
+      {
+       "property": {
+        "name": "altered"
+       },
+       "value": "false"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

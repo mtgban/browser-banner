@@ -24,6 +24,12 @@
   "name": "Fallen Empires"
  },
  {
+  "id": 399,
+  "game_id": 1,
+  "code": "arn",
+  "name": "Arabian Nights"
+ },
+ {
   "id": 979,
   "game_id": 1,
   "code": "m20",

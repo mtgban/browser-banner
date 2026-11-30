@@ -1,8 +1,8 @@
 # BANner for CardTrader
 
 **CT BANner** is BANner's panel on CardTrader's orders
-(`www.cardtrader.com/<locale>/orders`) and on your own items, the profile
-the account menu's *My items* opens.
+(`www.cardtrader.com/<locale>/orders`), on your own items, the profile
+the account menu's *My items* opens, and on the cart.
 
 - **Your Done orders as CSV.** Pick a year, every year, or the last 30, 90
   or 120 days, and click *Download CSV* for one line per order: code, date,
@@ -24,7 +24,12 @@ the account menu's *My items* opens.
 - **Your items, to BAN or as CSV.** On *My items*, *CSV* saves everything
   you list, whatever the page's filters show, in the same columns as an
   order, with your listing price in your currency; *Send to BAN* hands the
-  same lines to mtgban's uploader; graded copies are left out and counted. CardTrader's API lists them all at once,
+  same lines to mtgban's uploader; graded copies are left out and counted.
+- **The cart, to BAN or as CSV.** On the cart, *Send to BAN* and *CSV* take
+  every Magic item in it, from every seller, in the same columns, with the
+  price you would pay in your currency. They read the cart page again on
+  each click, so an item removed a moment ago is gone. Other games, and
+  accessories that name no game, are left out and counted. CardTrader's API lists them all at once,
   in about a second for 1,257 listings. The Price column, in dollars, is
   left empty unless you list in dollars.
 
