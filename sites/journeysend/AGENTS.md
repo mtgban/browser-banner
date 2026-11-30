@@ -39,8 +39,11 @@ src/split.js     a single's title into the columns mtgban's upload reads
 src/read.js      an order's page, "Show more", and the catalogue's products
 src/order.js     an order's cards, and their CSV
 src/history.js   the order list's orders, an order's date and totals, the history CSV
-src/orderpanel.js    an order's panel: Send to BAN and CSV
+src/listpanel.js     the panel an order and the cart share: Send to BAN and CSV
+src/orderpanel.js    an order's panel, reading the order as drawn
 src/historypanel.js  the list's panel: the range, and the walk through the orders
+src/cart.js      the storefront's cart, read into an order's rows
+src/cartpanel.js content script on the cart: the shared panel, reading the cart
 src/handoff.js   core/handoff.js's sender, Magic only, the store's words
 src/page.js      content script: follows the app's address to the panel it calls for
 scripts/cut.js            cuts a fixture from a drawn order and its products

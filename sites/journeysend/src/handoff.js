@@ -6,7 +6,7 @@ globalThis.JEB = globalThis.JEB || {};
 (function (JEB, BAN) {
   "use strict";
 
-  JEB.REPLACED = "Another order was sent instead";
+  JEB.REPLACED = "Another list was sent instead";
   JEB.CLOSED = "The upload page was closed; try again";
   JEB.BLOCKED = "The upload page was blocked; allow pop-ups here and try again";
 

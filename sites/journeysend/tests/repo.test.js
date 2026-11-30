@@ -24,8 +24,8 @@ describe("the manifest", () => {
     expect(named.filter((name) => !existsSync(new URL(name, root)))).toEqual([]);
   });
 
-  test("runs on the account pages alone", () => {
-    expect(manifest.content_scripts.flatMap((cs) => cs.matches)).toEqual(["https://account.journeysendgames.com/*"]);
+  test("runs on the account pages and the storefront's cart alone", () => {
+    expect(manifest.content_scripts.flatMap((cs) => cs.matches)).toEqual(["https://account.journeysendgames.com/*", "https://journeysendgames.com/cart*"]);
   });
 });
 
@@ -53,7 +53,13 @@ describe("the fixtures", () => {
       for (const m of body.matchAll(/\/orders\/(\d+)/g)) {
         if (!/^90000000000\d\d$/.test(m[1])) leaks.push(name + ": a real order's page, " + m[1]);
       }
-      if (name.endsWith(".json")) {
+      if (name.endsWith("cart.json")) {
+        const cart = JSON.parse(body);
+        if ("token" in cart) leaks.push(name + ": the cart's token");
+        for (const item of cart.items) {
+          if ("key" in item || "sku" in item || "url" in item) leaks.push(name + ": more of a cart line than is read");
+        }
+      } else if (name.endsWith(".json")) {
         for (const p of Object.values(JSON.parse(body).data)) {
           if (p && Object.keys(p).sort().join() !== "handle,productType,tags") leaks.push(name + ": more of a product than is read");
         }
