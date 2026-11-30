@@ -1,7 +1,7 @@
 /* What CardTrader's panel draws beyond core/panel.css: on the orders, two
    rows, the Done tab's range and Download CSV, then the order shown's Load
    ids, Send to BAN and CSV, since five controls do not fit the panel's one
-   width in one; on the account's items, those three alone. */
+   width in one; on the account's items and the cart, those three alone. */
 
 #ban-panel .ban-actions {
   flex-wrap: wrap;

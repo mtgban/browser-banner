@@ -35,6 +35,9 @@ globalThis.CTB = globalThis.CTB || {};
     return locale + "/orders/" + id + ".json";
   };
 
+  // fetchPage reads one of CardTrader's pages with the session, parsed.
+  CTB.fetchPage = net.fetchPage;
+
   CTB.fetchJSON = function (url) {
     return fetch(url, {
       credentials: "same-origin",

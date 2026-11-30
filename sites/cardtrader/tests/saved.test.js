@@ -1,6 +1,6 @@
 // Saved responses, read whole: CT_SAVED is their paths, joined by ":", each
 // a page of the Done tab or an order as CardTrader's app reads them, or the
-// API's /products/export with its /expansions, or a saved profile. They
+// API's /products/export with its /expansions, or a saved profile or cart. They
 // carry an account and are never committed, so without it this skips.
 
 import { test, expect } from "bun:test";
@@ -15,8 +15,16 @@ test.skipIf(!paths.length)("every saved response reads", () => {
   const read = paths.map((path) => [path, readFileSync(path, "utf8")]);
   const json = read.filter(([path]) => path.endsWith(".json")).map(([path, text]) => [path, JSON.parse(text)]);
   const expansions = json.map(([, body]) => body).find((body) => Array.isArray(body) && body.length && "code" in body[0]) || [];
+  const cart = mount({ path: "/en-EU/cart/edit" });
   for (const [path, text] of read.filter(([p]) => p.endsWith(".html"))) {
     const doc = new items.window.DOMParser().parseFromString(text, "text/html");
+    const props = cart.CTB.cartProps(doc);
+    if (props) {
+      const r = cart.CTB.cartLines(props);
+      console.log(path, "cart:", r.lines.length, "Magic lines,", r.lines.reduce((n, l) => n + l.quantity, 0), "cards,", JSON.stringify(r.left), r.why || "priced");
+      expect(r.lines.every((l) => l.name && l.set && l.blueprint && /^(NM|SP|MP|HP|PO)$/.test(l.condition))).toBe(true);
+      continue;
+    }
     const own = doc.querySelector(".dropdown-menu a.dropdown-item[href*='/users/']:not([data-method])");
     const at = own && own.getAttribute("href");
     console.log(path, "own items at", at);

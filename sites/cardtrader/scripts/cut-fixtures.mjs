@@ -1,14 +1,15 @@
 // Cuts tests/fixtures/ from CardTrader's saved order JSON, locally only:
 //
-//   bun sites/cardtrader/scripts/cut-fixtures.mjs <buyer_done.json> <order.json> [<products.json> <expansions.json>]
+//   bun sites/cardtrader/scripts/cut-fixtures.mjs <buyer_done.json> <order.json> [<products.json> <expansions.json> [<cart.html>]]
 //
 // The first is a page of the Done tab, the second an order holding every
-// kind of item the fixture picks, and the last two, where given, the API's
-// /products/export and /expansions. scripts/cut.js says what each keeps.
+// kind of item the fixture picks, then, where given, the API's
+// /products/export and /expansions, and a saved cart page, /cart/edit.
+// scripts/cut.js says what each keeps.
 
 import { readFileSync, writeFileSync } from "fs";
 
-const [listPath, orderPath, productsPath, expansionsPath] = process.argv.slice(2);
+const [listPath, orderPath, productsPath, expansionsPath, cartPath] = process.argv.slice(2);
 const into = new URL("../tests/fixtures/", import.meta.url);
 eval(readFileSync(new URL("./cut.js", import.meta.url), "utf8"));
 const cut = globalThis.CTCUT;
@@ -71,5 +72,18 @@ if (productsPath && expansionsPath) {
   const inventory = cut.inventory(chosen);
   writeFileSync(new URL("inventory.json", into), JSON.stringify(inventory, null, 1) + "\n");
   const all = JSON.parse(readFileSync(expansionsPath, "utf8"));
-  writeFileSync(new URL("expansions.json", into), JSON.stringify(cut.expansions(all, inventory), null, 1) + "\n");
+  const sets = cartPath ? cartProps().subcarts.flatMap((s) => s.cart_items.map((i) => i.expansion_translated_name)) : [];
+  writeFileSync(new URL("expansions.json", into), JSON.stringify(cut.expansions(all, inventory, sets), null, 1) + "\n");
+}
+
+// The cart page's props, as the app's element carries them, cut.
+function cartProps() {
+  const page = readFileSync(cartPath, "utf8");
+  const found = /data-react-class="EditCartApp" data-react-props="([^"]*)"/.exec(page);
+  const unescape = (text) => text.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  return JSON.parse(unescape(found[1]));
+}
+
+if (cartPath) {
+  writeFileSync(new URL("cart.json", into), JSON.stringify(cut.cart(cartProps()), null, 1) + "\n");
 }

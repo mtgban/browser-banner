@@ -5,9 +5,9 @@
 // its one bound as CardTrader does; an order from order.json under any id;
 // the API page with TOKEN; the API's export of an expansion with the
 // blueprints order.json and inventory.json hold of it, each with
-// scryfallOf(id); and the account's products and the expansions from
-// inventory.json and expansions.json. Everything that leaves the page is
-// recorded.
+// scryfallOf(id); the account's products and the expansions from
+// inventory.json and expansions.json; and the cart page with cart.json as
+// its app's props. Everything that leaves the page is recorded.
 
 import { Window } from "happy-dom";
 import { readFileSync } from "fs";
@@ -18,6 +18,7 @@ const SITE = "https://www.cardtrader.com";
 export const DONE = "/en-EU/orders/buyer_done";
 export const DOCS = "/en-EU/docs/api/full/reference";
 export const ITEMS = "/en-EU/users/tester";
+export const CART = "/en-EU/cart/edit";
 export const TOKEN = "test-token";
 export const scryfallOf = (id) => "00000000-0000-4000-8000-" + String(id).padStart(12, "0");
 export const tcgOf = (id) => 700000 + id;
@@ -39,13 +40,14 @@ function source(name) {
 // localStorage holds at load, apiDelay how long the API takes to answer, and
 // apiStatus(expansion) what it answers with where the token is accepted;
 // products and expansions are what the API lists of the account's, and
-// listStatus(path) what it answers those with.
-export function mount({ path = DONE, orders = fixture("list.json").orders, count, order, answer, perPage = 50, blockPopups, html, token = TOKEN, ids = scryfallOf, tcg = tcgOf, stored = {}, apiDelay = 50, apiStatus = () => 200, products = fixture("inventory.json"), expansions = fixture("expansions.json"), listStatus = () => 200 } = {}) {
+// listStatus(path) what it answers those with; cart is the cart page's
+// props, or a string for the page itself.
+export function mount({ cart = fixture("cart.json"), path = DONE, orders = fixture("list.json").orders, count, order, answer, perPage = 50, blockPopups, html, token = TOKEN, ids = scryfallOf, tcg = tcgOf, stored = {}, apiDelay = 50, apiStatus = () => 200, products = fixture("inventory.json"), expansions = fixture("expansions.json"), listStatus = () => 200 } = {}) {
   const window = new Window({ url: SITE + path });
   const time = clock(window);
   const asked = [];
-  const page = path.includes("/users/") ? "items.html" : "orders.html";
-  window.document.body.innerHTML = html !== undefined ? html : readFileSync(new URL("./fixtures/" + page, import.meta.url), "utf8");
+  const page = path.includes("/users/") ? "items.html" : path.includes("/cart/") ? null : "orders.html";
+  window.document.body.innerHTML = html !== undefined ? html : page ? readFileSync(new URL("./fixtures/" + page, import.meta.url), "utf8") : "";
   for (const [key, value] of Object.entries(stored)) window.localStorage.setItem(key, JSON.stringify(value));
   const json = (body, status = 200) => Promise.resolve({ ok: status < 400, status, headers: { get: () => null }, json: () => Promise.resolve(body), text: () => Promise.resolve(typeof body === "string" ? body : JSON.stringify(body)) });
   const api = [];
@@ -70,11 +72,19 @@ export function mount({ path = DONE, orders = fixture("list.json").orders, count
       for (const p of products) {
         if (p.expansion.id === expansion) held.set(p.blueprint_id, p.name_en);
       }
+      const set = expansions.find((e) => e.id === expansion);
+      for (const i of typeof cart === "string" ? [] : cart.subcarts.flatMap((s) => s.cart_items)) {
+        if (set && i.expansion_translated_name === set.name) held.set(i.blueprint_id, i.translated_name);
+      }
       return later(() => json([...held].map(([id, name]) => ({ id, name, expansion_id: expansion, scryfall_id: ids(id) || null, tcg_player_id: tcg(id) || null }))));
     }
     asked.push({ path: u.pathname + u.search, accept: init.headers && init.headers.Accept, credentials: init.credentials, auth, at: window.Date.now() });
     const own = answer && answer(u.pathname + u.search);
     if (own) return own;
+    if (u.pathname === CART) {
+      const props = typeof cart === "string" ? cart : '<div data-react-class="EditCartApp" data-react-props="' + JSON.stringify(cart).replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"></div>';
+      return json(props);
+    }
     if (u.pathname === DOCS) {
       return json('<p>Or just copy it from below.</p><textarea name="token" id="token" readonly>' + (token || "") + "\n</textarea>");
     }

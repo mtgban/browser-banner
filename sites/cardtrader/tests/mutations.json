@@ -386,30 +386,30 @@
   },
   {
     "guard": "the items run one thing at a time",
-    "file": "src/items.js",
-    "find": "  function save() {\n    if (run) {",
-    "replace": "  function save() {\n    if (false) {",
+    "file": "src/lists.js",
+    "find": "    function save() {\n      if (run) {",
+    "replace": "    function save() {\n      if (false) {",
     "expectFailing": "runs one thing at a time, a send still waiting included"
   },
   {
     "guard": "Load ids waits for a send still waiting",
-    "file": "src/items.js",
-    "find": "  function loadAll() {\n    if (run) {",
-    "replace": "  function loadAll() {\n    if (false) {",
+    "file": "src/lists.js",
+    "find": "    function loadAll() {\n      if (run) {",
+    "replace": "    function loadAll() {\n      if (false) {",
     "expectFailing": "runs one thing at a time, a send still waiting included"
   },
   {
     "guard": "Escape stops the items' run",
-    "file": "src/items.js",
+    "file": "src/lists.js",
     "find": "if (event.key === \"Escape\" && run) {",
     "replace": "if (false) {",
     "expectFailing": "Escape stops what runs"
   },
   {
     "guard": "the items' CSV carries the ids kept",
-    "file": "src/items.js",
-    "find": "    r.ids = CTB.keptIds(r.lines);\n    load.textContent",
-    "replace": "    r.ids = { unloaded: 0, none: 0 };\n    load.textContent",
+    "file": "src/lists.js",
+    "find": "      r.ids = CTB.keptIds(r.lines);\n      load.textContent",
+    "replace": "      r.ids = { unloaded: 0, none: 0 };\n      load.textContent",
     "expectFailing": "carries the ids kept, and asks for no more"
   },
   {
@@ -435,16 +435,16 @@
   },
   {
     "guard": "the items' word follows what is kept",
-    "file": "src/items.js",
+    "file": "src/lists.js",
     "find": "load.textContent = r.ids.unloaded ? CTB.LOAD : CTB.REFRESH;",
     "replace": "load.textContent = CTB.REFRESH;",
     "expectFailing": "is Load ids until the items are read with every id kept, then Refresh ids"
   },
   {
     "guard": "the items' CSV says Refresh ids when every id is kept",
-    "file": "src/items.js",
-    "find": "      counted(r);\n      return r;",
-    "replace": "      r.ids = CTB.keptIds(r.lines);\n      return r;",
+    "file": "src/lists.js",
+    "find": "          counted(r);\n          stop();",
+    "replace": "          r.ids = CTB.keptIds(r.lines);\n          stop();",
     "expectFailing": "is Refresh ids once a CSV finds every id kept"
   },
   {
@@ -456,9 +456,100 @@
   },
   {
     "guard": "the panel counts the graded copies left out",
-    "file": "src/items.js",
-    "find": "    if (r.left.graded) {",
-    "replace": "    if (false) {",
+    "file": "src/lists.js",
+    "find": "      if (r.left[k]) {",
+    "replace": "      if (k !== \"graded\" && r.left[k]) {",
     "expectFailing": "are left out of the CSV, and the panel says how many"
+  },
+  {
+    "guard": "an item's game is the one its language names",
+    "file": "src/cart.js",
+    "find": "named = named || (found ? found[1] : \"\");",
+    "replace": "named = named || \"mtg\";",
+    "expectFailing": "leave other games and what names no game out, and count them"
+  },
+  {
+    "guard": "an item naming no game is counted apart",
+    "file": "src/cart.js",
+    "find": "left[g ? \"games\" : \"nogame\"]++;",
+    "replace": "left.games++;",
+    "expectFailing": "leave other games and what names no game out, and count them"
+  },
+  {
+    "guard": "a cart item with no copies has no line",
+    "file": "src/cart.js",
+    "find": "if (!(item.quantity > 0)) {",
+    "replace": "if (false) {",
+    "expectFailing": "leave other games and what names no game out, and count them"
+  },
+  {
+    "guard": "the cart's foil is the string true",
+    "file": "src/cart.js",
+    "find": "finish: p.mtg_foil === \"true\" ? \"Foil\" : \"\",",
+    "replace": "finish: p.mtg_foil ? \"Foil\" : \"\",",
+    "expectFailing": "are every Magic item, in CardTrader's words where the upload reads them"
+  },
+  {
+    "guard": "the cart's variant carries the version",
+    "file": "src/cart.js",
+    "find": "[p.collector_number || \"\", item.version || \"\"]",
+    "replace": "[p.collector_number || \"\"]",
+    "expectFailing": "are every Magic item, in CardTrader's words where the upload reads them"
+  },
+  {
+    "guard": "a cart in dollars carries its prices",
+    "file": "src/cart.js",
+    "find": "price: currency === \"USD\" ? item.price_cents : null,",
+    "replace": "price: null,",
+    "expectFailing": "carry the price where the cart is in dollars"
+  },
+  {
+    "guard": "a set's expansion is a Magic one",
+    "file": "src/cart.js",
+    "find": "      if (e.game_id === 1) {",
+    "replace": "      if (true) {",
+    "expectFailing": "take each set's expansion from the API's Magic expansions, by name"
+  },
+  {
+    "guard": "a set the API does not list is counted",
+    "file": "src/cart.js",
+    "find": "        r.unnamed++;",
+    "replace": "",
+    "expectFailing": "take each set's expansion from the API's Magic expansions, by name"
+  },
+  {
+    "guard": "a page with no cart is refused",
+    "file": "src/cart.js",
+    "find": "      if (!props) {",
+    "replace": "      if (false) {",
+    "expectFailing": "refuses a cart with no Magic, and a page with no cart"
+  },
+  {
+    "guard": "a cart with no Magic is refused",
+    "file": "src/cartpage.js",
+    "find": "      if (!r.lines.length) {",
+    "replace": "      if (false) {",
+    "expectFailing": "refuses a cart with no Magic, and a page with no cart"
+  },
+  {
+    "guard": "Load ids names the cart's sets",
+    "file": "src/cartpage.js",
+    "find": "          CTB.namedSets(r, expansions);",
+    "replace": "",
+    "expectFailing": "Load ids names the sets through the API's expansions, and keeps what it finds"
+  },
+  {
+    "guard": "the cart is read again on each click",
+    "file": "src/cart.js",
+    "find": "return CTB.fetchPage(CTB.cartPath(locale)).then(function (doc) {",
+    "replace": "return Promise.resolve(document).then(function (doc) {",
+    "expectFailing": "CSV reads the cart page again and saves its Magic, asking the API nothing"
+  },
+  {
+    "guard": "CSV says which lines' sets the last Load ids found unlisted",
+    "file": "src/cartpage.js",
+    "find": "              unlisted[l.set] = true;",
+    "replace": "",
+    "expectFailing": "Load ids says which lines' sets the API does not list"
   }
 ]
