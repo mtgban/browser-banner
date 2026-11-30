@@ -383,9 +383,35 @@
         "core/handoff.js",
         "sites/journeysend/src/handoff.js",
         "sites/journeysend/src/history.js",
+        "sites/journeysend/src/listpanel.js",
         "sites/journeysend/src/orderpanel.js",
         "sites/journeysend/src/historypanel.js",
         "sites/journeysend/src/page.js"
+      ],
+      "css": [
+        "core/panel.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://journeysendgames.com/cart*"
+      ],
+      "js": [
+        "core/net.js",
+        "core/csv.js",
+        "core/money.js",
+        "core/ranges.js",
+        "core/ui.js",
+        "sites/journeysend/src/ui.js",
+        "sites/journeysend/src/split.js",
+        "sites/journeysend/src/read.js",
+        "sites/journeysend/src/order.js",
+        "sites/journeysend/src/cart.js",
+        "core/handoff.js",
+        "sites/journeysend/src/handoff.js",
+        "sites/journeysend/src/listpanel.js",
+        "sites/journeysend/src/cartpanel.js"
       ],
       "css": [
         "core/panel.css"

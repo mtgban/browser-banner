@@ -29,7 +29,7 @@ const HOSTS = {
   starcitygames: ["starcitygames.com"],
   hareruya: ["www.hareruyamtg.com"],
   cardtrader: ["www.cardtrader.com"],
-  journeysend: ["account.journeysendgames.com"],
+  journeysend: ["account.journeysendgames.com", "journeysendgames.com"],
 };
 
 describe("the manifest", () => {

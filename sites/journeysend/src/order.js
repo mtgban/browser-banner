@@ -32,7 +32,7 @@ globalThis.JEB = globalThis.JEB || {};
         return;
       }
       var each = row.each;
-      if (each === null && row.total % row.quantity === 0) {
+      if (each === null && row.total !== null && row.total % row.quantity === 0) {
         each = row.total / row.quantity;
       }
       lines.push({

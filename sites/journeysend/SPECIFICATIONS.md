@@ -15,9 +15,9 @@ order list, `/orders`, it saves the order history as CSV, one line an order
 (section 5); on an order, `/orders/<id>`, it sends the order's Magic singles
 to BAN or saves them as CSV (section 4). The pages are one app that changes
 its address without loading, so the script runs on every account page and
-puts up the panel the address calls for, looking at it twice a second. The storefront,
-`journeysendgames.com`, is not read: its cart and pages sit behind a
-Cloudflare challenge.
+puts up the panel the address calls for, looking at it twice a second. On
+the storefront it runs on the cart alone, `journeysendgames.com/cart`
+(section 7).
 
 ## 2. The pages
 
@@ -150,8 +150,29 @@ counting the orders as they are shown. What finished work has to say is on
 the tooltip. Escape stops a read. Moving to another order starts the
 order's panel afresh.
 
+## 7. The cart
+
+A content script on `https://journeysendgames.com/cart*`, putting the panel
+up on `/cart` alone: Send to BAN and CSV, the cart read afresh on each
+click from the shop's own cart endpoint, `/cart.js`, with the visitor's
+session. The storefront sits behind Cloudflare, which the visitor's browser
+has passed by the time the page shows; the page carries no
+`Cross-Origin-Opener-Policy` and no `connect-src`.
+
+`/cart.js` answers with the cart's `currency` and its `items`, each with
+`handle`, `product_title` (the title as the order prints it; `title` is
+HTML-escaped, `Slayers&#39; Stronghold`), `product_type`, `quantity` and
+`price`, a copy's price in cents before discounts. Those are read into an
+order's rows and go through section 4 unchanged: the catalogue asked for
+each handle's type and TCGplayer id, the title split, the same columns.
+Price is the cart's, in dollars; a cart in another currency has every price
+empty, and the panel says so. A line whose count or price is not a whole
+number is counted. The file is `journeysend-cart-<yyyy-mm-dd>.csv`.
+
+Read live on a cart of two singles put in for the purpose and taken out
+again: both read, with their TCGplayer ids, the catalogue answering the
+storefront's origin as it answers the account's.
+
 ## Not yet
 
-- **The cart.** It is on the storefront, behind Cloudflare; an empty one was
-  seen through `/cart.js`, which lists each line's handle and price.
 - **Other games and sealed product.** Left out; no rule reads them yet.

@@ -10,6 +10,7 @@ import { clock } from "../../../tests/clock.js";
 import { siteManifest } from "../../../tests/manifest.js";
 
 const SITE = "https://account.journeysendgames.com";
+export const SHOP = "https://journeysendgames.com";
 export const STOREFRONT = "https://journey-s-end-cafe.myshopify.com/api/2026-07/graphql.json";
 export const ORDER = "/orders/";
 
@@ -24,7 +25,7 @@ function source(name) {
 // CATALOGUE is every fixture's products, by handle.
 export const CATALOGUE = Object.fromEntries(
   readdirSync(new URL("./fixtures/", import.meta.url))
-    .filter((name) => name.endsWith(".json"))
+    .filter((name) => name.endsWith(".json") && name !== "cart.json")
     .flatMap((name) => Object.values(JSON.parse(text(name)).data).filter(Boolean))
     .map((p) => [p.handle, p]),
 );
@@ -61,8 +62,8 @@ export function orderBody(n = "100003", change) {
 // draw(path), 300 ms later: the list on /orders, a fixture on an order,
 // orders[n] changing fixture n; listed is how many orders the list shows
 // before each "Load more", 0 for all.
-export function mount({ path = ORDER + "1", body, page = 15, grow = true, catalogue = CATALOGUE, products, catalogueFails, blockPopups, orders = {}, listed = 0, draw } = {}) {
-  const window = new Window({ url: SITE + path });
+export function mount({ site = SITE, path = ORDER + "1", body, page = 15, grow = true, catalogue = CATALOGUE, products, catalogueFails, blockPopups, orders = {}, listed = 0, draw, cart = JSON.parse(text("cart.json")) } = {}) {
+  const window = new Window({ url: site + path });
   const time = clock(window);
   const asked = [];
   const doc = window.document;
@@ -130,7 +131,10 @@ export function mount({ path = ORDER + "1", body, page = 15, grow = true, catalo
   });
 
   window.fetch = (url, options = {}) => {
-    asked.push(String(url).replace(SITE, ""));
+    asked.push(String(url).replace(site, ""));
+    if (String(url) === "/cart.js") {
+      return Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, json: () => Promise.resolve(typeof cart === "function" ? cart() : cart) });
+    }
     if (String(url) === STOREFRONT) {
       if (catalogueFails) return Promise.resolve({ ok: false, status: 503, json: () => Promise.reject(new SyntaxError("Unexpected token '<'")) });
       const handles = [...JSON.parse(options.body).query.matchAll(/(p\d+): product\(handle: ("[^"]*")\)/g)].map((m) => [m[1], JSON.parse(m[2])]);
@@ -162,7 +166,9 @@ export function mount({ path = ORDER + "1", body, page = 15, grow = true, catalo
     tabs.push(tab);
     return tab;
   };
-  for (const entry of siteManifest("journeysend").content_scripts) {
+  // The entries whose matches fit the page, as the browser picks them.
+  const fits = (match) => new RegExp("^" + match.replace(/[.?+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$").test(site + path);
+  for (const entry of siteManifest("journeysend").content_scripts.filter((e) => e.matches.some(fits))) {
     for (const script of entry.js) {
       window.eval(source(script));
     }

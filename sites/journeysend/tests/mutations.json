@@ -170,8 +170,8 @@
   {
     "guard": "a price that does not part evenly is none",
     "file": "src/order.js",
-    "find": "if (each === null && row.total % row.quantity === 0) {",
-    "replace": "if (each === null) {",
+    "find": "if (each === null && row.total !== null && row.total % row.quantity === 0) {",
+    "replace": "if (each === null && row.total !== null) {",
     "expectFailing": "price a copy at its row's total over its count where the page gives no price each, and none where that does not part evenly"
   },
   {
@@ -183,14 +183,14 @@
   },
   {
     "guard": "another order starts afresh",
-    "file": "src/orderpanel.js",
+    "file": "src/listpanel.js",
     "find": "cancel();\n        panel.word(\"\");\n        panel.clear();",
     "replace": "cancel();",
     "expectFailing": "starts afresh on another order"
   },
   {
     "guard": "a send that cannot read closes the tab",
-    "file": "src/orderpanel.js",
+    "file": "src/listpanel.js",
     "find": "stopped(token, err);\n        return null;",
     "replace": "stopped(token, err);\n        return new Promise(function () {});",
     "expectFailing": "closes the tab and says why where the order cannot be read"
@@ -355,5 +355,47 @@
     "find": "history.replaceState(history.state, \"\", path);",
     "replace": "history.pushState(history.state, \"\", path);",
     "expectFailing": "leaves the tab's Back where it was"
+  },
+  {
+    "guard": "a cart not in dollars has no prices",
+    "file": "src/cart.js",
+    "find": "each: dollars ? item.price : null,",
+    "replace": "each: item.price,",
+    "expectFailing": "leaves the prices empty, and says why, where the cart is not in dollars"
+  },
+  {
+    "guard": "a line priced from no total has no price",
+    "file": "src/order.js",
+    "find": "if (each === null && row.total !== null && row.total % row.quantity === 0) {",
+    "replace": "if (each === null && row.total % row.quantity === 0) {",
+    "expectFailing": "leaves the prices empty, and says why, where the cart is not in dollars"
+  },
+  {
+    "guard": "a cart line whose count or price is not whole is counted",
+    "file": "src/cart.js",
+    "find": "Number.isInteger(item.quantity) && item.quantity > 0 && Number.isInteger(item.price) && item.price >= 0;",
+    "replace": "true;",
+    "expectFailing": "counts a line that does not read"
+  },
+  {
+    "guard": "the cart's title is the unescaped one",
+    "file": "src/cart.js",
+    "find": "title: JEB.clean(item.product_title),",
+    "replace": "title: JEB.clean(item.title),",
+    "expectFailing": "is one line per Magic single, read from the shop's cart, with its TCGplayer id"
+  },
+  {
+    "guard": "an empty cart is said",
+    "file": "src/cartpanel.js",
+    "find": "throw new Error(JEB.EMPTY);",
+    "replace": "return null;",
+    "expectFailing": "says so when the cart is empty"
+  },
+  {
+    "guard": "the cart's panel is on the cart alone",
+    "file": "src/cartpanel.js",
+    "find": "if (!/^\\/cart\\/?$/.test(location.pathname)) {",
+    "replace": "if (false) {",
+    "expectFailing": "is on the cart and on no other storefront page"
   }
 ]

@@ -15,7 +15,11 @@
   discount code. mtgban finds each printing from those columns. Sealed
   product, gifts and other games are left out and counted.
 
+- **On your cart** (`journeysendgames.com/cart`) it sends the cart's Magic
+  singles to BAN, or saves them as CSV, in the same columns as an order,
+  priced as the cart lists them.
+
 It reads the page with the session your browser already has, and asks the
 shop's public catalogue what each product is, so it needs no permission.
 Send to BAN works once mtgban lists `https://account.journeysendgames.com`
-among the sites it takes lists from.
+and `https://journeysendgames.com` among the sites it takes lists from.
