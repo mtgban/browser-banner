@@ -13,7 +13,7 @@ on the stores' pages, each with its own panel.
 | ManaPool | [`sites/manapool`](sites/manapool) | the order history, an order or a package to send, and the cart by seller |
 | Star City Games | [`sites/starcitygames`](sites/starcitygames) | the order history, and an order to send |
 | Hareruya | [`sites/hareruya`](sites/hareruya) | the order history, and an order to send |
-| CardTrader | [`sites/cardtrader`](sites/cardtrader) | the Done orders, and the order shown to send |
+| CardTrader | [`sites/cardtrader`](sites/cardtrader) | the Done orders, the order shown to send, and your items |
 
 Each store's own README says what it does there; its SPECIFICATIONS.md
 says what is known about the store's markup.

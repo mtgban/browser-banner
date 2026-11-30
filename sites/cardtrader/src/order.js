@@ -21,6 +21,10 @@ globalThis.CTB = globalThis.CTB || {};
     "Poor": "PO",
   };
 
+  CTB.condition = function (word) {
+    return CONDITIONS[word] || word;
+  };
+
   // rate answers with what turns a copy's price in the visitor's currency
   // into dollar cents, or { why } where the order gives no rate or its
   // items do not add up to its subtotal.
@@ -73,14 +77,13 @@ globalThis.CTB = globalThis.CTB || {};
       var bp = item.blueprint || {};
       var props = item.properties_hash || {};
       var number = props.collector_number || "";
-      var condition = props.condition || "";
       lines.push({
         name: bp.name || "",
         set: (bp.expansion && bp.expansion.name) || "",
         code: (bp.expansion && bp.expansion.code) || "",
         variant: [number, bp.version || ""].filter(Boolean).join(" "),
         finish: props.mtg_foil ? "Foil" : "",
-        condition: CONDITIONS[condition] || condition,
+        condition: CTB.condition(props.condition || ""),
         language: props.mtg_language || "",
         quantity: item.quantity,
         paid: item.buyer_unit_price_cents,
@@ -109,7 +112,7 @@ globalThis.CTB = globalThis.CTB || {};
       ["Language", function (l) { return l.language; }],
       ["Quantity", function (l) { return l.quantity; }],
       ["Price", function (l) { return l.price === null ? "" : BAN.decimal(l.price); }],
-      [currency || "Paid", function (l) { return BAN.decimal(l.paid); }],
+      [currency || "Paid", function (l) { return l.paid === null ? "" : BAN.decimal(l.paid); }],
       ["Set Code", function (l) { return l.code; }],
       ["Blueprint", function (l) { return l.blueprint; }],
     ];

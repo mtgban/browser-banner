@@ -56,6 +56,22 @@
   var waiting = false;
   var shown = "";
 
+  // full is the orders read whose ids were all kept, by id: Load ids says
+  // Refresh ids on them, as Card Kingdom's Load prices says Refresh.
+  var full = Object.create(null);
+
+  // counted sets the lines' kept ids, and says on Load ids whether a
+  // click would load them or refresh them.
+  function counted(r) {
+    r.ids = CTB.keptIds(r.lines);
+    full[r.id] = !r.ids.unloaded;
+    labelled();
+  }
+
+  function labelled() {
+    load.textContent = full[shown] ? CTB.REFRESH : CTB.LOAD;
+  }
+
   var now = new Date().getFullYear();
   var choices = RECENT.map(function (days) {
     return ["days:" + days, days + " days"];
@@ -234,7 +250,8 @@
         throw new Error("No Magic cards to " + what + leftOut(r));
       }
       r.code = order.code;
-      r.ids = CTB.keptIds(r.lines);
+      r.id = id;
+      counted(r);
       return r;
     });
   }
@@ -267,7 +284,7 @@
           return;
         }
         stop();
-        r.ids = CTB.keptIds(r.lines);
+        counted(r);
         var have = r.lines.filter(function (l) {
           return l.id;
         }).length;
@@ -367,7 +384,7 @@
     });
   }
 
-  var load = button("ban-go ban-ids", "Load ids", loadShown);
+  var load = button("ban-go ban-ids", CTB.LOAD, loadShown);
   var send = button("ban-go ban-send", "Send to BAN", sendShown);
   var csv = button("ban-go ban-csv", "CSV", save);
   panel.actions.appendChild(picker);
@@ -395,6 +412,7 @@
     var id = on ? CTB.shownOrder(document, location.pathname) : "";
     if (id !== shown) {
       shown = id;
+      labelled();
       idle();
     }
   }

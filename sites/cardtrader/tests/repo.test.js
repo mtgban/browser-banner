@@ -23,15 +23,20 @@ describe("the manifest", () => {
     expect(named.filter((name) => !existsSync(new URL(name, root)))).toEqual([]);
   });
 
-  test("runs on CardTrader's orders alone", () => {
-    expect(manifest.content_scripts.flatMap((cs) => cs.matches)).toEqual(["https://www.cardtrader.com/*/orders*", "https://www.cardtrader.com/orders*"]);
+  test("runs on CardTrader's orders and profiles alone", () => {
+    expect(manifest.content_scripts.flatMap((cs) => cs.matches)).toEqual([
+      "https://www.cardtrader.com/*/orders*",
+      "https://www.cardtrader.com/orders*",
+      "https://www.cardtrader.com/*/users/*",
+      "https://www.cardtrader.com/users/*",
+    ]);
   });
 });
 
 describe("the source", () => {
   test("names no site but CardTrader's API, asking only CardTrader's own paths", () => {
     const urls = files("src").flatMap((name) => [...read(name).matchAll(/https?:\/\/[^"'\s)\\]+/g)].map((m) => name + ": " + m[0]));
-    expect(urls).toEqual(["src/ids.js: https://api.cardtrader.com/api/v2/blueprints/export?expansion_id="]);
+    expect(urls).toEqual(["src/ids.js: https://api.cardtrader.com/api/v2"]);
   });
 });
 
@@ -41,7 +46,10 @@ describe("the fixtures", () => {
     for (const name of files("tests/fixtures")) {
       const body = read(name);
       if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(body)) leaks.push(name + ": an email address");
-      if (/address|tracking|phone|conversation|feedback|shared_secret|transaction_code|"buyer_id"|"seller_id"|eyJ/i.test(body)) leaks.push(name + ": more of the account than is read");
+      if (/address|tracking|phone|conversation|feedback|shared_secret|transaction_code|"buyer_id"|"seller_id"|"user_id"|"description"|"tag"|"user_data_field"|eyJ/i.test(body)) leaks.push(name + ": more of the account than is read");
+      for (const m of body.matchAll(/\/users\/([^"/]+)/g)) {
+        if (!/^(tester|sign_out)$/.test(m[1])) leaks.push(name + ": a real account, " + m[1]);
+      }
       for (const m of body.matchAll(/"username":\s*"([^"]*)"/g)) {
         if (!/^Seller [A-Z]$/.test(m[1])) leaks.push(name + ": a real seller, " + m[1]);
       }

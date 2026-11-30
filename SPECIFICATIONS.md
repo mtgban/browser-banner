@@ -28,7 +28,7 @@ upload. There is no build step: the repository's root is the extension.
 | ManaPool | orders | an order or a package: CSV, Send to BAN | the cart: *Remove seller*, *Only this seller*, *Put back*, *Clear*, an item's *Remove*, a reminder on *Tracked* shipping |
 | Star City Games | orders | CSV, Send to BAN | |
 | Hareruya | orders | CSV, Send to BAN | |
-| CardTrader | Done orders | the order shown, on any tab: *Load ids*, CSV, Send to BAN | |
+| CardTrader | Done orders | the order shown, on any tab: *Load ids*, CSV, Send to BAN | your items: *Load ids*, CSV, Send to BAN |
 
 ## 2. What it asks for
 
@@ -40,7 +40,7 @@ and `core/`'s alone. Root tests hold all of it.
 Requests go to the store's own origin, with the session the page has, but for
 TCGplayer's cart, which asks the store's cart service and catalogue
 (`mpgateway.tcgplayer.com`, `mp-search-api.tcgplayer.com`) as its own page
-does, CardTrader's *Load ids*, which asks CardTrader's API
+does, CardTrader's *Load ids* and items, which ask CardTrader's API
 (`api.cardtrader.com`) with the token the account's own API page shows it,
 and two public files read
 without it: Card Kingdom's price list and the exchange rates Cardmarket's

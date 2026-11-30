@@ -1,10 +1,13 @@
 // Stands CardTrader's content script up the way the browser does: one
 // window on the orders, the manifest's scripts in order, evaluated in that
-// window. The Done tab is served from list.json, fifty or PER_PAGE orders a
-// page and filtered by its one bound as CardTrader does; an order from
-// order.json under any id; the API page with TOKEN; and the API's export of
-// an expansion with the blueprints order.json holds of it, each with
-// scryfallOf(id). Everything that leaves the page is recorded.
+// window, those of the manifest's entries that match the page. The Done tab
+// is served from list.json, fifty or PER_PAGE orders a page and filtered by
+// its one bound as CardTrader does; an order from order.json under any id;
+// the API page with TOKEN; the API's export of an expansion with the
+// blueprints order.json and inventory.json hold of it, each with
+// scryfallOf(id); and the account's products and the expansions from
+// inventory.json and expansions.json. Everything that leaves the page is
+// recorded.
 
 import { Window } from "happy-dom";
 import { readFileSync } from "fs";
@@ -14,6 +17,7 @@ import { siteManifest } from "../../../tests/manifest.js";
 const SITE = "https://www.cardtrader.com";
 export const DONE = "/en-EU/orders/buyer_done";
 export const DOCS = "/en-EU/docs/api/full/reference";
+export const ITEMS = "/en-EU/users/tester";
 export const TOKEN = "test-token";
 export const scryfallOf = (id) => "00000000-0000-4000-8000-" + String(id).padStart(12, "0");
 export const tcgOf = (id) => 700000 + id;
@@ -33,12 +37,15 @@ function source(name) {
 // API page shows and accepts, ids and tcg the Scryfall and TCGplayer ids of
 // each blueprint, by id, where the export names them, stored what
 // localStorage holds at load, apiDelay how long the API takes to answer, and
-// apiStatus(expansion) what it answers with where the token is accepted.
-export function mount({ path = DONE, orders = fixture("list.json").orders, count, order, answer, perPage = 50, blockPopups, html, token = TOKEN, ids = scryfallOf, tcg = tcgOf, stored = {}, apiDelay = 50, apiStatus = () => 200 } = {}) {
+// apiStatus(expansion) what it answers with where the token is accepted;
+// products and expansions are what the API lists of the account's, and
+// listStatus(path) what it answers those with.
+export function mount({ path = DONE, orders = fixture("list.json").orders, count, order, answer, perPage = 50, blockPopups, html, token = TOKEN, ids = scryfallOf, tcg = tcgOf, stored = {}, apiDelay = 50, apiStatus = () => 200, products = fixture("inventory.json"), expansions = fixture("expansions.json"), listStatus = () => 200 } = {}) {
   const window = new Window({ url: SITE + path });
   const time = clock(window);
   const asked = [];
-  window.document.body.innerHTML = html !== undefined ? html : readFileSync(new URL("./fixtures/orders.html", import.meta.url), "utf8");
+  const page = path.includes("/users/") ? "items.html" : "orders.html";
+  window.document.body.innerHTML = html !== undefined ? html : readFileSync(new URL("./fixtures/" + page, import.meta.url), "utf8");
   for (const [key, value] of Object.entries(stored)) window.localStorage.setItem(key, JSON.stringify(value));
   const json = (body, status = 200) => Promise.resolve({ ok: status < 400, status, headers: { get: () => null }, json: () => Promise.resolve(body), text: () => Promise.resolve(typeof body === "string" ? body : JSON.stringify(body)) });
   const api = [];
@@ -46,13 +53,24 @@ export function mount({ path = DONE, orders = fixture("list.json").orders, count
     const u = new URL(String(url), SITE);
     const auth = init.headers && init.headers.Authorization;
     if (u.host === "api.cardtrader.com") {
-      api.push({ expansion: u.searchParams.get("expansion_id"), auth, at: window.Date.now() });
+      api.push({ path: u.pathname, expansion: u.searchParams.get("expansion_id"), auth, at: window.Date.now() });
       const later = (answer) => new Promise((done) => window.setTimeout(() => done(answer()), apiDelay));
       if (auth !== "Bearer " + token) return later(() => json({ error: "unauthorized" }, 401));
+      const lists = { "/api/v2/products/export": products, "/api/v2/expansions": expansions };
+      if (u.pathname in lists) {
+        const status = listStatus(u.pathname);
+        return later(() => json(status === 200 ? lists[u.pathname] : {}, status));
+      }
       const expansion = Number(u.searchParams.get("expansion_id"));
       if (apiStatus(expansion) !== 200) return later(() => json({}, apiStatus(expansion)));
-      const held = fixture("order.json").order_items.map((i) => i.blueprint).filter((b) => b.expansion.id === expansion);
-      return later(() => json(held.map((b) => ({ id: b.id, name: b.name, expansion_id: expansion, scryfall_id: ids(b.id) || null, tcg_player_id: tcg(b.id) || null }))));
+      const held = new Map();
+      for (const b of fixture("order.json").order_items.map((i) => i.blueprint)) {
+        if (b.expansion.id === expansion) held.set(b.id, b.name);
+      }
+      for (const p of products) {
+        if (p.expansion.id === expansion) held.set(p.blueprint_id, p.name_en);
+      }
+      return later(() => json([...held].map(([id, name]) => ({ id, name, expansion_id: expansion, scryfall_id: ids(id) || null, tcg_player_id: tcg(id) || null }))));
     }
     asked.push({ path: u.pathname + u.search, accept: init.headers && init.headers.Accept, credentials: init.credentials, auth, at: window.Date.now() });
     const own = answer && answer(u.pathname + u.search);
@@ -96,7 +114,8 @@ export function mount({ path = DONE, orders = fixture("list.json").orders, count
     tabs.push(tab);
     return tab;
   };
-  for (const entry of siteManifest("cardtrader").content_scripts) {
+  const matches = (pattern) => new RegExp("^" + pattern.split("*").map((part) => part.replace(/[.?+^$()|[\]\\{}]/g, "\\$&")).join(".*") + "$").test(SITE + path);
+  for (const entry of siteManifest("cardtrader").content_scripts.filter((e) => e.matches.some(matches))) {
     for (const script of entry.js) {
       window.eval(source(script));
     }

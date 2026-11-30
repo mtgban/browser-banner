@@ -2,9 +2,9 @@
 
 What the extension does on CardTrader, what it reads, and the rules it
 keeps. Every fact here was read on 2026-11-29 off a signed-in account with
-348 Done orders, 2018 to 2026: every page of its Done tab, 34 of its
-orders, one of each of its Lost and Cancelled tabs, and a saved page of its
-orders.
+348 Done orders, 2018 to 2026, and 1,257 listings: every page of its Done
+tab, 34 of its orders, one of each of its Lost and Cancelled tabs, a saved
+page of its orders, its profile, and the API's export of its listings.
 
 ## 1. What it is
 
@@ -12,7 +12,9 @@ A content script on `https://www.cardtrader.com/*/orders*`, with the panel
 every store shares (the "CT BANner" heading, a mark, a drawn tooltip, one
 row of controls). Its row is a range, *Download CSV* for the Done tab
 (section 3), and *Load ids* (section 6), *Send to BAN* and *CSV* for the
-order the page shows (section 4), whichever tab that is.
+order the page shows (section 4), whichever tab that is. Another, on
+`https://www.cardtrader.com/*/users/*`, puts *Load ids*, *Send to BAN* and
+*CSV* for everything the account lists on its own profile (section 7).
 
 ## 2. The pages
 
@@ -129,7 +131,10 @@ localStorage (`banner-cardtrader-ids`) as it answers, with the token
 (`banner-cardtrader-token`). A token the API refuses is read again once.
 *Send to BAN* and *CSV* carry the ids kept and ask the API nothing; the
 panel counts the lines with none loaded and the lines CardTrader names no
-id for.
+id for. Once an order is read with every id kept, by any of the three, the
+button says *Refresh ids* on it, as Card Kingdom's *Load prices* says
+*Refresh* once its list is loaded; another order it has not read so says
+*Load ids*.
 
 The account's largest order, 493 Magic lines of 187 blueprints in 124
 expansions, asked 124 exports, 41.6 MB, in 21 seconds (71 one at a time,
@@ -143,6 +148,45 @@ where the id is the right printing each time (an Unfinity attraction's
 the pack's set). The TCGplayer ids find the tokens ("T 12/16") and more
 promos, and agree with the name wherever it resolves but one Wilds of
 Eldraine promo the name takes for a Modern Masters printing.
+
+## 7. Your items
+
+*My items*, in the account menu (`.dropdown-menu`, and the side menu on a
+phone), opens the account's profile, `/en-EU/users/<name>`, with an *Edit*
+on each listing. Another account's profile has the same menu, linking to
+the visitor's own; it never links to the profile it shows. So the panel is
+up on a profile the menu links to, the menu's *Log out*
+(`/users/sign_out`, sent with `data-method`) aside. The profile's filters
+and pages are its own; the panel reads none of them.
+
+The API's `/products/export` lists every product the token's account has
+for sale, in one answer: 1,257 products, 642 KB, in 0.6 seconds (its
+documentation allows a large inventory minutes, so the wait is
+`INVENTORY_WAIT`, 180 s). A product has `name_en`, `quantity`,
+`price_cents` in `price_currency` (the account's, every product the same),
+`game_id`, `category_id`, `blueprint_id`, `expansion` (`id` alone),
+`properties_hash` (`condition`, `mtg_language`, `mtg_foil`,
+`collector_number` as an order's), `graded`, and the seller's own
+`description`, `tag` and `user_data_field`, which are not read. No
+product names its expansion, nor a Scryfall or TCGplayer id; `/expansions`
+lists every expansion of every game (3,928, 283 KB, 0.6 seconds) with `id`,
+`code` and `name`, and names all 114 of the account's.
+
+*CSV* and *Send to BAN* ask for both, one after the other, and make an
+order's lines (section 4) of the products with copies: every Magic one,
+sealed too, other games and graded copies (`graded`, none on the account)
+counted apart, since a graded copy's line would read as a raw one. `Variant` is the collector number
+alone, the export naming no version. The currency column is the listing
+price; `Price`, in dollars, is that price only where the account lists in
+dollars, and empty otherwise, since nothing gives a rate. *Load ids* reads
+the products and asks for their expansions as an order's do (section 6),
+the ids kept with the orders'.
+
+On the account's 1,257 products, *CSV* took 1.6 seconds; *Load ids*, from
+nothing kept, asked 114 expansions in 18 seconds, and *CSV* then took 0.9.
+1,205 lines have an id, 44 of them TCGplayer's; of the 52 without, 50 are
+sealed products, and the others a Legends card in Italian and a convention
+exclusive CardTrader names no id for.
 
 ## Not yet
 
