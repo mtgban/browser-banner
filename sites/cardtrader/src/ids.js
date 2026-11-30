@@ -1,11 +1,13 @@
-// Ids for an order's lines, from CardTrader's API (SPECIFICATIONS.md, section
-// 6): a blueprint's Scryfall id, or its TCGplayer product id where it has
-// none. The API wants the account's own token, which its API page shows the
-// signed-in visitor, and lists an expansion's blueprints at a time.
+// Ids for the lines of an order or of the inventory, from CardTrader's API
+// (SPECIFICATIONS.md, section 6): a blueprint's Scryfall id, or its
+// TCGplayer product id where it has none. The API wants the account's own
+// token, which its API page shows the signed-in visitor, and lists an
+// expansion's blueprints at a time.
 //
 // Loading is its own click, the largest order's first taking some 20
-// seconds; the token and the ids found are kept in localStorage, the ids only for the
-// blueprints an order held: an expansion's export runs to megabytes.
+// seconds; the token and the ids found are kept in localStorage, the ids
+// only for the blueprints asked for: an expansion's export runs to
+// megabytes.
 
 globalThis.CTB = globalThis.CTB || {};
 
@@ -14,7 +16,8 @@ globalThis.CTB = globalThis.CTB || {};
 
   var net = BAN.net("CardTrader", { slowDown: true });
 
-  CTB.API = "https://api.cardtrader.com/api/v2/blueprints/export?expansion_id=";
+  CTB.API_ROOT = "https://api.cardtrader.com/api/v2";
+  CTB.API = CTB.API_ROOT + "/blueprints/export?expansion_id=";
 
   // API_AT_ONCE is how many exports run together, each started API_GAP after
   // the one before. An export is two requests, the browser's preflight for
@@ -27,6 +30,11 @@ globalThis.CTB = globalThis.CTB || {};
   CTB.IDS_KEY = "banner-cardtrader-ids";
   CTB.NO_TOKEN = "CardTrader's API page shows no token";
   CTB.REFUSED = "CardTrader's API refused the token";
+
+  // LOAD and REFRESH are what the button that loads ids says: REFRESH once
+  // every id the lines shown want is kept, a click then asking for all again.
+  CTB.LOAD = "Load ids";
+  CTB.REFRESH = "Refresh ids";
 
   function load(key, fallback) {
     try {
@@ -63,11 +71,11 @@ globalThis.CTB = globalThis.CTB || {};
     });
   };
 
-  // exported asks for an expansion's blueprints with token; a 401 is
+  // fromAPI asks the API for url with token, waiting ms at most; a 401 is
   // REFUSED, which the caller answers by reading the token again.
-  function exported(expansion, token) {
-    return fetch(CTB.API + expansion, {
-      signal: net.deadline(),
+  function fromAPI(url, token, ms) {
+    return fetch(url, {
+      signal: net.deadline(ms),
       headers: { Authorization: "Bearer " + token },
     })
       .then(function (response) {
@@ -78,6 +86,28 @@ globalThis.CTB = globalThis.CTB || {};
       })
       .catch(net.timedOut);
   }
+
+  function exported(expansion, token) {
+    return fromAPI(CTB.API + expansion, token);
+  }
+
+  // askAPI answers with path of the API, asked with the token kept, and
+  // again with the token read afresh where the API refuses that one.
+  CTB.askAPI = function (locale, path, ms) {
+    return CTB.token(locale, false).then(function (used) {
+      return fromAPI(CTB.API_ROOT + path, used, ms).catch(function (err) {
+        if (err.message !== CTB.REFUSED) {
+          throw err;
+        }
+        return CTB.token(locale, true).then(function (token) {
+          if (token === used) {
+            throw err;
+          }
+          return fromAPI(CTB.API_ROOT + path, token, ms);
+        });
+      });
+    });
+  };
 
   // kept is every id found so far, by blueprint: its Scryfall id, else its
   // TCGplayer product id, or "" for a blueprint with neither.

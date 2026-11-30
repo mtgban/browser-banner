@@ -1,7 +1,8 @@
 # BANner for CardTrader
 
 **CT BANner** is BANner's panel on CardTrader's orders
-(`www.cardtrader.com/<locale>/orders`).
+(`www.cardtrader.com/<locale>/orders`) and on your own items, the profile
+the account menu's *My items* opens.
 
 - **Your Done orders as CSV.** Pick a year, every year, or the last 30, 90
   or 120 days, and click *Download CSV* for one line per order: code, date,
@@ -20,11 +21,18 @@
   saves the same lines, with the price you paid and CardTrader's set code
   and blueprint. Sealed Magic goes too; other games are left out and
   counted; a cancelled order is refused.
+- **Your items, to BAN or as CSV.** On *My items*, *CSV* saves everything
+  you list, whatever the page's filters show, in the same columns as an
+  order, with your listing price in your currency; *Send to BAN* hands the
+  same lines to mtgban's uploader; graded copies are left out and counted. CardTrader's API lists them all at once,
+  in about a second for 1,257 listings. The Price column, in dollars, is
+  left empty unless you list in dollars.
 
 It reads CardTrader's own order JSON with the session your browser already
 has, so it needs no permission. The ids come from CardTrader's API, with the
 token its API page shows your account, when you click *Load ids*: a large
-order takes about 20 seconds the first time, and the ids are kept, so *Send to BAN* and *CSV* never wait for them and later
-orders ask only for cards not seen. *Load ids* on an order whose ids are
-all kept asks for them again. Send to BAN works once mtgban lists
+order takes about 20 seconds the first time, and the ids are kept, so *Send
+to BAN* and *CSV* never wait for them, and later orders and your items ask
+only for cards not seen. Once every id is kept the button says *Refresh
+ids*, and asks for them all again. Send to BAN works once mtgban lists
 `https://www.cardtrader.com` among the sites it takes lists from.

@@ -114,8 +114,8 @@
   {
     "guard": "a condition not mapped is kept as written",
     "file": "src/order.js",
-    "find": "condition: CONDITIONS[condition] || condition,",
-    "replace": "condition: CONDITIONS[condition] || \"\",",
+    "find": "return CONDITIONS[word] || word;",
+    "replace": "return CONDITIONS[word] || \"\";",
     "expectFailing": "keep a condition the upload already reads as CardTrader writes it"
   },
   {
@@ -268,8 +268,8 @@
   {
     "guard": "Send to BAN and CSV carry the ids kept",
     "file": "src/page.js",
-    "find": "      r.ids = CTB.keptIds(r.lines);\n      return r;",
-    "replace": "      r.ids = { unloaded: 0, none: 0 };\n      return r;",
+    "find": "    r.ids = CTB.keptIds(r.lines);\n    full[r.id]",
+    "replace": "    r.ids = { unloaded: 0, none: 0 };\n    full[r.id]",
     "expectFailing": "carry the ids kept, asking the API nothing"
   },
   {
@@ -306,5 +306,159 @@
     "find": "return { asked: done, of: expansions.length, why: err && err.message ? err.message : String(err) };",
     "replace": "return { asked: 0, of: expansions.length, why: err && err.message ? err.message : String(err) };",
     "expectFailing": "stops every request once one fails"
+  },
+  {
+    "guard": "only the profile the menu links to is the account's own",
+    "file": "src/items.js",
+    "find": "return a.getAttribute(\"href\") === bare;",
+    "replace": "return true;",
+    "expectFailing": "and not another's profile, nor a page under one"
+  },
+  {
+    "guard": "the menu's Log out is not a profile",
+    "file": "src/items.js",
+    "find": "\".dropdown-menu a[href]:not([data-method]), .mobile-side-menu__item a[href]:not([data-method])\"",
+    "replace": "\".dropdown-menu a[href], .mobile-side-menu__item a[href]\"",
+    "expectFailing": "and not another's profile, nor a page under one"
+  },
+  {
+    "guard": "the panel stays off another's profile",
+    "file": "src/items.js",
+    "find": "  if (!CTB.ownItems(document, location.pathname)) {",
+    "replace": "  if (false) {",
+    "expectFailing": "put the panel up, and nowhere else"
+  },
+  {
+    "guard": "the inventory leaves other games out",
+    "file": "src/inventory.js",
+    "find": "if (p.game_id !== MAGIC) {",
+    "replace": "if (false) {",
+    "expectFailing": "leave other games out, and count them, and skip a product with no copies"
+  },
+  {
+    "guard": "a product with no copies has no line",
+    "file": "src/inventory.js",
+    "find": "if (!(p.quantity > 0)) {",
+    "replace": "if (false) {",
+    "expectFailing": "leave other games out, and count them, and skip a product with no copies"
+  },
+  {
+    "guard": "a listing's set is its expansion's name",
+    "file": "src/inventory.js",
+    "find": "named[e.id] = e;",
+    "replace": "",
+    "expectFailing": "are every Magic product with copies, in CardTrader's words where the upload reads them"
+  },
+  {
+    "guard": "a listing in another currency has no dollars",
+    "file": "src/inventory.js",
+    "find": "} else if (currencies.length && currency !== \"USD\") {",
+    "replace": "} else if (false) {",
+    "expectFailing": "carry no dollars where the account lists in another currency"
+  },
+  {
+    "guard": "a listing in dollars carries its price",
+    "file": "src/inventory.js",
+    "find": "        l.price = l.paid;",
+    "replace": "        l.price = null;",
+    "expectFailing": "carry the price where the account lists in dollars"
+  },
+  {
+    "guard": "two currencies carry no price at all",
+    "file": "src/inventory.js",
+    "find": "        l.paid = null;",
+    "replace": "",
+    "expectFailing": "carry no price at all where the account lists in two currencies"
+  },
+  {
+    "guard": "the API's token is read again once it is refused",
+    "file": "src/ids.js",
+    "find": "return CTB.token(locale, true).then(function (token) {",
+    "replace": "return Promise.reject(err).then(function (token) {",
+    "expectFailing": "reads the token again when the one kept is refused"
+  },
+  {
+    "guard": "an inventory with no Magic is refused",
+    "file": "src/items.js",
+    "find": "if (!r.lines.length) {",
+    "replace": "if (false) {",
+    "expectFailing": "refuses an inventory with no Magic"
+  },
+  {
+    "guard": "the items run one thing at a time",
+    "file": "src/items.js",
+    "find": "  function save() {\n    if (run) {",
+    "replace": "  function save() {\n    if (false) {",
+    "expectFailing": "runs one thing at a time, a send still waiting included"
+  },
+  {
+    "guard": "Load ids waits for a send still waiting",
+    "file": "src/items.js",
+    "find": "  function loadAll() {\n    if (run) {",
+    "replace": "  function loadAll() {\n    if (false) {",
+    "expectFailing": "runs one thing at a time, a send still waiting included"
+  },
+  {
+    "guard": "Escape stops the items' run",
+    "file": "src/items.js",
+    "find": "if (event.key === \"Escape\" && run) {",
+    "replace": "if (false) {",
+    "expectFailing": "Escape stops what runs"
+  },
+  {
+    "guard": "the items' CSV carries the ids kept",
+    "file": "src/items.js",
+    "find": "    r.ids = CTB.keptIds(r.lines);\n    load.textContent",
+    "replace": "    r.ids = { unloaded: 0, none: 0 };\n    load.textContent",
+    "expectFailing": "carries the ids kept, and asks for no more"
+  },
+  {
+    "guard": "Load ids says Refresh ids once an order's ids are all kept",
+    "file": "src/page.js",
+    "find": "load.textContent = full[shown] ? CTB.REFRESH : CTB.LOAD;",
+    "replace": "load.textContent = CTB.LOAD;",
+    "expectFailing": "is Load ids until the order shown is read with every id kept, then Refresh ids"
+  },
+  {
+    "guard": "another order's word is its own",
+    "file": "src/page.js",
+    "find": "      shown = id;\n      labelled();",
+    "replace": "      shown = id;",
+    "expectFailing": "goes back to Load ids on another order, and to Refresh ids on the one read"
+  },
+  {
+    "guard": "an order with ids missing says Load ids",
+    "file": "src/page.js",
+    "find": "full[r.id] = !r.ids.unloaded;",
+    "replace": "full[r.id] = true;",
+    "expectFailing": "stays Load ids on an order read with ids missing"
+  },
+  {
+    "guard": "the items' word follows what is kept",
+    "file": "src/items.js",
+    "find": "load.textContent = r.ids.unloaded ? CTB.LOAD : CTB.REFRESH;",
+    "replace": "load.textContent = CTB.REFRESH;",
+    "expectFailing": "is Load ids until the items are read with every id kept, then Refresh ids"
+  },
+  {
+    "guard": "the items' CSV says Refresh ids when every id is kept",
+    "file": "src/items.js",
+    "find": "      counted(r);\n      return r;",
+    "replace": "      r.ids = CTB.keptIds(r.lines);\n      return r;",
+    "expectFailing": "is Refresh ids once a CSV finds every id kept"
+  },
+  {
+    "guard": "graded copies are left out",
+    "file": "src/inventory.js",
+    "find": "      if (p.graded) {",
+    "replace": "      if (false) {",
+    "expectFailing": "leave graded copies out, and count them"
+  },
+  {
+    "guard": "the panel counts the graded copies left out",
+    "file": "src/items.js",
+    "find": "    if (r.left.graded) {",
+    "replace": "    if (false) {",
+    "expectFailing": "are left out of the CSV, and the panel says how many"
   }
 ]

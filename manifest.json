@@ -310,6 +310,32 @@
         "sites/cardtrader/src/panel.css"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.cardtrader.com/*/users/*",
+        "https://www.cardtrader.com/users/*"
+      ],
+      "js": [
+        "core/net.js",
+        "core/csv.js",
+        "core/money.js",
+        "core/ranges.js",
+        "core/ui.js",
+        "sites/cardtrader/src/ui.js",
+        "sites/cardtrader/src/read.js",
+        "sites/cardtrader/src/order.js",
+        "sites/cardtrader/src/ids.js",
+        "sites/cardtrader/src/inventory.js",
+        "core/handoff.js",
+        "sites/cardtrader/src/handoff.js",
+        "sites/cardtrader/src/items.js"
+      ],
+      "css": [
+        "core/panel.css",
+        "sites/cardtrader/src/panel.css"
+      ],
+      "run_at": "document_idle"
     }
   ]
 }

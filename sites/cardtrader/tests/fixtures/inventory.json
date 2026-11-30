@@ -1,0 +1,245 @@
+[
+ {
+  "id": 7000001,
+  "name_en": "Heroes' Bane",
+  "quantity": 2,
+  "price_cents": 10,
+  "price_currency": "EUR",
+  "game_id": 1,
+  "category_id": 1,
+  "blueprint_id": 303501,
+  "expansion": {
+   "id": 3897
+  },
+  "properties_hash": {
+   "mtg_rarity": "Uncommon",
+   "condition": "Near Mint",
+   "mtg_language": "en",
+   "mtg_foil": false,
+   "signed": false,
+   "altered": false,
+   "collector_number": "",
+   "cmc": "",
+   "mtg_card_colors": "G",
+   "tournament_legal": true
+  },
+  "graded": false
+ },
+ {
+  "id": 7000002,
+  "name_en": "Enthusiastic Mechanaut",
+  "quantity": 5,
+  "price_cents": 41,
+  "price_currency": "EUR",
+  "game_id": 1,
+  "category_id": 1,
+  "blueprint_id": 203375,
+  "expansion": {
+   "id": 2921
+  },
+  "properties_hash": {
+   "mtg_rarity": "Uncommon",
+   "condition": "Near Mint",
+   "mtg_language": "en",
+   "mtg_foil": true,
+   "signed": false,
+   "altered": false,
+   "collector_number": "218",
+   "cmc": "2",
+   "mtg_card_colors": "UR",
+   "tournament_legal": true
+  },
+  "graded": false
+ },
+ {
+  "id": 7000003,
+  "name_en": "Junún Efreet",
+  "quantity": 2,
+  "price_cents": 141,
+  "price_currency": "EUR",
+  "game_id": 1,
+  "category_id": 1,
+  "blueprint_id": 41750,
+  "expansion": {
+   "id": 385
+  },
+  "properties_hash": {
+   "mtg_rarity": "Uncommon",
+   "condition": "Slightly Played",
+   "mtg_language": "it",
+   "mtg_foil": false,
+   "signed": false,
+   "altered": false,
+   "collector_number": "012",
+   "cmc": "3",
+   "mtg_card_colors": "B",
+   "tournament_legal": true
+  },
+  "graded": false
+ },
+ {
+  "id": 7000004,
+  "name_en": "Dwarven Soldier",
+  "quantity": 1,
+  "price_cents": 10,
+  "price_currency": "EUR",
+  "game_id": 1,
+  "category_id": 1,
+  "blueprint_id": 36373,
+  "expansion": {
+   "id": 391
+  },
+  "properties_hash": {
+   "mtg_rarity": "Common",
+   "condition": "Moderately Played",
+   "mtg_language": "en",
+   "mtg_foil": false,
+   "signed": false,
+   "altered": false,
+   "collector_number": "53c",
+   "cmc": "2.0",
+   "mtg_card_colors": "R",
+   "tournament_legal": true
+  },
+  "graded": false
+ },
+ {
+  "id": 7000005,
+  "name_en": "Brassclaw Orcs",
+  "quantity": 1,
+  "price_cents": 10,
+  "price_currency": "EUR",
+  "game_id": 1,
+  "category_id": 1,
+  "blueprint_id": 36380,
+  "expansion": {
+   "id": 391
+  },
+  "properties_hash": {
+   "mtg_rarity": "Common",
+   "condition": "Played",
+   "mtg_language": "en",
+   "mtg_foil": false,
+   "signed": false,
+   "altered": false,
+   "collector_number": "49c",
+   "cmc": "3.0",
+   "mtg_card_colors": "R",
+   "tournament_legal": true
+  },
+  "graded": false
+ },
+ {
+  "id": 7000006,
+  "name_en": "Stonehands",
+  "quantity": 3,
+  "price_cents": 10,
+  "price_currency": "EUR",
+  "game_id": 1,
+  "category_id": 1,
+  "blueprint_id": 35688,
+  "expansion": {
+   "id": 387
+  },
+  "properties_hash": {
+   "mtg_rarity": "Common",
+   "condition": "Poor",
+   "mtg_language": "en",
+   "mtg_foil": false,
+   "signed": false,
+   "altered": false,
+   "collector_number": "219",
+   "cmc": "3.0",
+   "mtg_card_colors": "R",
+   "tournament_legal": true
+  },
+  "graded": false
+ },
+ {
+  "id": 7000007,
+  "name_en": "Amulet of Kroog",
+  "quantity": 3,
+  "price_cents": 16,
+  "price_currency": "EUR",
+  "game_id": 1,
+  "category_id": 1,
+  "blueprint_id": 41760,
+  "expansion": {
+   "id": 385
+  },
+  "properties_hash": {
+   "mtg_rarity": "Common",
+   "condition": "Near Mint",
+   "mtg_language": "it",
+   "mtg_foil": false,
+   "signed": false,
+   "altered": false,
+   "collector_number": "029",
+   "cmc": "2.0",
+   "mtg_card_colors": "C",
+   "tournament_legal": true
+  },
+  "graded": false
+ },
+ {
+  "id": 7000008,
+  "name_en": "This World Belongs to Me",
+  "quantity": 1,
+  "price_cents": 179,
+  "price_currency": "EUR",
+  "game_id": 1,
+  "category_id": 3,
+  "blueprint_id": 4314,
+  "expansion": {
+   "id": 46
+  },
+  "properties_hash": {
+   "mtg_rarity": "Special",
+   "condition": "Slightly Played",
+   "mtg_language": "en",
+   "mtg_foil": false,
+   "signed": false,
+   "altered": false,
+   "collector_number": "018",
+   "cmc": "0.0",
+   "mtg_card_colors": "C"
+  },
+  "graded": false
+ },
+ {
+  "id": 7000009,
+  "name_en": "Core 2020 Booster",
+  "quantity": 3,
+  "price_cents": 443,
+  "price_currency": "EUR",
+  "game_id": 1,
+  "category_id": 5,
+  "blueprint_id": 57960,
+  "expansion": {
+   "id": 979
+  },
+  "properties_hash": {
+   "mtg_language": "en"
+  },
+  "graded": false
+ },
+ {
+  "id": 7000010,
+  "name_en": "Secret Lair Commander Deck: 20 Ways to Win",
+  "quantity": 2,
+  "price_cents": 27500,
+  "price_currency": "EUR",
+  "game_id": 1,
+  "category_id": 13,
+  "blueprint_id": 314621,
+  "expansion": {
+   "id": 3970
+  },
+  "properties_hash": {
+   "mtg_language": "en",
+   "mtg_foil": true,
+   "sealed": true
+  },
+  "graded": false
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "id": 46,
+  "game_id": 1,
+  "code": "e01",
+  "name": "Archenemy: Nicol Bolas"
+ },
+ {
+  "id": 385,
+  "game_id": 1,
+  "code": "rin",
+  "name": "Rinascimento"
+ },
+ {
+  "id": 387,
+  "game_id": 1,
+  "code": "ice",
+  "name": "Ice Age"
+ },
+ {
+  "id": 391,
+  "game_id": 1,
+  "code": "fem",
+  "name": "Fallen Empires"
+ },
+ {
+  "id": 979,
+  "game_id": 1,
+  "code": "m20",
+  "name": "Core Set 2020"
+ },
+ {
+  "id": 2921,
+  "game_id": 1,
+  "code": "neo",
+  "name": "Kamigawa: Neon Dynasty"
+ },
+ {
+  "id": 3897,
+  "game_id": 1,
+  "code": "plist2",
+  "name": "The List - Mystery Booster 2"
+ },
+ {
+  "id": 3970,
+  "game_id": 1,
+  "code": "sld-20wtw",
+  "name": "Secret Lair Decks: 20 Ways to Win"
+ }
+]

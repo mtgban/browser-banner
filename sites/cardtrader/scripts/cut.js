@@ -1,7 +1,8 @@
-// Cuts a fixture from CardTrader's order JSON: a page of the Done tab, or an
-// order with its items. What the scripts read stays, renumbered and redated;
-// the account, addresses, tracking, chat and feedback go. Plain script, so
-// a page can run it as it is.
+// Cuts a fixture from CardTrader's JSON: a page of the Done tab, an order
+// with its items, or the API's export of the account's products and its
+// expansions. What the scripts read stays, renumbered and redated; the
+// account, addresses, tracking, chat, feedback and a product's own notes go.
+// Plain script, so a page can run it as it is.
 
 globalThis.CTCUT = (function () {
   "use strict";
@@ -87,5 +88,39 @@ globalThis.CTCUT = (function () {
     return { orders: orders, order_counts: { buyer_done: orders.length } };
   }
 
-  return { id: id, code: code, order: order, list: list };
+  // product keeps what a line of the inventory is read from, as product n;
+  // the seller's description, tag and notes go with the account's id.
+  function product(p, n) {
+    return {
+      id: 7000001 + n,
+      name_en: p.name_en,
+      quantity: p.quantity,
+      price_cents: p.price_cents,
+      price_currency: p.price_currency,
+      game_id: p.game_id,
+      category_id: p.category_id,
+      blueprint_id: p.blueprint_id,
+      expansion: { id: p.expansion && p.expansion.id },
+      properties_hash: p.properties_hash,
+      graded: p.graded,
+    };
+  }
+
+  function inventory(picks) {
+    return picks.map(product);
+  }
+
+  // expansions keeps the expansions products name, CardTrader's catalogue.
+  function expansions(all, products) {
+    var named = products.map(function (p) {
+      return p.expansion.id;
+    });
+    return all.filter(function (e) {
+      return named.indexOf(e.id) >= 0;
+    }).map(function (e) {
+      return { id: e.id, game_id: e.game_id, code: e.code, name: e.name };
+    });
+  }
+
+  return { id: id, code: code, order: order, list: list, inventory: inventory, expansions: expansions };
 })();

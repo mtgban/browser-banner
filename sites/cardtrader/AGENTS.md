@@ -2,8 +2,8 @@
 
 Guidance for AI coding agents working on CardTrader's part of **BANner**,
 the browser extension: it saves a buyer's Done orders as CSV, one line per
-order, and sends the order shown to mtgban's uploader or saves its cards as
-CSV. Read `SPECIFICATIONS.md` for what it does and what is known about
+order, and sends the order shown, or everything the account lists, to
+mtgban's uploader or saves its cards as CSV. Read `SPECIFICATIONS.md` for what it does and what is known about
 CardTrader's pages; this file is about how to work on it without breaking
 it.
 
@@ -20,7 +20,9 @@ CT_SAVED="<buyer_done.json>:<order.json>" bun test sites/cardtrader
 
 `tests/saved.test.js` reads each response, a page of the Done tab or an
 order as the app fetches them, prints what it made of it, and checks an
-order's amounts and items add up. Without the variable it skips.
+order's amounts and items add up. It reads the API's `/products/export`
+with its `/expansions`, and a saved profile (`.html`), the same way. Without
+the variable it skips.
 
 **Saved responses are not committable as they are.** An order carries the
 account's and the seller's names, addresses, phone, tracking and chat. The
@@ -36,12 +38,14 @@ src/read.js      the paths of the Done tab and of an order, and their JSON
 src/history.js   a Done order to its line, and the history CSV
 src/order.js     an order's Magic cards, priced at its rate, and their CSV
 src/ids.js       their ids from CardTrader's API, and what is kept of them
+src/inventory.js the account's products from the API, as an order's lines
 src/handoff.js   core/handoff.js's sender, Magic only, CardTrader's words
 src/page.js      content script: the panel, following the order shown
+src/items.js     content script: the panel on the account's own items
 src/panel.css    the panel's two rows of controls
 scripts/cut.js            cuts a fixture from a saved response
 scripts/cut-fixtures.mjs  runs it on saved responses, locally only
-tests/panel.js   stands the script up in a window; JSON from the fixtures
+tests/panel.js   stands the page's scripts up in a window; JSON from the fixtures
 tests/mutations.json  each guard, the text that breaks it, the test that fails
 tests/           bun + happy-dom, no browser
 ```
@@ -62,7 +66,8 @@ tests/           bun + happy-dom, no browser
   after, and look at every card that moved.
 - **Prices go in dollars or not at all.** A copy's dollars come from the
   order's own rate, its dollar subtotal over the subtotal paid, and only
-  where the items add up to that subtotal.
+  where the items add up to that subtotal. A listing's price is in dollars
+  only where the account lists in dollars; there is no rate to convert it.
 - **The store's pages one at a time, PACE apart.** A history reads every
   page of its range. The API takes API_AT_ONCE exports together, each
   started API_GAP after the last: an export is two requests with its

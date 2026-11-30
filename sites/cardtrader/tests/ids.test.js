@@ -117,6 +117,36 @@ describe("Load ids", () => {
   });
 });
 
+describe("the button's word", () => {
+  test("is Load ids until the order shown is read with every id kept, then Refresh ids", async () => {
+    const it = at();
+    expect(it.button(".ban-ids").textContent).toBe("Load ids");
+    load(it);
+    await it.done();
+    expect(it.button(".ban-ids").textContent).toBe("Refresh ids");
+  });
+
+  test("goes back to Load ids on another order, and to Refresh ids on the one read", async () => {
+    const it = at({ stored: STORED });
+    it.csv();
+    await it.done();
+    expect(it.button(".ban-ids").textContent).toBe("Refresh ids");
+    it.visit("/en-EU/orders/1000002");
+    await it.settle();
+    expect(it.button(".ban-ids").textContent).toBe("Load ids");
+    it.visit("/en-EU/orders/1000001");
+    await it.settle();
+    expect(it.button(".ban-ids").textContent).toBe("Refresh ids");
+  });
+
+  test("stays Load ids on an order read with ids missing", async () => {
+    const it = at();
+    it.csv();
+    await it.done();
+    expect(it.button(".ban-ids").textContent).toBe("Load ids");
+  });
+});
+
 describe("Send to BAN and CSV", () => {
   test("carry the ids kept, asking the API nothing", async () => {
     const it = at({ stored: STORED });
