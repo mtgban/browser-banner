@@ -19,6 +19,7 @@ upload. There is no build step: the repository's root is the extension.
 | Star City Games | `starcitygames.com` | SCG | `SCGB` | [`sites/starcitygames`](sites/starcitygames/SPECIFICATIONS.md) |
 | Hareruya | `www.hareruyamtg.com` | HA | `HAB` | [`sites/hareruya`](sites/hareruya/SPECIFICATIONS.md) |
 | CardTrader | `www.cardtrader.com` | CT | `CTB` | [`sites/cardtrader`](sites/cardtrader/SPECIFICATIONS.md) |
+| Journey's End Games | `account.journeysendgames.com` | JE | `JEB` | [`sites/journeysend`](sites/journeysend/SPECIFICATIONS.md) |
 
 | | Order history | One order | Carts and lists |
 |---|---|---|---|
@@ -29,6 +30,7 @@ upload. There is no build step: the repository's root is the extension.
 | Star City Games | orders | CSV, Send to BAN | |
 | Hareruya | orders | CSV, Send to BAN | |
 | CardTrader | Done orders | the order shown, on any tab: *Load ids*, CSV, Send to BAN | your items and the cart: *Load ids*, CSV, Send to BAN |
+| Journey's End Games | | its Magic singles: CSV, Send to BAN | |
 
 ## 2. What it asks for
 
@@ -42,7 +44,9 @@ TCGplayer's cart, which asks the store's cart service and catalogue
 (`mpgateway.tcgplayer.com`, `mp-search-api.tcgplayer.com`) as its own page
 does, CardTrader's *Load ids* and items, which ask CardTrader's API
 (`api.cardtrader.com`) with the token the account's own API page shows it,
-and two public files read
+Journey's End Games' order, whose products are asked of the shop's
+Storefront API (`journey-s-end-cafe.myshopify.com`) with no cookie and no
+token, and two public files read
 without it: Card Kingdom's price list and the exchange rates Cardmarket's
 and Hareruya's prices are converted by. Nothing is posted to mtgban from
 here (section 7).
@@ -125,7 +129,7 @@ It takes a list only from the sites in mtgban-website's `handoff_origins`,
 so a store's origin has to be listed there for its Send to BAN to work.
 
 Each game has its own deployment (`core/handoff.js`, `HOSTS`); Magic's is
-`mtgban.com`. Cardmarket sends every game it and BAN share; the other six
+`mtgban.com`. Cardmarket sends every game it and BAN share; the other seven
 send Magic alone.
 
 **By message**, every store but ManaPool. The click opens the tab, with

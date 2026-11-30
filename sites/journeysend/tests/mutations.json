@@ -1,0 +1,212 @@
+[
+  {
+    "guard": "a grade it does not know is no single",
+    "file": "src/split.js",
+    "find": "if (!condition) {\n      return null;\n    }",
+    "replace": "",
+    "expectFailing": "is no single's without a set, or with a grade it does not know"
+  },
+  {
+    "guard": "a title with no set is no single",
+    "file": "src/split.js",
+    "find": "if (!parts || !parts.name || !parts.groups.length) {",
+    "replace": "if (!parts) {",
+    "expectFailing": "is no single's without a set, or with a grade it does not know"
+  },
+  {
+    "guard": "a group that does not close is no single",
+    "file": "src/split.js",
+    "find": "if (start < 0) {\n        return null;\n      }",
+    "replace": "if (start < 0) {\n        break;\n      }",
+    "expectFailing": "is no single's without a set, or with a grade it does not know"
+  },
+  {
+    "guard": "a nested group is kept whole",
+    "file": "src/split.js",
+    "find": "if (rest[i] === \"(\") depth--;",
+    "replace": "if (rest[i] === \"(\") depth = 0;",
+    "expectFailing": "keeps a group nested in another whole"
+  },
+  {
+    "guard": "Light Play is SP",
+    "file": "src/split.js",
+    "find": "\"Light Play\": \"SP\",",
+    "replace": "\"Light Play\": \"Light Play\",",
+    "expectFailing": "takes each grade to the upload's word"
+  },
+  {
+    "guard": "an etched variant in foil is etched",
+    "file": "src/split.js",
+    "find": "if (finish === \"Foil\" && /\\bEtched\\b/.test(out.variant)) {",
+    "replace": "if (false) {",
+    "expectFailing": "reads an etched foil, by its finish or its variant"
+  },
+  {
+    "guard": "a language comes off the tail",
+    "file": "src/split.js",
+    "find": "tail = tail.slice(0, -word.length - 1);",
+    "replace": "",
+    "expectFailing": "reads a language after the finish"
+  },
+  {
+    "guard": "a World Championship Decks card's name is the card's",
+    "file": "src/split.js",
+    "find": "if (out.set === \"World Championship Decks\" && wcd) {",
+    "replace": "if (false) {",
+    "expectFailing": "takes a World Championship Decks card's year and player apart from its name"
+  },
+  {
+    "guard": "the joiner goes",
+    "file": "src/split.js",
+    "find": "var text = String(title).replace(/\\u200d/g, \"\")",
+    "replace": "var text = String(title)",
+    "expectFailing": "drops the joiner a gift's title starts with"
+  },
+  {
+    "guard": "the lines drawn must be the subtotal's items",
+    "file": "src/read.js",
+    "find": "if (!uncounted && copies !== said) {",
+    "replace": "if (false) {",
+    "expectFailing": "is refused where the lines drawn are fewer than the subtotal's items"
+  },
+  {
+    "guard": "the lines must come to the subtotal",
+    "file": "src/read.js",
+    "find": "if (!unreadable && sum !== subtotal) {",
+    "replace": "if (false) {",
+    "expectFailing": "is refused where the lines do not come to the subtotal"
+  },
+  {
+    "guard": "a page with no subtotal is no order",
+    "file": "src/read.js",
+    "find": "if (said === null || subtotal === null) {\n      throw new Error(JEB.NO_ORDER);\n    }",
+    "replace": "",
+    "expectFailing": "with no tables yet, or no subtotal, is no order"
+  },
+  {
+    "guard": "a count that does not read is unreadable",
+    "file": "src/read.js",
+    "find": "var quantity = q ? Number(q[1]) : null;",
+    "replace": "var quantity = q ? Number(q[1]) : 1;",
+    "expectFailing": "counts a row whose count or price does not read, and does not hold it to the subtotal"
+  },
+  {
+    "guard": "the price each is the page's",
+    "file": "src/read.js",
+    "find": "each = BAN.cents(m[1]);",
+    "replace": "",
+    "expectFailing": "is its number and its lines: title, product, copies, price each, before and after discounts"
+  },
+  {
+    "guard": "a struck price is the line's before discounts",
+    "file": "src/read.js",
+    "find": "var total = BAN.cents(struck ? clean(struck.textContent) : prices[0]);",
+    "replace": "var total = BAN.cents(prices[prices.length - 1]);",
+    "expectFailing": "is its number and its lines: title, product, copies, price each, before and after discounts"
+  },
+  {
+    "guard": "Show more is pressed until it goes",
+    "file": "src/read.js",
+    "find": "if (lineCount(doc) > before) {\n          return press();\n        }",
+    "replace": "if (lineCount(doc) > before) {\n          return true;\n        }",
+    "expectFailing": "is drawn whole by pressing Show more until it goes"
+  },
+  {
+    "guard": "a Show more that draws nothing is refused",
+    "file": "src/read.js",
+    "find": "if (waited >= JEB.MORE_WAIT) {",
+    "replace": "if (waited >= JEB.MORE_WAIT) {\n          return true;\n        }\n        if (false) {",
+    "expectFailing": "is refused where Show more draws nothing"
+  },
+  {
+    "guard": "a catalogue that refuses is said",
+    "file": "src/read.js",
+    "find": "if (!response.ok) {\n            throw new Error(JEB.NO_CATALOGUE);",
+    "replace": "if (false) {\n            throw new Error(JEB.NO_CATALOGUE);",
+    "expectFailing": "are refused, saying so, where the catalogue does not answer"
+  },
+  {
+    "guard": "a catalogue answering with errors is said",
+    "file": "src/read.js",
+    "find": "if (!body || !body.data || body.errors) {",
+    "replace": "if (!body || !body.data) {",
+    "expectFailing": "are refused where the catalogue answers with errors"
+  },
+  {
+    "guard": "a product is asked for once",
+    "file": "src/read.js",
+    "find": "return handles.indexOf(h) === i;",
+    "replace": "return true;",
+    "expectFailing": "ask for each product once, however many lines name it"
+  },
+  {
+    "guard": "fifty products a query",
+    "file": "src/read.js",
+    "find": "var batch = wanted.slice(from, from + JEB.BATCH);",
+    "replace": "var batch = wanted.slice(from);",
+    "expectFailing": "ask the catalogue once for every fifty products, not at all for the page"
+  },
+  {
+    "guard": "a product's TCGplayer id is its tag's",
+    "file": "src/read.js",
+    "find": "tid = m[1];",
+    "replace": "",
+    "expectFailing": "are one line per Magic single, every line drawn, in the page's order"
+  },
+  {
+    "guard": "what is not a Magic single is left out",
+    "file": "src/order.js",
+    "find": "if (product.type !== JEB.SINGLE) {",
+    "replace": "if (false) {",
+    "expectFailing": "say so when the order holds no Magic single"
+  },
+  {
+    "guard": "what the store no longer lists is left out",
+    "file": "src/order.js",
+    "find": "if (!product) {\n        left.unlisted++;\n        return;\n      }",
+    "replace": "if (!product) {\n        product = { type: JEB.SINGLE, tid: \"\" };\n      }",
+    "expectFailing": "leave out what is not a Magic single, what the store no longer lists, and an unreadable title, and count each"
+  },
+  {
+    "guard": "a price that does not part evenly is none",
+    "file": "src/order.js",
+    "find": "if (each === null && row.total % row.quantity === 0) {",
+    "replace": "if (each === null) {",
+    "expectFailing": "price a copy at its row's total over its count where the page gives no price each, and none where that does not part evenly"
+  },
+  {
+    "guard": "the panel is on an order alone",
+    "file": "src/page.js",
+    "find": "} else if (!id && panel.root.isConnected) {",
+    "replace": "} else if (false) {",
+    "expectFailing": "is on an order and nowhere else, and follows the app from page to page"
+  },
+  {
+    "guard": "another order starts afresh",
+    "file": "src/page.js",
+    "find": "if (id !== shown) {\n      cancel();\n      panel.word(\"\");\n      panel.clear();",
+    "replace": "if (id !== shown) {\n      cancel();",
+    "expectFailing": "starts afresh on another order"
+  },
+  {
+    "guard": "a send that cannot read closes the tab",
+    "file": "src/page.js",
+    "find": "stopped(token, err);\n      return null;",
+    "replace": "stopped(token, err);\n      return new Promise(function () {});",
+    "expectFailing": "closes the tab and says why where the order cannot be read"
+  },
+  {
+    "guard": "Escape stops a read",
+    "file": "src/page.js",
+    "find": "if (event.key === \"Escape\") {\n      cancel();",
+    "replace": "if (event.key === \"Escape\") {",
+    "expectFailing": "stops a read on Escape, saving nothing"
+  },
+  {
+    "guard": "a row whose count reads counts toward the subtotal's items",
+    "file": "src/read.js",
+    "find": "if (got && got.quantity) {\n        copies += got.quantity;\n      } else {\n        uncounted = true;\n      }",
+    "replace": "if (!(got && got.quantity && got.total !== null)) {\n        uncounted = true;\n      } else {\n        copies += got.quantity;\n      }",
+    "expectFailing": "holds a row priced Free to the subtotal's items, not its amount"
+  }
+]
