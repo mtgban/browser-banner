@@ -175,31 +175,31 @@
     "expectFailing": "price a copy at its row's total over its count where the page gives no price each, and none where that does not part evenly"
   },
   {
-    "guard": "the panel is on an order alone",
+    "guard": "a page that is neither list nor order has no panel",
     "file": "src/page.js",
-    "find": "} else if (!id && panel.root.isConnected) {",
-    "replace": "} else if (false) {",
-    "expectFailing": "is on an order and nowhere else, and follows the app from page to page"
+    "find": "return ORDER.test(at) ? order : null;",
+    "replace": "return order;",
+    "expectFailing": "is an order's on an order, the history's on the list, and none elsewhere, following the app"
   },
   {
     "guard": "another order starts afresh",
-    "file": "src/page.js",
-    "find": "if (id !== shown) {\n      cancel();\n      panel.word(\"\");\n      panel.clear();",
-    "replace": "if (id !== shown) {\n      cancel();",
+    "file": "src/orderpanel.js",
+    "find": "cancel();\n        panel.word(\"\");\n        panel.clear();",
+    "replace": "cancel();",
     "expectFailing": "starts afresh on another order"
   },
   {
     "guard": "a send that cannot read closes the tab",
-    "file": "src/page.js",
-    "find": "stopped(token, err);\n      return null;",
-    "replace": "stopped(token, err);\n      return new Promise(function () {});",
+    "file": "src/orderpanel.js",
+    "find": "stopped(token, err);\n        return null;",
+    "replace": "stopped(token, err);\n        return new Promise(function () {});",
     "expectFailing": "closes the tab and says why where the order cannot be read"
   },
   {
     "guard": "Escape stops a read",
     "file": "src/page.js",
-    "find": "if (event.key === \"Escape\") {\n      cancel();",
-    "replace": "if (event.key === \"Escape\") {",
+    "find": "if (event.key === \"Escape\" && shown) {\n      shown.cancel();",
+    "replace": "if (event.key === \"Escape\" && shown) {",
     "expectFailing": "stops a read on Escape, saving nothing"
   },
   {
@@ -208,5 +208,152 @@
     "find": "if (got && got.quantity) {\n        copies += got.quantity;\n      } else {\n        uncounted = true;\n      }",
     "replace": "if (!(got && got.quantity && got.total !== null)) {\n        uncounted = true;\n      } else {\n        copies += got.quantity;\n      }",
     "expectFailing": "holds a row priced Free to the subtotal's items, not its amount"
+  },
+  {
+    "guard": "the history draws every line before counting the items",
+    "file": "src/historypanel.js",
+    "find": "return ok && JEB.expand(document, alive);",
+    "replace": "return ok;",
+    "expectFailing": "shows each order in turn and saves one line each, then goes back to the list"
+  },
+  {
+    "guard": "the history goes back to the list between orders",
+    "file": "src/historypanel.js",
+    "find": "if (!alive() || LIST.test(location.pathname)) {",
+    "replace": "if (true) {",
+    "expectFailing": "shows each order in turn and saves one line each, then goes back to the list"
+  },
+  {
+    "guard": "an order whose lines do not come to its subtotal has no amounts",
+    "file": "src/historypanel.js",
+    "find": "r.cost = { why: err.message === JEB.UNEVEN",
+    "replace": "r.unused = { why: err.message === JEB.UNEVEN",
+    "expectFailing": "leaves an order's amounts empty where its lines do not come to its subtotal"
+  },
+  {
+    "guard": "a history walk with no date skips the order",
+    "file": "src/historypanel.js",
+    "find": "if (!r.date) {\n              undated++;",
+    "replace": "if (false) {\n              undated++;",
+    "expectFailing": "leaves out an order whose date does not read, and says so"
+  },
+  {
+    "guard": "a history walk stops at an older order",
+    "file": "src/historypanel.js",
+    "find": "if (older) {\n              return { rows: rows, undated: undated };\n            }",
+    "replace": "",
+    "expectFailing": "stops at the first order older than the last days asked for"
+  },
+  {
+    "guard": "a year keeps only its own orders",
+    "file": "src/historypanel.js",
+    "find": "if (c.year === null || r.date.year === c.year) {",
+    "replace": "if (true) {",
+    "expectFailing": "keeps a year's orders, skipping newer ones and stopping at older ones"
+  },
+  {
+    "guard": "Load more is pressed until it goes",
+    "file": "src/historypanel.js",
+    "find": "return ok && all(alive);",
+    "replace": "return ok;",
+    "expectFailing": "presses Load more until the list holds every order"
+  },
+  {
+    "guard": "a list not newest first is refused",
+    "file": "src/historypanel.js",
+    "find": "throw new Error(JEB.NOT_NEWEST);",
+    "replace": "break;",
+    "expectFailing": "is refused where the list is not newest first"
+  },
+  {
+    "guard": "an order that does not draw stops the walk",
+    "file": "src/historypanel.js",
+    "find": "}, JEB.DRAW_WAIT, \"Order #\" + o.number + \" did not load; try again\", alive);",
+    "replace": "}, 0, \"Order #\" + o.number + \" did not load; try again\", function () { return false; });",
+    "expectFailing": "shows each order in turn and saves one line each, then goes back to the list"
+  },
+  {
+    "guard": "the history's panel stays while it walks",
+    "file": "src/page.js",
+    "find": "var wanted = list.walking() ? list : route(location.pathname);",
+    "replace": "var wanted = route(location.pathname);",
+    "expectFailing": "keeps its own panel while it shows the orders"
+  },
+  {
+    "guard": "Escape stops the walk",
+    "file": "src/historypanel.js",
+    "find": "if (run && finish(run)) {",
+    "replace": "if (false) {",
+    "expectFailing": "stops on Escape, saving nothing, back on the list"
+  },
+  {
+    "guard": "a date with no year is this year's",
+    "file": "src/history.js",
+    "find": "var y = year ? Number(year) : today.year;",
+    "replace": "var y = year ? Number(year) : 2000;",
+    "expectFailing": "is its number, date, status, items and totals"
+  },
+  {
+    "guard": "a day past its month's end is none",
+    "file": "src/history.js",
+    "find": "if (m < 1 || d < 1 || d > BAN.daysIn(y, m)) {",
+    "replace": "if (m < 1 || d < 1) {",
+    "expectFailing": "dates a day with no year this year, and one with a year in it"
+  },
+  {
+    "guard": "a total not known leaves the amounts empty",
+    "file": "src/history.js",
+    "find": "why = why || \"a total headed \" + label;",
+    "replace": "",
+    "expectFailing": "has no amounts where a total is not known or does not read"
+  },
+  {
+    "guard": "a total that does not read leaves the amounts empty",
+    "file": "src/history.js",
+    "find": "why = why || label + \" does not read\";",
+    "replace": "",
+    "expectFailing": "has no amounts where a total is not known or does not read"
+  },
+  {
+    "guard": "the totals must add up",
+    "file": "src/history.js",
+    "find": "if (!why && cost.subtotal + cost.shipping + cost.taxes - cost.discount !== cost.total) {",
+    "replace": "if (false) {",
+    "expectFailing": "reads taxes and a discount, and holds the totals to adding up"
+  },
+  {
+    "guard": "a refund prints as a minus and is kept as what came back",
+    "file": "src/history.js",
+    "find": "cost[key] = key === \"discount\" || key === \"refunded\" ? -value : value;",
+    "replace": "cost[key] = value;",
+    "expectFailing": "is its number, date, status, items and totals"
+  },
+  {
+    "guard": "Free is nothing",
+    "file": "src/history.js",
+    "find": "if (t === \"Free\") {\n      return 0;\n    }",
+    "replace": "",
+    "expectFailing": "is its number, date, status, items and totals"
+  },
+  {
+    "guard": "the fulfillment is the status",
+    "file": "src/history.js",
+    "find": "out.status = f[1];",
+    "replace": "",
+    "expectFailing": "is its number, date, status, items and totals"
+  },
+  {
+    "guard": "the list reads each order once",
+    "file": "src/history.js",
+    "find": "if (id && number && !seen[id[1]]) {",
+    "replace": "if (id && number) {",
+    "expectFailing": "is each order's id and number, newest first"
+  },
+  {
+    "guard": "the walk moves the app in place",
+    "file": "src/historypanel.js",
+    "find": "history.replaceState(history.state, \"\", path);",
+    "replace": "history.pushState(history.state, \"\", path);",
+    "expectFailing": "leaves the tab's Back where it was"
   }
 ]

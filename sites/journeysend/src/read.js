@@ -32,6 +32,7 @@ globalThis.JEB = globalThis.JEB || {};
   function clean(text) {
     return String(text || "").replace(/\u200d/g, "").replace(/\s+/g, " ").trim();
   }
+  JEB.clean = clean;
 
   // table is the table a heading names, by the heading's words.
   function table(doc, heading) {
@@ -44,16 +45,21 @@ globalThis.JEB = globalThis.JEB || {};
     }
     return null;
   }
+  JEB.table = table;
 
-  // more is the button that draws the order's next lines, or null.
-  function more(doc) {
+  // button is the enabled button reading words, or null.
+  JEB.button = function (doc, words) {
     var buttons = doc.querySelectorAll("button");
     for (var i = 0; i < buttons.length; i++) {
-      if (clean(buttons[i].textContent) === "Show more" && !buttons[i].disabled) {
+      if (clean(buttons[i].textContent) === words && !buttons[i].disabled) {
         return buttons[i];
       }
     }
     return null;
+  };
+
+  function more(doc) {
+    return JEB.button(doc, "Show more");
   }
 
   function lineCount(doc) {
@@ -105,6 +111,8 @@ globalThis.JEB = globalThis.JEB || {};
     }
     return "";
   }
+  JEB.number = number;
+
 
   // handle is a product link's last path segment.
   function handle(link) {

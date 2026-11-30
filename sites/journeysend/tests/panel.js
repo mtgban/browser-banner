@@ -29,6 +29,22 @@ export const CATALOGUE = Object.fromEntries(
     .map((p) => [p.handle, p]),
 );
 
+// IDS are the list fixture's orders, by the id in their address.
+export const IDS = { "9000000000001": "100001", "9000000000002": "100002", "9000000000003": "100003" };
+
+// listBody is the list fixture's body, change(doc) altering it.
+export function listBody(change) {
+  const window = new Window({ url: SITE + "/orders" });
+  const doc = new window.DOMParser().parseFromString(text("list.html"), "text/html");
+  if (change) change(doc);
+  return doc.body.innerHTML;
+}
+
+// dated is change(doc) giving fixture n's date line the text given.
+export const dated = (line) => (doc) => {
+  doc.querySelector("h1 + span").textContent = line;
+};
+
 // orderBody is fixture n's body, change(doc) altering it.
 export function orderBody(n = "100003", change) {
   const window = new Window({ url: SITE + ORDER + n });
@@ -37,35 +53,81 @@ export function orderBody(n = "100003", change) {
   return doc.body.innerHTML;
 }
 
-// mount opens path with body drawn. page is how many lines the app draws at
-// first and at each "Show more", 0 for all at once; grow false has the
-// button draw nothing. catalogue answers by handle, products(handles)
-// instead when given; catalogueFails has it answer 503.
-export function mount({ path = ORDER + "1", body = orderBody(), page = 15, grow = true, catalogue = CATALOGUE, products, catalogueFails, blockPopups } = {}) {
+// mount opens path with body drawn in the app's own element. page is how
+// many lines the app draws at first and at each "Show more", 0 for all at
+// once; grow false has the button draw nothing. catalogue answers by
+// handle, products(handles) instead when given; catalogueFails has it
+// answer 503. Moved to another address as its links move it, the app draws
+// draw(path), 300 ms later: the list on /orders, a fixture on an order,
+// orders[n] changing fixture n; listed is how many orders the list shows
+// before each "Load more", 0 for all.
+export function mount({ path = ORDER + "1", body, page = 15, grow = true, catalogue = CATALOGUE, products, catalogueFails, blockPopups, orders = {}, listed = 0, draw } = {}) {
   const window = new Window({ url: SITE + path });
   const time = clock(window);
   const asked = [];
   const doc = window.document;
-  doc.body.innerHTML = body;
+  const app = doc.createElement("div");
+  app.id = "app";
+  doc.body.appendChild(app);
+  const drawing = draw || ((at) => {
+    if (/^\/orders\/?$/.test(at)) return listBody();
+    const id = /^\/orders\/(\d+)$/.exec(at);
+    if (!id) return "<h1>Profile</h1>";
+    const n = IDS[id[1]] || "100003";
+    return orderBody(n, orders[n]);
+  });
+  let items = null;
+
+  // The subtotal's items are the copies drawn so far, as the app counts them.
+  function recount() {
+    const head = [...app.querySelectorAll('[role="rowheader"]')].find((h) => /^Subtotal/.test(h.textContent.trim()));
+    if (!head || !items) return;
+    const copies = [...items.querySelectorAll('[role="row"]')].reduce((n, r) => n + Number((/Quantity\s*(\d+)/.exec(r.textContent) || [0, 0])[1]), 0);
+    head.textContent = "Subtotal · " + copies + " items";
+  }
 
   // The app draws page lines, then page more for each press of its button,
-  // which goes once every line is drawn.
-  const items = doc.querySelector('[role="table"]');
-  const hidden = page && items ? [...items.querySelectorAll('[role="row"]')].slice(page) : [];
-  hidden.forEach((row) => row.remove());
-  let more = null;
-  if (hidden.length) {
-    more = doc.createElement("button");
-    more.textContent = "Show more";
-    more.addEventListener("click", () => {
-      if (!grow) return;
-      window.setTimeout(() => {
-        hidden.splice(0, page).forEach((row) => items.appendChild(row));
-        if (!hidden.length) more.remove();
-      }, 300);
-    });
-    items.after(more);
+  // which goes once every line is drawn; the list, listed orders a press.
+  function show(html) {
+    app.innerHTML = html;
+    items = app.querySelector('[role="table"]');
+    const hidden = page && items ? [...items.querySelectorAll('[role="row"]')].slice(page) : [];
+    hidden.forEach((row) => row.remove());
+    if (hidden.length) {
+      const more = doc.createElement("button");
+      more.textContent = "Show more";
+      more.addEventListener("click", () => {
+        if (!grow) return;
+        window.setTimeout(() => {
+          hidden.splice(0, page).forEach((row) => items.appendChild(row));
+          if (!hidden.length) more.remove();
+          recount();
+        }, 300);
+      });
+      items.after(more);
+    }
+    recount();
+    const cards = listed ? [...app.querySelectorAll("div")].filter((d) => d.querySelector('a[href^="/orders/"]')).slice(listed) : [];
+    cards.forEach((card) => card.remove());
+    if (cards.length) {
+      const more = doc.createElement("button");
+      more.textContent = "Load more";
+      more.addEventListener("click", () => {
+        window.setTimeout(() => {
+          cards.splice(0, listed).forEach((card) => app.insertBefore(card, more));
+          if (!cards.length) more.remove();
+        }, 300);
+      });
+      app.appendChild(more);
+    }
   }
+  show(body !== undefined ? body : drawing(path));
+  const moves = [];
+  window.addEventListener("popstate", () => {
+    const at = window.location.pathname;
+    moves.push(at);
+    window.setTimeout(() => show(drawing(at)), 300);
+  });
 
   window.fetch = (url, options = {}) => {
     asked.push(String(url).replace(SITE, ""));
@@ -114,8 +176,13 @@ export function mount({ path = ORDER + "1", body = orderBody(), page = 15, grow 
     saved,
     tabs,
     doc: (html) => new window.DOMParser().parseFromString(html, "text/html"),
+    moves,
     lines: () => items.querySelectorAll('[role="row"]').length,
     go: (to) => window.history.pushState({}, "", SITE + to),
+    choose: (value) => {
+      at(".ban-year").value = value;
+    },
+    download: () => at(".ban-go").click(),
     ready: (i = 0) =>
       window.dispatchEvent(new window.MessageEvent("message", { data: { type: "mtgban-handoff-ready" }, origin: "https://mtgban.com", source: tabs[i] })),
     send: () => at(".ban-send").click(),

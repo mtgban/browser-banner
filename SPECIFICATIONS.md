@@ -30,7 +30,7 @@ upload. There is no build step: the repository's root is the extension.
 | Star City Games | orders | CSV, Send to BAN | |
 | Hareruya | orders | CSV, Send to BAN | |
 | CardTrader | Done orders | the order shown, on any tab: *Load ids*, CSV, Send to BAN | your items and the cart: *Load ids*, CSV, Send to BAN |
-| Journey's End Games | | its Magic singles: CSV, Send to BAN | |
+| Journey's End Games | orders, each opened in turn | its Magic singles: CSV, Send to BAN | |
 
 ## 2. What it asks for
 
@@ -95,7 +95,7 @@ A history is one line per order, and its file is `<stem>-<year>.csv`,
 `<stem>-all.csv`, or `<stem>-last-<n>-days-<yyyy-mm-dd>.csv`, dated since the
 same range holds other orders tomorrow. The stems are
 `cm-purchases-<status>`, `ck-purchases` and `ck-sales`, `tcg-orders`,
-`mp-orders` and `scg-orders`.
+`mp-orders`, `scg-orders` and `journeysend-orders`.
 
 A walk that misses a page, or sees the list change so that it cannot vouch
 for it, writes nothing. Whether one order that cannot be read is left out and
