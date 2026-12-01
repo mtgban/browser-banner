@@ -20,6 +20,7 @@ upload. There is no build step: the repository's root is the extension.
 | Hareruya | `www.hareruyamtg.com` | HA | `HAB` | [`sites/hareruya`](sites/hareruya/SPECIFICATIONS.md) |
 | CardTrader | `www.cardtrader.com` | CT | `CTB` | [`sites/cardtrader`](sites/cardtrader/SPECIFICATIONS.md) |
 | Journey's End Games | `account.journeysendgames.com`, `journeysendgames.com` | JE | `JEB` | [`sites/journeysend`](sites/journeysend/SPECIFICATIONS.md) |
+| Game Nerdz | `www.gamenerdz.com` | GN | `GNB` | [`sites/gamenerdz`](sites/gamenerdz/SPECIFICATIONS.md) |
 
 | | Order history | One order | Carts and lists |
 |---|---|---|---|
@@ -31,6 +32,7 @@ upload. There is no build step: the repository's root is the extension.
 | Hareruya | orders | CSV, Send to BAN | |
 | CardTrader | Done orders | the order shown, on any tab: *Load ids*, CSV, Send to BAN | your items and the cart: *Load ids*, CSV, Send to BAN |
 | Journey's End Games | orders, each opened in turn | its Magic singles: CSV, Send to BAN | the cart: CSV, Send to BAN |
+| Game Nerdz | | its Magic singles: CSV, Send to BAN | |
 
 ## 2. What it asks for
 
@@ -46,9 +48,11 @@ does, CardTrader's *Load ids* and items, which ask CardTrader's API
 (`api.cardtrader.com`) with the token the account's own API page shows it,
 Journey's End Games' order and cart, whose products are asked of the shop's
 Storefront API (`journey-s-end-cafe.myshopify.com`) with no cookie and no
-token, and two public files read
-without it: Card Kingdom's price list and the exchange rates Cardmarket's
-and Hareruya's prices are converted by. Nothing is posted to mtgban from
+token, Game Nerdz's order, whose products are asked of StorePass
+(`store.storepass.com`), the catalogue the store's own product pages are drawn
+from, with no cookie and no token, and two public files read without it:
+Card Kingdom's price list and the exchange rates Cardmarket's and Hareruya's
+prices are converted by. Nothing is posted to mtgban from
 here (section 7).
 Four things change something at a store, each on a click: *Update price* on
 Card Kingdom's sell cart, the order range TCGplayer keeps in its session, put
@@ -129,7 +133,7 @@ It takes a list only from the sites in mtgban-website's `handoff_origins`,
 so a store's origin has to be listed there for its Send to BAN to work.
 
 Each game has its own deployment (`core/handoff.js`, `HOSTS`); Magic's is
-`mtgban.com`. Cardmarket sends every game it and BAN share; the other seven
+`mtgban.com`. Cardmarket sends every game it and BAN share; the other eight
 send Magic alone.
 
 **By message**, every store but ManaPool. The click opens the tab, with
