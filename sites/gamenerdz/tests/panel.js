@@ -33,6 +33,56 @@ export function orderBody(id = "1000001", change, n = "1000001") {
   return doc.body.innerHTML;
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// printed is a date as the list prints it, "Nov 25th 2026".
+export function printed(d) {
+  const n = d.getDate();
+  const th = n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th";
+  return MONTHS[d.getMonth()] + " " + n + th + " " + d.getFullYear();
+}
+
+// aged is the date n days ago, as the list prints it.
+export function aged(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return printed(d);
+}
+
+// listPages is the list fixture's order made count orders, 1000001 down,
+// in pages of size: each but the last with BigCommerce's pager, its current
+// page marked and a link to the next. ages, when given, dates the orders
+// that many days ago. It answers with the pages by their path.
+export function listPages({ count = 1, size = 10, ages } = {}) {
+  const window = new Window();
+  const total = Math.ceil(count / size);
+  const pages = {};
+  for (let p = 0; p < total; p++) {
+    const doc = new window.DOMParser().parseFromString(text("list.html"), "text/html");
+    const list = doc.querySelector(".account-list");
+    const model = list.querySelector(".account-listItem");
+    model.remove();
+    for (let i = p * size; i < Math.min(count, (p + 1) * size); i++) {
+      const entry = model.cloneNode(true);
+      const id = String(1000001 + i);
+      const a = entry.querySelector(".account-product-title a");
+      a.setAttribute("href", "/account.php?action=view_order&order_id=" + id);
+      a.textContent = "Order #" + id;
+      if (ages) entry.querySelector(".account-product-detail span").textContent = aged(ages[i]);
+      list.appendChild(entry);
+    }
+    if (total > 1) {
+      const items = Array.from({ length: total }, (_, k) =>
+        '<li class="pagination-item' + (k === p ? " pagination-item--current" : "") + '"><a class="pagination-link" href="' + LIST + "&page=" + (k + 1) + '">' + (k + 1) + "</a></li>",
+      ).join("");
+      const next = p < total - 1 ? '<li class="pagination-item pagination-item--next"><a class="pagination-link" href="' + LIST + "&page=" + (p + 2) + '">Next</a></li>' : "";
+      doc.querySelector(".pagination-list").innerHTML = items + next;
+    }
+    pages[p ? LIST + "&page=" + (p + 1) : LIST] = doc.body.innerHTML;
+  }
+  return pages;
+}
+
 // line is the nth line of an order's page.
 export const line = (doc, n) => doc.querySelectorAll(".account-content .account-list > .account-listItem")[n];
 

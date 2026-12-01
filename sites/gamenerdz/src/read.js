@@ -1,5 +1,5 @@
-// Reads Game Nerdz's account pages (SPECIFICATIONS.md, section 2): an
-// order's own page, which the server renders whole.
+// Reads Game Nerdz's account pages (SPECIFICATIONS.md, section 2): the order
+// list, and an order's own page, both rendered whole by the server.
 
 globalThis.GNB = globalThis.GNB || {};
 
@@ -45,6 +45,76 @@ globalThis.GNB = globalThis.GNB || {};
 
   GNB.orderURL = function (id) {
     return "/account.php?action=view_order&order_id=" + id;
+  };
+
+  GNB.NO_LIST = "Game Nerdz answered with no order list; sign in and try again";
+  GNB.PAGER = "Game Nerdz's order list has pages BANner cannot follow; nothing saved";
+
+  // readList reads a page of the order list, { orders: [{ id, date, status
+  // }], unreadable }, date being when it was placed, and refuses a page with
+  // no list on it.
+  GNB.readList = function (doc) {
+    var list = doc.querySelector("section.account-content > .account-list");
+    if (!list || text(doc.querySelector(".page-heading")) !== "Orders") {
+      throw new Error(GNB.NO_LIST);
+    }
+    var read = { orders: [], unreadable: 0 };
+    Array.prototype.forEach.call(list.children, function (entry) {
+      if (!entry.classList.contains("account-listItem")) {
+        return;
+      }
+      var link = entry.querySelector(".account-product-title a[href]");
+      var id = /[?&]order_id=(\d+)(?:&|$)/.exec((link && link.getAttribute("href")) || "");
+      var date = null;
+      Array.prototype.forEach.call(entry.querySelectorAll(".account-product-detail"), function (detail) {
+        if (text(detail.querySelector(".account-product-detail-heading")) === "Order Placed") {
+          date = GNB.date(text(detail.querySelector("span")));
+        }
+      });
+      if (!id || !date || text(link) !== "Order #" + id[1]) {
+        read.unreadable++;
+        return;
+      }
+      read.orders.push({ id: id[1], date: date, status: text(entry.querySelector(".account-orderStatus-label")) });
+    });
+    return read;
+  };
+
+  // nextPage is the address of the list's next page, or "" on the last. The
+  // pager is BigCommerce's: empty on a list of one page, and otherwise one
+  // item marked current, with a next link on all but the last. A pager in
+  // any other shape is refused rather than taken for the last page.
+  GNB.nextPage = function (doc, base) {
+    var pager = doc.querySelector(".pagination-list");
+    if (!pager) {
+      throw new Error(GNB.PAGER);
+    }
+    if (!pager.querySelector("li")) {
+      return "";
+    }
+    if (!pager.querySelector(".pagination-item--current")) {
+      throw new Error(GNB.PAGER);
+    }
+    var link = pager.querySelector(".pagination-item--next a[href]");
+    if (!link) {
+      return "";
+    }
+    var url = new URL(link.getAttribute("href"), base);
+    if (url.origin !== new URL(base).origin) {
+      throw new Error(GNB.PAGER);
+    }
+    return url.href;
+  };
+
+  // firstPage is the list's first page when href is a later one, else "".
+  GNB.firstPage = function (href) {
+    var url = new URL(href);
+    var page = url.searchParams.get("page");
+    if (!page || page === "1") {
+      return "";
+    }
+    url.searchParams.set("page", "1");
+    return url.href;
   };
 
   // A line's title, after its count: "3 × Curse of Misfortunes ...".

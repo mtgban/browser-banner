@@ -1,7 +1,7 @@
 // Cuts tests/fixtures/ from saved pages, locally only:
 //
-//   bun sites/gamenerdz/scripts/cut-fixtures.mjs <n>:<order.html> ... \
-//     catalogue:<answer.json>,...
+//   bun sites/gamenerdz/scripts/cut-fixtures.mjs list:<list.html> \
+//     <n>:<order.html> ... catalogue:<answer.json>,...
 //
 // n is the order's place, from 0, which numbers its fixture; each answer is
 // the catalogue's, as src/catalogue.js asks it, for the products wanted.
@@ -34,6 +34,10 @@ function load(path) {
 
 for (const arg of args) {
   const [n, path] = arg.split(/:(.*)/s);
+  if (n === "list") {
+    writeFileSync(new URL("list.html", into), cut.list(load(path)));
+    continue;
+  }
   if (n === "catalogue") {
     writeFileSync(new URL("catalogue.json", into), cut.catalogue(path.split(",").map((p) => JSON.parse(readFileSync(p, "utf8")))));
     continue;
