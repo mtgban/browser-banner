@@ -117,5 +117,75 @@
     "find": "typeof tid === \"number\" && Math.floor(tid) === tid && tid > 0 ? String(tid) : \"\"",
     "replace": "tid ? String(tid) : \"\"",
     "expectFailing": "takes the catalogue's TCGplayer id only as a whole number"
+  },
+  {
+    "guard": "a page with no list is refused",
+    "file": "src/read.js",
+    "find": "if (!list || text(doc.querySelector(\".page-heading\")) !== \"Orders\") {",
+    "replace": "if (false) {",
+    "expectFailing": "is refused with no list on it"
+  },
+  {
+    "guard": "an order with no page, number or date is counted",
+    "file": "src/read.js",
+    "find": "if (!id || !date || text(link) !== \"Order #\" + id[1]) {",
+    "replace": "if (!id) {",
+    "expectFailing": "counts an order with no page, number or date"
+  },
+  {
+    "guard": "a list with no pager is refused",
+    "file": "src/read.js",
+    "find": "if (!pager) {\n      throw new Error(GNB.PAGER);\n    }",
+    "replace": "if (!pager) {\n      return \"\";\n    }",
+    "expectFailing": "has no next page with an empty pager, and refuses a pager it cannot read"
+  },
+  {
+    "guard": "a pager with no current page is refused",
+    "file": "src/read.js",
+    "find": "if (!pager.querySelector(\".pagination-item--current\")) {",
+    "replace": "if (false) {",
+    "expectFailing": "has no next page with an empty pager, and refuses a pager it cannot read"
+  },
+  {
+    "guard": "a next page on another site is refused",
+    "file": "src/read.js",
+    "find": "if (url.origin !== new URL(base).origin) {",
+    "replace": "if (false) {",
+    "expectFailing": "has no next page with an empty pager, and refuses a pager it cannot read"
+  },
+  {
+    "guard": "the walk stops at the first order older than the range",
+    "file": "src/historypanel.js",
+    "find": "var next = past ? \"\" : GNB.nextPage(doc, href);",
+    "replace": "var next = GNB.nextPage(doc, href);",
+    "expectFailing": "follows the list's pages, opening the orders in range and no further"
+  },
+  {
+    "guard": "a list none of whose orders read fails",
+    "file": "src/historypanel.js",
+    "find": "if (!rows.length && listed && !read) {",
+    "replace": "if (false) {",
+    "expectFailing": "fails, rather than saying there are none, where no order on the list reads"
+  },
+  {
+    "guard": "totals must come to what was left to pay",
+    "file": "src/history.js",
+    "find": "paid !== order.total",
+    "replace": "false",
+    "expectFailing": "is not known where the totals do not come to what was left to pay"
+  },
+  {
+    "guard": "a grand total must be what was left to pay",
+    "file": "src/history.js",
+    "find": "(t.grand !== null && t.grand !== paid)",
+    "replace": "false",
+    "expectFailing": "is not known where the totals do not come to what was left to pay"
+  },
+  {
+    "guard": "items are counted only where every line reads",
+    "file": "src/history.js",
+    "find": "items: order.unreadable ? null :",
+    "replace": "items:",
+    "expectFailing": "leaves Items empty where a line does not read"
   }
 ]

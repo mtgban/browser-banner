@@ -2,15 +2,18 @@
 
 What the extension does on Game Nerdz, what it reads, and the rules it keeps.
 Every fact about the pages here was read on 2026-12-01, off a signed-in
-account's one order, of 71 lines, saved whole, the store's catalogue's
-answer for its 71 products, and the store's public product pages.
+account's one order, of 71 lines, and its order list, each saved whole, the
+store's catalogue's answer for the order's 71 products, and the store's
+public product pages. The history's walk was run on that list, live.
 
 ## 1. What it is
 
 A content script on `https://www.gamenerdz.com/account.php*`, with the panel
 every store shares (the "GN BANner" heading, a mark, a drawn tooltip, one row
-of controls). On an order, `?action=view_order&order_id=<id>`, it sends the
-order's Magic singles to BAN or saves them as CSV (section 4).
+of controls). On the order list, `?action=order_status`, it saves the orders
+as CSV, one line per order (section 5). On an order,
+`?action=view_order&order_id=<id>`, it sends the order's Magic singles to BAN
+or saves them as CSV (section 4).
 
 ## 2. The pages
 
@@ -18,6 +21,15 @@ Game Nerdz runs on BigCommerce, behind Cloudflare. The account pages are
 rendered by the server, whole; they carry no `Content-Security-Policy` and no
 `Cross-Origin-Opener-Policy`, so the tab Send to BAN opens can be heard.
 
+- **The order list** is headed `Orders`; its orders are
+  `section.account-content > .account-list`, one `.account-listItem` an
+  order, newest first: its status, a link `Order #<number>` to its page,
+  "71 products totaling $0.00" (lines, and what was left to pay after store
+  credit), and "Order Placed" and "Last Update" dates. Under it is
+  BigCommerce's pager, `.pagination-list`, empty on the one page seen; on a
+  longer list it marks the page shown `.pagination-item--current` and links
+  the next from `.pagination-item--next`, on all but the last. Above it the
+  account's store credit is said, which is not read.
 - **An order's page** is headed `Order #<number>`, the number in its
   address. Its lines are `.account-content .account-list`, one
   `.account-listItem` a line, after an item saying where it was shipped:
@@ -103,14 +115,44 @@ Send to BAN opens mtgban's `/upload/handoff` on the click, and hands it the
 CSV once the order is read; mtgban takes it once `https://www.gamenerdz.com`
 is one of its `handoff_origins`.
 
-## 5. The panel
+## 5. The order history
 
-Send to BAN and CSV on an order. What finished work has to say is on the
-tooltip. Escape stops a read.
+One line per order: Order Number, Order Date, Status, Items (copies), Subtotal,
+Discount, Shipping, Tax, Store Credit, Total, newest first, as the list is.
+The range is the other stores': the last 30, 90 or 120 days, every year, or
+one year back to 2009, when BigCommerce, which the store runs on, opened. The
+list is read from its first page until it ends or an order is older than the
+range; then each order in range is opened, `PACE` between one request and the
+next. The file is `gamenerdz-orders-<range>.csv`. A refused page, one with no
+list or no order on it, or a pager in any other shape than section 2's, saves
+nothing and says why. Escape stops the read. An order on the list whose
+number or date does not read is left out and counted; when no order on the
+list reads, the panel fails rather than saying there are none.
+
+- **Date** is the list's "Order Placed"; **Status** the order page's.
+- **Items** are the copies of every line, counted where every line reads.
+- **Amounts** are the order's own totals (section 4's labels): Total is the
+  Subtotal less the Discount, with Shipping and Tax, which is what it came
+  to, store credit included; Store Credit is what the credit paid of it.
+  They are written only where every label is known, every line reads and
+  the lines come to the Subtotal, and Total less Store Credit is the order
+  total the page says was left to pay (and the Grand total, where there is
+  one). Otherwise they are empty and the panel names the order and why.
+
+On the order read: Subtotal $680.08, Tax $60.30, Store Credit $740.38, Total
+$740.38, and $0.00 left to pay, as its page says.
+
+## 6. The panel
+
+A range picker and Download CSV on the list; Send to BAN and CSV on an
+order. The heading counts pages, then orders, as a history reads them. What
+finished work has to say is on the tooltip. Escape stops a read.
 
 ## Not yet
 
-- **The order history.**
+- **A list of more than one page.** The account has one order, so the pager
+  is followed as BigCommerce draws it and as no saved page has shown it; a
+  pager in another shape is refused.
 - **The cart.**
 - **Other games and sealed product.** Left out; no rule reads them yet.
 - **Refunds and discounts.** No saved order has one, so neither is read:

@@ -16,12 +16,19 @@ test.skipIf(!paths.length)("every saved page reads", () => {
   for (const path of paths) {
     const text = readFileSync(path, "utf8").replace(/<(script|svg|style|noscript)\b[\s\S]*?<\/\1>/g, "").replace(/<link\b[^>]*>/g, "");
     const doc = it.doc(text);
+    if (doc.querySelector("h1.page-heading")) {
+      const read = it.GNB.readList(doc);
+      console.log("list", read.orders.length, "orders,", read.unreadable, "unreadable, next", JSON.stringify(it.GNB.nextPage(doc, "https://www.gamenerdz.com/account.php")));
+      expect(read.unreadable).toBe(0);
+      continue;
+    }
     const order = it.GNB.orderIn(doc);
     it.GNB.check(order);
     const r = it.GNB.orderLines(order, products);
-    console.log(order.number, order.status, order.lines.length, "lines,", JSON.stringify(it.GNB.totals(order)), JSON.stringify(r.left), r.unpriced, "unpriced,", r.unnamed, "without an id");
+    console.log(order.number, order.status, order.lines.length, "lines,", JSON.stringify(it.GNB.cost(order)), JSON.stringify(r.left), r.unpriced, "unpriced,", r.unnamed, "without an id");
     expect(order.unreadable).toBe(0);
     expect(it.GNB.totals(order).why).toBe(undefined);
+    expect(it.GNB.cost(order).why).toBe(undefined);
     expect(r.left.unreadable).toBe(0);
     expect(r.unpriced).toBe(0);
   }

@@ -1,7 +1,8 @@
 # AGENTS.md
 
-Guidance for AI coding agents working on Game Nerdz's part of **BANner**,
-the browser extension: it sends an order's Magic singles to mtgban's
+Guidance for AI coding agents working on Game Nerdz's part of **BANner**, the
+browser extension: it saves a buyer's order history as CSV, one line per order
+with what the order came to, and sends an order's Magic singles to mtgban's
 uploader or saves them as CSV. Read `SPECIFICATIONS.md` for what it does and
 what is known about the store's pages; this file is about how to work on it
 without breaking it.
@@ -14,36 +15,39 @@ traps and the commits. This file says only what is this store's own.
 **Verify against saved pages, not against a fixture.**
 
 ```
-GN_SAVED="<order.html>:<order.html>" GN_CATALOGUE="<answer.json>" bun test sites/gamenerdz
+GN_SAVED="<list.html>:<order.html>" GN_CATALOGUE="<answer.json>" bun test sites/gamenerdz
 ```
 
-Each order page is saved whole (`Cmd-S`, complete); each answer is the
-catalogue's for its products, asked as `src/catalogue.js` asks it.
-`tests/saved.test.js` reads each, prints what it made of it, and checks
-every line reads, has a price and comes to the order's subtotal. Without the
+Each page is saved whole (`Cmd-S`, complete); each answer is the catalogue's
+for an order's products, asked as `src/catalogue.js` asks it.
+`tests/saved.test.js` reads each, prints what it made of it, and checks every
+order on a list reads, and every line of an order reads, has a price and comes
+to the order's subtotal, and its totals to what was left to pay. Without the
 variables it skips.
 
-**Saved pages are not committable as they are.** An order's page carries
-the account's name, the address it was shipped and billed to, the payment
-method and each line's own id. The fixtures are cut by
-`scripts/cut-fixtures.mjs`, which runs `scripts/cut.js`, never by editing a
-saved page down; `tests/repo.test.js` scans every fixture for what a cut
-must never keep. The catalogue's answers are public, and are cut to the four
-fields read.
+**Saved pages are not committable as they are.** An order's page carries the
+account's name, the address it was shipped and billed to, the payment method
+and each line's own id; the order list, the account's store credit. The
+fixtures are cut by `scripts/cut-fixtures.mjs`, which runs `scripts/cut.js`,
+never by editing a saved page down; `tests/repo.test.js` scans every fixture
+for what a cut must never keep. The catalogue's answers are public, and are
+cut to the four fields read.
 
 ## Layout
 
 ```
 src/ui.js        core/ui.js's panel and download, the panel headed GN, its words and buttons
-src/read.js      an order's page: its lines, their products, its totals
+src/read.js      the order list's pages and their pager, and an order's page
 src/split.js     a single's title into the columns mtgban's upload reads
 src/catalogue.js StorePass, asked by product id for each product's SKU, name and TCGplayer id
 src/order.js     an order's cards and their CSV, and what its totals say
+src/history.js   what an order came to, its line, and the history CSV
 src/handoff.js   core/handoff.js's sender, Magic only, the store's words
 src/listpanel.js the panel Send to BAN and CSV live in
 src/orderpanel.js  an order's panel, reading the page and the catalogue
+src/historypanel.js  the list's panel: the range, and the walk through the orders
 src/page.js      content script: the panel the account page calls for
-scripts/cut.js            cuts a fixture from a saved order and the catalogue's answers
+scripts/cut.js            cuts a fixture from a saved list or order, or the catalogue's answers
 scripts/cut-fixtures.mjs  runs it on saved pages, locally only
 tests/panel.js   stands the script up in a window; pages and catalogue from the fixtures
 tests/mutations.json  each guard, the text that breaks it, the test that fails
@@ -64,6 +68,10 @@ tests/           bun + happy-dom, no browser
   line goes without an id rather than with the wrong one.
 - **An order is read whole or not at all.** Its lines, at the prices they
   list, must come to its subtotal.
+- **An order's listed total is not what it came to.** It is what was left
+  to pay after store credit, $0.00 on an order paid with it. What it came to
+  is read off the order's own totals, and only when they come to that.
+- **One page at a time, PACE apart.** A history opens every order in range.
 - **Measure a rule change against mtgban's upload.** Run every line of the
   saved orders through `internal/docparse` in mtgban-website, with the id
   column and without it, and look at every card that moved.

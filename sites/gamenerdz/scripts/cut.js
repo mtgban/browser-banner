@@ -76,5 +76,28 @@ globalThis.GNCUT = (function () {
     return JSON.stringify({ products: products }, null, 1) + "\n";
   }
 
-  return { id: id, order: order, catalogue: catalogue };
+  // list cuts a page of the order list: each order renumbered in turn, its
+  // status, the line under its number and its dates, and the pager.
+  function list(doc) {
+    var entries = "";
+    doc.querySelectorAll("section.account-content > .account-list > .account-listItem").forEach(function (entry, n) {
+      var details = "";
+      entry.querySelectorAll(".account-product-detail").forEach(function (d) {
+        details += '<div class="account-product-detail"><h6 class="account-product-detail-heading">' + esc(text(d.querySelector(".account-product-detail-heading"))) +
+          "</h6><span>" + esc(text(d.querySelector("span"))) + "</span></div>";
+      });
+      entries += '<li class="account-listItem"><div class="account-product"><div class="account-product-body">' +
+        '<div class="account-orderStatus"><h6 class="account-orderStatus-label">' + esc(text(entry.querySelector(".account-orderStatus-label"))) + "</h6></div>" +
+        '<h5 class="account-product-title"><a href="/account.php?action=view_order&amp;order_id=' + id(n) + '">Order #' + id(n) + "</a></h5>" +
+        '<p class="account-product-description">' + esc(text(entry.querySelector(".account-product-description"))) + "</p>" +
+        '<div class="account-product-details">' + details + "</div></div></div></li>\n";
+    });
+    var pager = doc.querySelector(".pagination");
+    return '<h1 class="page-heading">Orders</h1>\n<div class="account account--fixed"><div class="account-body">\n' +
+      '<section class="account-content"><h3 class="account-heading">Orders</h3>\n<ul class="account-list">\n' + entries + "</ul>\n" +
+      (pager ? '<div class="pagination"><ul class="pagination-list pagination-list--small">' + pager.querySelector("ul").innerHTML.trim() + "</ul></div>\n" : "") +
+      "</section></div></div>\n";
+  }
+
+  return { id: id, order: order, catalogue: catalogue, list: list };
 })();
