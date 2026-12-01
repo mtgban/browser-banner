@@ -15,7 +15,7 @@ on the stores' pages, each with its own panel.
 | Hareruya | [`sites/hareruya`](sites/hareruya) | the order history, and an order to send |
 | CardTrader | [`sites/cardtrader`](sites/cardtrader) | the Done orders, the order shown to send, your items, and the cart |
 | Journey's End Games | [`sites/journeysend`](sites/journeysend) | the order history, an order to send, and the cart |
-| Game Nerdz | [`sites/gamenerdz`](sites/gamenerdz) | the order history, and an order to send |
+| Game Nerdz | [`sites/gamenerdz`](sites/gamenerdz) | the order history, an order to send, and the cart |
 
 Each store's own README says what it does there; its SPECIFICATIONS.md
 says what is known about the store's markup.

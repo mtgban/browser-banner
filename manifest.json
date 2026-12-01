@@ -445,6 +445,32 @@
         "core/panel.css"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.gamenerdz.com/cart.php*"
+      ],
+      "js": [
+        "core/net.js",
+        "core/csv.js",
+        "core/money.js",
+        "core/ranges.js",
+        "core/ui.js",
+        "sites/gamenerdz/src/ui.js",
+        "sites/gamenerdz/src/read.js",
+        "sites/gamenerdz/src/split.js",
+        "sites/gamenerdz/src/catalogue.js",
+        "sites/gamenerdz/src/order.js",
+        "sites/gamenerdz/src/cart.js",
+        "core/handoff.js",
+        "sites/gamenerdz/src/handoff.js",
+        "sites/gamenerdz/src/listpanel.js",
+        "sites/gamenerdz/src/cartpanel.js"
+      ],
+      "css": [
+        "core/panel.css"
+      ],
+      "run_at": "document_idle"
     }
   ]
 }

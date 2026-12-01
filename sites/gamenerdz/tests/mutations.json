@@ -187,5 +187,68 @@
     "find": "items: order.unreadable ? null :",
     "replace": "items:",
     "expectFailing": "leaves Items empty where a line does not read"
+  },
+  {
+    "guard": "a cart line whose count, name or price does not read is counted",
+    "file": "src/cart.js",
+    "find": "Number.isInteger(item.quantity) && item.quantity > 0 && each !== null;",
+    "replace": "true;",
+    "expectFailing": "counts a line whose count, name or price does not read, and what is not a physical product"
+  },
+  {
+    "guard": "a cart's price is whole cents",
+    "file": "src/cart.js",
+    "find": "return Math.abs(value * 100 - c) < 1e-6 ? c : null;",
+    "replace": "return c;",
+    "expectFailing": "counts a line whose count, name or price does not read, and what is not a physical product"
+  },
+  {
+    "guard": "what is not a physical product is counted",
+    "file": "src/cart.js",
+    "find": "read.other += Array.isArray(items[group]) ? items[group].length : 0;",
+    "replace": "",
+    "expectFailing": "counts a line whose count, name or price does not read, and what is not a physical product"
+  },
+  {
+    "guard": "a cart in another currency has no prices",
+    "file": "src/cart.js",
+    "find": "read.currency !== \"USD\" ?",
+    "replace": "false ?",
+    "expectFailing": "has no prices in another currency, or under a discount"
+  },
+  {
+    "guard": "a discounted cart has no prices",
+    "file": "src/cart.js",
+    "find": "if (item.discountAmount || item.couponAmount) {",
+    "replace": "if (false) {",
+    "expectFailing": "has no prices in another currency, or under a discount"
+  },
+  {
+    "guard": "a cart's prices go where it says why",
+    "file": "src/cart.js",
+    "find": "        l.price = null;",
+    "replace": "",
+    "expectFailing": "writes no price, and says why, for a cart in another currency"
+  },
+  {
+    "guard": "a cart line's own SKU says its game",
+    "file": "src/order.js",
+    "find": "var sku = row.sku || (product ? product.sku : \"\");",
+    "replace": "var sku = product ? product.sku : \"\";",
+    "expectFailing": "leaves out another game's line by its SKU, whatever the catalogue says"
+  },
+  {
+    "guard": "an empty cart is said",
+    "file": "src/cartpanel.js",
+    "find": "if (!cart.lines.length && !cart.unreadable && !cart.other) {",
+    "replace": "if (false) {",
+    "expectFailing": "says so when the cart is empty, asking the catalogue nothing"
+  },
+  {
+    "guard": "a cart under an order-wide promotion has no prices",
+    "file": "src/cart.js",
+    "find": "var discounted = cart.discountAmount > 0;",
+    "replace": "var discounted = false;",
+    "expectFailing": "has no prices in another currency, or under a discount"
   }
 ]
