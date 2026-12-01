@@ -162,6 +162,7 @@ test("no em dash in the docs, the source or the manifest", () => {
     "manifest.json",
     "package.json",
     ...files("docs"),
+    ...files(".claude/skills"),
     ...files("core"),
     ...files(".github"),
     ...files("scripts"),
