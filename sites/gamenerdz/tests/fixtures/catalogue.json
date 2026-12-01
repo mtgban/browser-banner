@@ -1,0 +1,612 @@
+{
+ "products": [
+  {
+   "product_id": 62514,
+   "sku": "MTG-CLB-049-F-Y6IZGYYKQF",
+   "product_data": {
+    "name": "White Plume Adventurer",
+    "tcgplayer_productId": 272541
+   }
+  },
+  {
+   "product_id": 63106,
+   "sku": "MTG-2XM-227-F-2CT0ZTK8OK",
+   "product_data": {
+    "name": "Voice of Resurgence",
+    "tcgplayer_productId": 218334
+   }
+  },
+  {
+   "product_id": 348961,
+   "sku": "MTG-SLD-2047-F-EZCHEVCLGQ",
+   "product_data": {
+    "name": "Chain Lightning (2047) (Rainbow Foil)",
+    "tcgplayer_productId": 629967
+   }
+  },
+  {
+   "product_id": 371202,
+   "sku": "MTG-FRA-439-F-8CUR1MGCHG",
+   "product_data": {
+    "name": "Enlightened Confidant (Borderless) (0439)",
+    "tcgplayer_productId": 706977
+   }
+  },
+  {
+   "product_id": 111577,
+   "sku": "MTG-DMC-004-2HOXIIOSQJ",
+   "product_data": {
+    "name": "Shanid, Sleepers' Scourge",
+    "tcgplayer_productId": 282842
+   }
+  },
+  {
+   "product_id": 136962,
+   "sku": "MTG-PBRO-267P-WBDDRA2E5C",
+   "product_data": {
+    "name": "Underground River",
+    "tcgplayer_productId": 453991
+   }
+  },
+  {
+   "product_id": 110086,
+   "sku": "MTG-SLD-210-91BKBX322C",
+   "product_data": {
+    "name": "Jin-Gitaxias, Core Augur (Phyrexian)",
+    "tcgplayer_productId": 242369
+   }
+  },
+  {
+   "product_id": 148305,
+   "sku": "MTG-PMID-265P-F-TGV8OZD2RU",
+   "product_data": {
+    "name": "Overgrown Farmland",
+    "tcgplayer_productId": 249606
+   }
+  },
+  {
+   "product_id": 152079,
+   "sku": "MTG-CON-114-F-0OWE9MBNCN",
+   "product_data": {
+    "name": "Knotvine Mystic",
+    "tcgplayer_productId": 28558
+   }
+  },
+  {
+   "product_id": 343617,
+   "sku": "MTG-8ED-281-F-WISSQ5GVMU",
+   "product_data": {
+    "name": "Spreading Algae",
+    "tcgplayer_productId": 11241
+   }
+  },
+  {
+   "product_id": 139143,
+   "sku": "MTG-PVOW-71P-F-XBTUD5Z9HD",
+   "product_data": {
+    "name": "Overcharged Amalgam",
+    "tcgplayer_productId": 284540
+   }
+  },
+  {
+   "product_id": 163246,
+   "sku": "MTG-PWOE-248S-F-XHQZKZJZM7",
+   "product_data": {
+    "name": "The Irencrag",
+    "tcgplayer_productId": 514361
+   }
+  },
+  {
+   "product_id": 167603,
+   "sku": "MTG-PM21-48S-F-Z8TH0F4LDG",
+   "product_data": {
+    "name": "Discontinuity",
+    "tcgplayer_productId": 217329
+   }
+  },
+  {
+   "product_id": 279658,
+   "sku": "MTG-BOK-130-F-WB7FNCOIGI",
+   "product_data": {
+    "name": "Iwamori of the Open Fist",
+    "tcgplayer_productId": 12288
+   }
+  },
+  {
+   "product_id": 318160,
+   "sku": "MTG-SCG-047-S81YLRS0FJ",
+   "product_data": {
+    "name": "Raven Guild Master",
+    "tcgplayer_productId": 10873
+   }
+  },
+  {
+   "product_id": 285863,
+   "sku": "MTG-DKA-056-CMYWUEHQRT",
+   "product_data": {
+    "name": "Curse of Misfortunes",
+    "tcgplayer_productId": 57808
+   }
+  },
+  {
+   "product_id": 142625,
+   "sku": "MTG-DMU-279-I4HNNTUEVH",
+   "product_data": {
+    "name": "Swamp (Showcase)",
+    "tcgplayer_productId": 279832
+   }
+  },
+  {
+   "product_id": 333525,
+   "sku": "MTG-TLE-156-AFYLCRHBNN",
+   "product_data": {
+    "name": "Coastal Piracy",
+    "tcgplayer_productId": 662460
+   }
+  },
+  {
+   "product_id": 135040,
+   "sku": "MTG-MOC-449-K9MU09BSNC",
+   "product_data": {
+    "name": "Katilda and Lier (Showcase)",
+    "tcgplayer_productId": 484609
+   }
+  },
+  {
+   "product_id": 143379,
+   "sku": "MTG-PCLB-240S-F-GA6OSRXGNM",
+   "product_data": {
+    "name": "Majestic Genesis",
+    "tcgplayer_productId": 274511
+   }
+  },
+  {
+   "product_id": 308434,
+   "sku": "MTG-FIC-001-TW2VEWM91W",
+   "product_data": {
+    "name": "Celes, Rune Knight",
+    "tcgplayer_productId": 631083
+   }
+  },
+  {
+   "product_id": 166168,
+   "sku": "MTG-WHO-625-F-D3GJCX3GOE",
+   "product_data": {
+    "name": "Four Knocks (Surge Foil)",
+    "tcgplayer_productId": 518900
+   }
+  },
+  {
+   "product_id": 141983,
+   "sku": "MTG-PDMU-244P-ZW1GWIGNNO",
+   "product_data": {
+    "name": "Caves of Koilos",
+    "tcgplayer_productId": 285649
+   }
+  },
+  {
+   "product_id": 290558,
+   "sku": "MTG-GPT-018-F-X30VFFLQWI",
+   "product_data": {
+    "name": "Spelltithe Enforcer",
+    "tcgplayer_productId": 13785
+   }
+  },
+  {
+   "product_id": 324000,
+   "sku": "MTG-ULG-009-F-U8FKBMC3AD",
+   "product_data": {
+    "name": "Hope and Glory",
+    "tcgplayer_productId": 6326
+   }
+  },
+  {
+   "product_id": 288548,
+   "sku": "MTG-PPDSK-118P-F-NUNSPTWXEH",
+   "product_data": {
+    "name": "Unholy Annex // Ritual Chamber",
+    "tcgplayer_productId": 583670
+   }
+  },
+  {
+   "product_id": 292761,
+   "sku": "MTG-PPTHB-44P-N4D3ED8ECP",
+   "product_data": {
+    "name": "Mission Briefing",
+    "tcgplayer_productId": 207646
+   }
+  },
+  {
+   "product_id": 147838,
+   "sku": "MTG-VOW-189-F-3P74DPAOW0",
+   "product_data": {
+    "name": "Bramble Wurm",
+    "tcgplayer_productId": 253499
+   }
+  },
+  {
+   "product_id": 286774,
+   "sku": "MTG-DST-159-EMRBN2QKJG",
+   "product_data": {
+    "name": "Well of Lost Dreams",
+    "tcgplayer_productId": 11665
+   }
+  },
+  {
+   "product_id": 154502,
+   "sku": "MTG-PCY-106-CDPLCTXJVD",
+   "product_data": {
+    "name": "Veteran Brawlers",
+    "tcgplayer_productId": 7392
+   }
+  },
+  {
+   "product_id": 166828,
+   "sku": "MTG-WHO-346-9EBSO4SMFV",
+   "product_data": {
+    "name": "Rose Tyler (Extended Art)",
+    "tcgplayer_productId": 509609
+   }
+  },
+  {
+   "product_id": 244237,
+   "sku": "MTG-PLS-107★-F-LP",
+   "product_data": {
+    "name": "Ertai, the Corrupted (Alt. Art Foil)",
+    "tcgplayer_productId": 77304
+   }
+  },
+  {
+   "product_id": 98221,
+   "sku": "MTG-10E-094-MBGSRLLNRJ",
+   "product_data": {
+    "name": "Peek",
+    "tcgplayer_productId": 15243
+   }
+  },
+  {
+   "product_id": 162001,
+   "sku": "MTG-WOE-380-F-UL876FFK3T",
+   "product_data": {
+    "name": "Lich-Knights' Conquest (WOE Bundle)",
+    "tcgplayer_productId": 514273
+   }
+  },
+  {
+   "product_id": 154127,
+   "sku": "MTG-DST-120-AELBO48KTX",
+   "product_data": {
+    "name": "Eater of Days",
+    "tcgplayer_productId": 11593
+   }
+  },
+  {
+   "product_id": 67683,
+   "sku": "MTG-DMR-361-F-YS6BO5SRNG",
+   "product_data": {
+    "name": "Phantom Nishoba (Retro Frame)",
+    "tcgplayer_productId": 457894
+   }
+  },
+  {
+   "product_id": 285057,
+   "sku": "MTG-M20-002-M6F6VEQDHC",
+   "product_data": {
+    "name": "Ajani, Strength of the Pride",
+    "tcgplayer_productId": 192523
+   }
+  },
+  {
+   "product_id": 56634,
+   "sku": "MTG-CLB-566-F-ISKJQ42UFS",
+   "product_data": {
+    "name": "Robe of the Archmagi (Extended Art)",
+    "tcgplayer_productId": 272548
+   }
+  },
+  {
+   "product_id": 239704,
+   "sku": "MTG-H2R-010-F-WMXSZMDJY7",
+   "product_data": {
+    "name": "Fury (Retro Frame)",
+    "tcgplayer_productId": 552313
+   }
+  },
+  {
+   "product_id": 280883,
+   "sku": "MTG-CHK-163-F-FMZGJJRN9B",
+   "product_data": {
+    "name": "Desperate Ritual",
+    "tcgplayer_productId": 11976
+   }
+  },
+  {
+   "product_id": 283131,
+   "sku": "MTG-C21-001-F-XZMZAVT6JH",
+   "product_data": {
+    "name": "Breena, the Demagogue",
+    "tcgplayer_productId": 235134
+   }
+  },
+  {
+   "product_id": 284600,
+   "sku": "MTG-CON-090-BXYMPZJ4WZ",
+   "product_data": {
+    "name": "Scattershot Archer",
+    "tcgplayer_productId": 28598
+   }
+  },
+  {
+   "product_id": 289406,
+   "sku": "MTG-EVE-160-6JIG0QQNJG",
+   "product_data": {
+    "name": "Slippery Bogle",
+    "tcgplayer_productId": 27202
+   }
+  },
+  {
+   "product_id": 361180,
+   "sku": "MTG-MSH-382-NTLX0KZJUT",
+   "product_data": {
+    "name": "Gleaming Bastion (Borderless)",
+    "tcgplayer_productId": 696445
+   }
+  },
+  {
+   "product_id": 269955,
+   "sku": "MTG-TDC-004-BSEM28OFQU",
+   "product_data": {
+    "name": "Felothar the Steadfast (Borderless)",
+    "tcgplayer_productId": 623911
+   }
+  },
+  {
+   "product_id": 111283,
+   "sku": "MTG-BRC-073-LFULN5CS5W",
+   "product_data": {
+    "name": "Losheel, Clockwork Scholar (Retro Frame)",
+    "tcgplayer_productId": 452162
+   }
+  },
+  {
+   "product_id": 331429,
+   "sku": "MTG-TLA-373-8PDDIQM1IV",
+   "product_data": {
+    "name": "Day of Black Sun (Extended Art)",
+    "tcgplayer_productId": 660526
+   }
+  },
+  {
+   "product_id": 361423,
+   "sku": "MTG-UMP-003-F-NO6KZHXAE1",
+   "product_data": {
+    "name": "Cloud, Planet's Champion (Costco Bundle)",
+    "tcgplayer_productId": 641696
+   }
+  },
+  {
+   "product_id": 363195,
+   "sku": "MTG-MSC-533-ZMPR6RUK3H",
+   "product_data": {
+    "name": "Stark's Ingenuity",
+    "tcgplayer_productId": 697192
+   }
+  },
+  {
+   "product_id": 314908,
+   "sku": "MTG-TOR-065-LZDRRUU0JX",
+   "product_data": {
+    "name": "Ichorid",
+    "tcgplayer_productId": 9651
+   }
+  },
+  {
+   "product_id": 320257,
+   "sku": "MTG-SOM-010-AIK9AKEP4U",
+   "product_data": {
+    "name": "Glint Hawk",
+    "tcgplayer_productId": 36362
+   }
+  },
+  {
+   "product_id": 207756,
+   "sku": "MTG-PLST-PCA-82-CHEXTLKQSB",
+   "product_data": {
+    "name": "Baleful Strix",
+    "tcgplayer_productId": 203152
+   }
+  },
+  {
+   "product_id": 148357,
+   "sku": "MTG-PMID-232P-F-3XCX1KCPDY",
+   "product_data": {
+    "name": "Liesa, Forgotten Archangel",
+    "tcgplayer_productId": 249590
+   }
+  },
+  {
+   "product_id": 333276,
+   "sku": "MTG-TLE-051-F-1MRGFTTLJQ",
+   "product_data": {
+    "name": "The Monstrous Serpent - Koma, Cosmos Serpent (Borderless)",
+    "tcgplayer_productId": 662033
+   }
+  },
+  {
+   "product_id": 319534,
+   "sku": "MTG-ROE-046-EKRTZUZ1VE",
+   "product_data": {
+    "name": "Stalwart Shield-Bearers",
+    "tcgplayer_productId": 34740
+   }
+  },
+  {
+   "product_id": 64101,
+   "sku": "MTG-DMU-084-NFVY0DXRPA",
+   "product_data": {
+    "name": "Braids, Arisen Nightmare",
+    "tcgplayer_productId": 282758
+   }
+  },
+  {
+   "product_id": 249765,
+   "sku": "MTG-BLB-304-UCODYP5UPD",
+   "product_data": {
+    "name": "Kitsa, Otterball Elite (Showcase)",
+    "tcgplayer_productId": 559506
+   }
+  },
+  {
+   "product_id": 162763,
+   "sku": "MTG-WOT-004-QWCD9PI4IZ",
+   "product_data": {
+    "name": "Greater Auramancy",
+    "tcgplayer_productId": 509527
+   }
+  },
+  {
+   "product_id": 329261,
+   "sku": "MTG-FIC-450-JACCC1FP01",
+   "product_data": {
+    "name": "Rinoa, Angel Wing (Borderless)",
+    "tcgplayer_productId": 656770
+   }
+  },
+  {
+   "product_id": 141986,
+   "sku": "MTG-PDMU-01P-CUV3IDW9QZ",
+   "product_data": {
+    "name": "Karn, Living Legacy",
+    "tcgplayer_productId": 284500
+   }
+  },
+  {
+   "product_id": 352722,
+   "sku": "MTG-SOA-115-GDIIU8OJ6Z",
+   "product_data": {
+    "name": "Berserk (JP Alternate Art)",
+    "tcgplayer_productId": 688847
+   }
+  },
+  {
+   "product_id": 297468,
+   "sku": "MTG-PRE-143S-F-7FEA8HHPWH",
+   "product_data": {
+    "name": "Exquisite Firecraft",
+    "tcgplayer_productId": 100596
+   }
+  },
+  {
+   "product_id": 168944,
+   "sku": "MTG-LTR-724-F-3GQ0M2QDCT",
+   "product_data": {
+    "name": "Nazgul (0724) (Showcase Scrolls)",
+    "tcgplayer_productId": 518001
+   }
+  },
+  {
+   "product_id": 167161,
+   "sku": "MTG-M21-336-F-WHYEIAL9G6",
+   "product_data": {
+    "name": "Garruk, Savage Herald",
+    "tcgplayer_productId": 215406
+   }
+  },
+  {
+   "product_id": 339241,
+   "sku": "MTG-ECL-252-VQ7PNDNNRA",
+   "product_data": {
+    "name": "Wistfulness",
+    "tcgplayer_productId": 671525
+   }
+  },
+  {
+   "product_id": 98699,
+   "sku": "MTG-M11-149-U2MN3G9IDY",
+   "product_data": {
+    "name": "Lightning Bolt",
+    "tcgplayer_productId": 35427
+   }
+  },
+  {
+   "product_id": 371228,
+   "sku": "MTG-SPG-151-F-VF1GAMINNO",
+   "product_data": {
+    "name": "Murmuring Mystic (Borderless)",
+    "tcgplayer_productId": 686646
+   }
+  },
+  {
+   "product_id": 245281,
+   "sku": "MTG-PRES-046-F-SEI09B4Y4Q",
+   "product_data": {
+    "name": "Welcoming Vampire",
+    "tcgplayer_productId": 550629
+   }
+  },
+  {
+   "product_id": 140862,
+   "sku": "MTG-UNF-234A-F-WDXKBBSFVD",
+   "product_data": {
+    "name": "Tunnel of Love (2-6)",
+    "tcgplayer_productId": 287835
+   }
+  },
+  {
+   "product_id": 206960,
+   "sku": "MTG-PLST-C20-4-DAZJRJHMWH",
+   "product_data": {
+    "name": "Brallin, Skyshark Rider",
+    "tcgplayer_productId": 229290
+   }
+  },
+  {
+   "product_id": 360606,
+   "sku": "MTG-MSH-084-F-T31B2EWMYK",
+   "product_data": {
+    "name": "The Wondrous Wasp",
+    "tcgplayer_productId": 696658
+   }
+  },
+  {
+   "product_id": 296669,
+   "sku": "MTG-LGN-090-JE5C32MAGI",
+   "product_data": {
+    "name": "Clickslither",
+    "tcgplayer_productId": 10687
+   }
+  },
+  {
+   "product_id": 160262,
+   "sku": "MTG-VMA-156-UYBV55XX0J",
+   "product_data": {
+    "name": "Necroblossom Snarl",
+    "tcgplayer_productId": 237191
+   }
+  },
+  {
+   "product_id": 296668,
+   "sku": "MTG-LGN-090-F-JE5C32MAGI",
+   "product_data": {
+    "name": "Clickslither",
+    "tcgplayer_productId": 10687
+   }
+  },
+  {
+   "product_id": 172626,
+   "sku": "SCR-B-N-LQDC60L6JR",
+   "product_data": {
+    "name": "Lightning Bolt",
+    "tcgplayer_productId": 523448
+   }
+  },
+  {
+   "product_id": 274275,
+   "sku": "MTG-M10-146-F-TRT6NPQRVB",
+   "product_data": {
+    "name": "Lightning Bolt",
+    "tcgplayer_productId": 32656
+   }
+  }
+ ]
+}

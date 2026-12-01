@@ -1,0 +1,121 @@
+[
+  {
+    "guard": "a grade it does not know is no single",
+    "file": "src/split.js",
+    "find": "if (!GRADES.hasOwnProperty(grade[1])) {\n        return null;\n      }",
+    "replace": "",
+    "expectFailing": "is no single's without a code and a set, or with a grade it does not know"
+  },
+  {
+    "guard": "words before the code that are not groups are no single",
+    "file": "src/split.js",
+    "find": "if (!name || !before) {",
+    "replace": "if (!name) {",
+    "expectFailing": "is no single's without a code and a set, or with a grade it does not know"
+  },
+  {
+    "guard": "a title with no set is no single",
+    "file": "src/split.js",
+    "find": "if (!set) {\n      return null;\n    }",
+    "replace": "",
+    "expectFailing": "is no single's without a code and a set, or with a grade it does not know"
+  },
+  {
+    "guard": "Light Play is SP",
+    "file": "src/split.js",
+    "find": "LP: \"SP\"",
+    "replace": "LP: \"LP\"",
+    "expectFailing": "takes each grade to the upload's word"
+  },
+  {
+    "guard": "a date is a day of its month",
+    "file": "src/read.js",
+    "find": "return date.day >= 1 && date.day <= BAN.daysIn(date.year, month) ? date : null;",
+    "replace": "return date;",
+    "expectFailing": "is month, day and year, and a day of that month"
+  },
+  {
+    "guard": "a credit keeps its minus",
+    "file": "src/read.js",
+    "find": "return c === null ? null : minus ? -c : c;",
+    "replace": "return c;",
+    "expectFailing": "is dollars and cents, grouped or not, a credit with a minus"
+  },
+  {
+    "guard": "an order's page is the order asked for",
+    "file": "src/read.js",
+    "find": "(id && heading[1] !== String(id))",
+    "replace": "false",
+    "expectFailing": "is refused with no order on it, or another order than the one asked for"
+  },
+  {
+    "guard": "a line whose count or price does not read is counted",
+    "file": "src/read.js",
+    "find": "if (!line || Number(line[1]) < 1 || each === null || each < 0) {",
+    "replace": "if (!line) {",
+    "expectFailing": "counts a line whose count or price does not read"
+  },
+  {
+    "guard": "the id is the catalogue's only where it names the title's card",
+    "file": "src/order.js",
+    "find": "product && product.tid && GNB.sameCard(product.name, card.name) ? product.tid : \"\"",
+    "replace": "product && product.tid ? product.tid : \"\"",
+    "expectFailing": "carry the catalogue's TCGplayer id only where it names the card the title names"
+  },
+  {
+    "guard": "another game's card is left out",
+    "file": "src/order.js",
+    "find": "if (!GNB.MAGIC.test(sku)) {",
+    "replace": "if (false) {",
+    "expectFailing": "leave out another game's cards, what the store no longer lists, and a title that does not split, and count each"
+  },
+  {
+    "guard": "a product the catalogue does not list is left out",
+    "file": "src/order.js",
+    "find": "if (!sku) {\n        left.unlisted++;",
+    "replace": "if (false) {\n        left.unlisted++;",
+    "expectFailing": "leave out another game's cards, what the store no longer lists, and a title that does not split, and count each"
+  },
+  {
+    "guard": "a discount leaves the prices empty",
+    "file": "src/order.js",
+    "find": "t.discount ? \"a discount the lines do not show\" : \"\"",
+    "replace": "\"\"",
+    "expectFailing": "have no price where something in the totals came off the items, or the totals do not read"
+  },
+  {
+    "guard": "a total not known is refused",
+    "file": "src/order.js",
+    "find": "if (!kind || order.totals[i][1] === null) {",
+    "replace": "if (order.totals[i][1] === null) {",
+    "expectFailing": "are refused with a label not known, an amount that does not read, or lines that do not come to the subtotal"
+  },
+  {
+    "guard": "totals whose lines do not come to the subtotal are refused",
+    "file": "src/order.js",
+    "find": "if (order.unreadable || GNB.listed(order) !== sums.subtotal) {",
+    "replace": "if (false) {",
+    "expectFailing": "are refused with a label not known, an amount that does not read, or lines that do not come to the subtotal"
+  },
+  {
+    "guard": "an order whose lines do not come to its subtotal is not read",
+    "file": "src/order.js",
+    "find": "        throw new Error(GNB.SHORT);",
+    "replace": "",
+    "expectFailing": "is refused where the lines do not come to the subtotal"
+  },
+  {
+    "guard": "a catalogue that does not answer stops the read",
+    "file": "src/catalogue.js",
+    "find": "if (!response.ok) {",
+    "replace": "if (false) {",
+    "expectFailing": "is refused, saving nothing, where the catalogue does not answer"
+  },
+  {
+    "guard": "the catalogue's id is a whole number",
+    "file": "src/catalogue.js",
+    "find": "typeof tid === \"number\" && Math.floor(tid) === tid && tid > 0 ? String(tid) : \"\"",
+    "replace": "tid ? String(tid) : \"\"",
+    "expectFailing": "takes the catalogue's TCGplayer id only as a whole number"
+  }
+]

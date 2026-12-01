@@ -1,0 +1,85 @@
+// A Game Nerdz title taken apart into the columns mtgban's upload reads
+// (SPECIFICATIONS.md, section 4): "Name (Variant) (CODE-NUMBER) - Set:
+// (Treatment) Foil (LP)". Nothing here decides which printing it is.
+
+globalThis.GNB = globalThis.GNB || {};
+
+(function (GNB) {
+  "use strict";
+
+  // The grades a title ends with, in the upload's words. A title with none
+  // is the store's Near Mint listing, as its product page says.
+  var GRADES = { NM: "NM", LP: "SP", MP: "MP", HP: "HP" };
+
+  // The card's part, its code and number in one group, then the set's part.
+  var TITLE = /^(.+) \(([A-Z0-9]+)-([^()\s]+)\) - (.+)$/;
+
+  // groups reads " (a) (b)" as ["a", "b"], or null for anything else.
+  function groups(text) {
+    var out = [];
+    var rest = text;
+    while (rest) {
+      var m = /^ \(([^()]+)\)/.exec(rest);
+      if (!m) {
+        return null;
+      }
+      out.push(m[1]);
+      rest = rest.slice(m[0].length);
+    }
+    return out;
+  }
+
+  // split answers with { name, set, number, variant, finish, condition },
+  // or null for a title that is not a single's in the store's shape.
+  // Variant is the number with the title's other words, since the upload
+  // reads one column for both.
+  GNB.split = function (title) {
+    var m = TITLE.exec(String(title).replace(/\s+/g, " ").trim());
+    if (!m) {
+      return null;
+    }
+    var head = m[1];
+    var cut = head.indexOf(" (");
+    var name = cut < 0 ? head : head.slice(0, cut);
+    var before = groups(cut < 0 ? "" : head.slice(cut));
+    if (!name || !before) {
+      return null;
+    }
+    var tail = m[4];
+    var condition = "NM";
+    var grade = / \(([A-Z]{2,3})\)$/.exec(tail);
+    if (grade) {
+      if (!GRADES.hasOwnProperty(grade[1])) {
+        return null;
+      }
+      condition = GRADES[grade[1]];
+      tail = tail.slice(0, -grade[0].length);
+    }
+    var finish = "Nonfoil";
+    if (/ Etched Foil$/.test(tail)) {
+      finish = "Etched";
+      tail = tail.slice(0, -" Etched Foil".length);
+    } else if (/ Foil$/.test(tail)) {
+      finish = "Foil";
+      tail = tail.slice(0, -" Foil".length);
+    }
+    var after = [];
+    var t;
+    while ((t = /(?:^|:? )\(([^()]+)\)$/.exec(tail))) {
+      after.unshift(t[1]);
+      tail = tail.slice(0, -t[0].length);
+    }
+    var set = tail.replace(/:$/, "").trim();
+    if (!set) {
+      return null;
+    }
+    return {
+      name: name,
+      set: set,
+      number: m[3],
+      variant: [m[3]].concat(before, after).join(" "),
+      finish: finish,
+      condition: condition,
+    };
+  };
+})(globalThis.GNB);
