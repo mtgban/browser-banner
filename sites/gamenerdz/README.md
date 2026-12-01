@@ -14,6 +14,8 @@
   store's catalogue gives it. Other games, products the store no longer
   lists and titles it cannot take apart are left out, and the panel says
   how many.
+- **On the cart** (`gamenerdz.com/cart.php`) it does the same for what is
+  in your cart, read afresh on each click.
 
 It reads the pages with the session your browser already has, so it needs no
 permission. Send to BAN works once mtgban lists `https://www.gamenerdz.com`

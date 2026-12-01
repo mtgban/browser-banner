@@ -1,0 +1,15 @@
+[
+ {
+  "currency": { "code": "USD" },
+  "discountAmount": 0,
+  "lineItems": {
+   "physicalItems": [
+    { "productId": 255046, "sku": "MTG-FDN-227-N4JKKPXEBL", "name": "Llanowar Elves (FDN-227) - Foundations", "quantity": 2, "listPrice": 0.3, "salePrice": 0.3, "discountAmount": 0, "couponAmount": 0 },
+    { "productId": 95058, "sku": "MTG-3ED-211-DQO2GZRCRX", "name": "Llanowar Elves (3ED-211) - Revised Edition", "quantity": 1, "listPrice": 0.72, "salePrice": 0.72, "discountAmount": 0, "couponAmount": 0 }
+   ],
+   "digitalItems": [],
+   "giftCertificates": [],
+   "customItems": []
+  }
+ }
+]

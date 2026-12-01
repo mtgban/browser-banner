@@ -607,6 +607,22 @@
     "name": "Lightning Bolt",
     "tcgplayer_productId": 32656
    }
+  },
+  {
+   "product_id": 255046,
+   "sku": "MTG-FDN-227-N4JKKPXEBL",
+   "product_data": {
+    "name": "Llanowar Elves",
+    "tcgplayer_productId": 557921
+   }
+  },
+  {
+   "product_id": 95058,
+   "sku": "MTG-3ED-211-DQO2GZRCRX",
+   "product_data": {
+    "name": "Llanowar Elves",
+    "tcgplayer_productId": 1483
+   }
   }
  ]
 }

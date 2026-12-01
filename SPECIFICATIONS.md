@@ -32,7 +32,7 @@ upload. There is no build step: the repository's root is the extension.
 | Hareruya | orders | CSV, Send to BAN | |
 | CardTrader | Done orders | the order shown, on any tab: *Load ids*, CSV, Send to BAN | your items and the cart: *Load ids*, CSV, Send to BAN |
 | Journey's End Games | orders, each opened in turn | its Magic singles: CSV, Send to BAN | the cart: CSV, Send to BAN |
-| Game Nerdz | orders, each opened in turn | its Magic singles: CSV, Send to BAN | |
+| Game Nerdz | orders, each opened in turn | its Magic singles: CSV, Send to BAN | the cart: CSV, Send to BAN |
 
 ## 2. What it asks for
 
@@ -48,7 +48,7 @@ does, CardTrader's *Load ids* and items, which ask CardTrader's API
 (`api.cardtrader.com`) with the token the account's own API page shows it,
 Journey's End Games' order and cart, whose products are asked of the shop's
 Storefront API (`journey-s-end-cafe.myshopify.com`) with no cookie and no
-token, Game Nerdz's order, whose products are asked of StorePass
+token, Game Nerdz's order and cart, whose products are asked of StorePass
 (`store.storepass.com`), the catalogue the store's own product pages are drawn
 from, with no cookie and no token, and two public files read without it:
 Card Kingdom's price list and the exchange rates Cardmarket's and Hareruya's

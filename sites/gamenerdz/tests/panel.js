@@ -21,8 +21,10 @@ function source(name) {
   return readFileSync(new URL("../" + name, import.meta.url), "utf8");
 }
 
-// CATALOGUE is the catalogue fixture's products.
+// CATALOGUE is the catalogue fixture's products, and CART the cart's, as
+// the store's cart endpoint answers.
 export const CATALOGUE = JSON.parse(text("catalogue.json")).products;
+export const CART = JSON.parse(text("cart.json"));
 
 // orderBody is fixture n's page, numbered id, change(doc) altering it.
 export function orderBody(id = "1000001", change, n = "1000001") {
@@ -88,9 +90,9 @@ export const line = (doc, n) => doc.querySelectorAll(".account-content .account-
 
 // mount opens path with body, or the page path names. pages answers a path
 // with a page's body; catalogue is the catalogue's products, catalogueFails
-// has it answer 503; answer(url), when given, answers instead where it
-// answers at all.
-export function mount({ path = ORDER + "1000001", body, pages = {}, catalogue = CATALOGUE, catalogueFails, answer, blockPopups } = {}) {
+// has it answer 503; cart is what the cart endpoint answers; answer(url),
+// when given, answers instead where it answers at all.
+export function mount({ path = ORDER + "1000001", body, pages = {}, catalogue = CATALOGUE, catalogueFails, cart = CART, answer, blockPopups } = {}) {
   const window = new Window({ url: SITE + path, settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true } });
   const time = clock(window);
   const asked = [];
@@ -107,6 +109,9 @@ export function mount({ path = ORDER + "1000001", body, pages = {}, catalogue = 
     asked.push(s.replace(SITE, ""));
     const own = answer && answer(s);
     if (own) return own;
+    if (s === "/api/storefront/carts") {
+      return Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, json: () => Promise.resolve(cart) });
+    }
     if (s.startsWith(STOREPASS + "?")) {
       if (catalogueFails) return Promise.resolve({ ok: false, status: 503, json: () => Promise.reject(new Error("no")) });
       const ids = (new URL(s).searchParams.get("product_ids") || "").split(",");

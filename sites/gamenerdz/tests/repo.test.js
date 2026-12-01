@@ -24,8 +24,8 @@ describe("the manifest", () => {
     expect(named.filter((name) => !existsSync(new URL(name, root)))).toEqual([]);
   });
 
-  test("runs on Game Nerdz's account pages alone", () => {
-    expect(manifest.content_scripts.flatMap((cs) => cs.matches)).toEqual(["https://www.gamenerdz.com/account.php*"]);
+  test("runs on Game Nerdz's account pages and cart alone", () => {
+    expect(manifest.content_scripts.flatMap((cs) => cs.matches)).toEqual(["https://www.gamenerdz.com/account.php*", "https://www.gamenerdz.com/cart.php*"]);
   });
 });
 

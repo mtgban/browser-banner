@@ -42,10 +42,12 @@ src/split.js     a single's title into the columns mtgban's upload reads
 src/catalogue.js StorePass, asked by product id for each product's SKU, name and TCGplayer id
 src/order.js     an order's cards and their CSV, and what its totals say
 src/history.js   what an order came to, its line, and the history CSV
+src/cart.js      the cart, as the store's cart endpoint answers, read into an order's rows
 src/handoff.js   core/handoff.js's sender, Magic only, the store's words
 src/listpanel.js the panel Send to BAN and CSV live in
 src/orderpanel.js  an order's panel, reading the page and the catalogue
 src/historypanel.js  the list's panel: the range, and the walk through the orders
+src/cartpanel.js content script on the cart: the shared panel, reading the cart
 src/page.js      content script: the panel the account page calls for
 scripts/cut.js            cuts a fixture from a saved list or order, or the catalogue's answers
 scripts/cut-fixtures.mjs  runs it on saved pages, locally only

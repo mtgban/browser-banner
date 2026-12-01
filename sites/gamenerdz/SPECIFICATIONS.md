@@ -4,7 +4,8 @@ What the extension does on Game Nerdz, what it reads, and the rules it keeps.
 Every fact about the pages here was read on 2026-12-01, off a signed-in
 account's one order, of 71 lines, and its order list, each saved whole, the
 store's catalogue's answer for the order's 71 products, and the store's
-public product pages. The history's walk was run on that list, live.
+public product pages. The history's walk was run on that list, live, and
+the cart read live on two singles put in for the purpose.
 
 ## 1. What it is
 
@@ -13,7 +14,8 @@ every store shares (the "GN BANner" heading, a mark, a drawn tooltip, one row
 of controls). On the order list, `?action=order_status`, it saves the orders
 as CSV, one line per order (section 5). On an order,
 `?action=view_order&order_id=<id>`, it sends the order's Magic singles to BAN
-or saves them as CSV (section 4).
+or saves them as CSV (section 4). On the cart, `/cart.php`, it does the
+same for the cart (section 7).
 
 ## 2. The pages
 
@@ -145,15 +147,40 @@ $740.38, and $0.00 left to pay, as its page says.
 ## 6. The panel
 
 A range picker and Download CSV on the list; Send to BAN and CSV on an
-order. The heading counts pages, then orders, as a history reads them. What
-finished work has to say is on the tooltip. Escape stops a read.
+order and on the cart. The heading counts pages, then orders, as a history
+reads them. What finished work has to say is on the tooltip. Escape stops a
+read.
+
+## 7. The cart
+
+A content script on `https://www.gamenerdz.com/cart.php*`, putting the panel
+up on `/cart.php` alone: Send to BAN and CSV, the cart read afresh on each
+click from BigCommerce's own cart endpoint, `/api/storefront/carts`, with the
+visitor's session. It answers with a list of carts, one or none, each with its
+`currency` and its `lineItems`: `physicalItems`, each with `productId`, `sku`,
+`name` (the title as an order prints it), `quantity`, `listPrice` (a copy's
+price in dollars before discounts), and the discounts on it; and
+`digitalItems`, `giftCertificates` and `customItems`, which are no card and
+are counted with the other games; and its own `discountAmount`, where an
+order-wide promotion is, which no line's discounts include. The rest of the
+answer (the account's id and email among it) is not read.
+
+The lines go through section 4 unchanged, but that each line's own SKU says
+its game: the catalogue is asked for each product's TCGplayer id and card
+name, the title split, the same columns. Price is `listPrice`; a cart not in
+dollars, or with a discount on a line or on the whole cart, has every price
+empty, and the panel says why. A line whose count or price is not whole is
+counted. The file is `gamenerdz-cart-<yyyy-mm-dd>.csv`.
+
+Read live on a cart of two singles put in for the purpose and taken out
+again: both read, with the TCGplayer ids Scryfall gives their card, set
+and number, the catalogue answering the cart page as it answers an order's.
 
 ## Not yet
 
 - **A list of more than one page.** The account has one order, so the pager
   is followed as BigCommerce draws it and as no saved page has shown it; a
   pager in another shape is refused.
-- **The cart.**
 - **Other games and sealed product.** Left out; no rule reads them yet.
 - **Refunds and discounts.** No saved order has one, so neither is read:
   a discount leaves the prices empty.
