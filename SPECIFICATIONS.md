@@ -99,7 +99,8 @@ A history is one line per order, and its file is `<stem>-<year>.csv`,
 `<stem>-all.csv`, or `<stem>-last-<n>-days-<yyyy-mm-dd>.csv`, dated since the
 same range holds other orders tomorrow. The stems are
 `cm-purchases-<status>`, `ck-purchases` and `ck-sales`, `tcg-orders`,
-`mp-orders`, `scg-orders`, `journeysend-orders` and `gamenerdz-orders`.
+`mp-orders`, `scg-orders`, `hareruya-orders`, `cardtrader-orders`,
+`journeysend-orders` and `gamenerdz-orders`.
 
 A walk that misses a page, or sees the list change so that it cannot vouch
 for it, writes nothing. Whether one order that cannot be read is left out and
