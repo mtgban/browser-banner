@@ -1,6 +1,6 @@
 ---
 name: banner-new-store
-description: Add a new card store to BANner, the browser extension in mtgban/browser-banner (checkout ~/src/browser-banner), with the whole suite - order history (range picker, one CSV line per order), one order (Send to BAN and CSV, one line per card) and the cart where the store has one. Use when asked to add, support or build BANner for a store, or to cover a store's history, order or cart page. Covers recon in the signed-in Chrome, saving pages without leaking the account, the site layout, every root registration the repo tests demand, the gates (tests, mutate, docparse measurement, live paste) and shipping.
+description: Add a new card store to BANner (mtgban/browser-banner) with the whole suite - order history, one order, and the cart where there is one. Use when asked to add, support or build BANner for a store, or to cover a store's history, order or cart page. Covers recon, saving pages without leaking the account, the site layout, the root registrations, the gates and shipping.
 ---
 
 # Adding a store to BANner
@@ -12,38 +12,53 @@ behind a Cloudflare challenge, history that needs a token you cannot have)
 goes in the site's SPECIFICATIONS.md under "Not yet" with the evidence, and
 is said to the user, never skipped quietly.
 
-Helpers next to this file (`$SKILL`, step 0):
+Helpers next to this file (`$SKILL`, section 0):
 `recv.py` (page receiver), `bundle.mjs` (live paste bundle),
 `zz_measure_test.go` (docparse measurement).
 
 Read first, in the worktree: root `AGENTS.md`, root `SPECIFICATIONS.md`, and
 `sites/hareruya/` plus `sites/journeysend/` (AGENTS, SPECIFICATIONS, src,
-tests). They are the shape to copy.
+tests). They are the shape to copy. Then the site already on the store's
+platform, once recon names it: `sites/starcitygames` and `sites/gamenerdz`
+are BigCommerce (`account.php?action=view_order`, `/api/storefront/carts`),
+`sites/journeysend` is Shopify. A BigCommerce store lists an order at what
+was left to pay after store credit ($0.00 when credit paid it all), so a
+history reads each order's own totals, never the list's total.
 
 ## 0. Worktree
 
 ```bash
-git -C ~/src/browser-banner fetch origin
+git -C ~/src/browser-banner fetch https://github.com/mtgban/browser-banner.git master
+git -C ~/src/browser-banner update-ref refs/remotes/origin/master FETCH_HEAD
 git -C ~/src/browser-banner worktree add -b <store> ~/src/claude-scratchpad/worktrees/browser-banner/<store> origin/master
 cd ~/src/claude-scratchpad/worktrees/browser-banner/<store> && bun install
 ```
 
+`origin` is SSH, which this machine cannot reach; fetch and push over
+HTTPS, where the gh credential helper answers. Never work in
+`~/src/browser-banner` itself, beyond moving it as in section 6.
+Saved pages and probes go in the session scratchpad,
+`<scratchpad>/<store>/`, never in the repo.
+
 `$SKILL` below is this folder in that worktree,
 `~/src/claude-scratchpad/worktrees/browser-banner/<store>/.claude/skills/banner-new-store`.
 Write it out in full in each command: a shell variable does not outlast one
-call, and step 5 runs commands from an mtgban-website worktree.
-
-Never work in `~/src/browser-banner` itself, beyond moving it as in step 6.
-Saved pages and probes go in the session scratchpad,
-`<scratchpad>/<store>/`, never in the repo.
+call, and section 5 runs commands from an mtgban-website worktree.
 
 ## 1. Recon in the user's Chrome (Claude in Chrome)
 
 Load the tools in one ToolSearch (`tabs_context_mcp`, `tabs_create_mcp`,
 `navigate`, `computer`, `read_page`, `get_page_text`, `javascript_tool`,
-`read_network_requests`). Work in a new tab. The user is signed in; never
-sign in or out for them.
+`read_network_requests`, `list_connected_browsers`). Work in a new tab. Never sign in or out for the
+user.
 
+0. **Check the session first.** Open the order URL you were given and read
+   `location.pathname` and `document.title`. A store that sends a signed-out
+   visitor to its sign-in page (BigCommerce: `/login.php?from=...`) means the
+   connected Chrome is not signed in, whatever the task says; there may be
+   only one browser (`list_connected_browsers`). Ask the user to sign in in
+   that tab, and do the public half of recon while you wait: headers, the cart endpoint, product
+   pages, the catalogue behind them.
 1. **Find the pages**: order history, one order, cart. Note each URL
    pattern exactly; it becomes a manifest `matches`.
 2. **Where the data lives**, per page, in this order of preference:
@@ -51,8 +66,15 @@ sign in or out for them.
      `document.documentElement.outerHTML` of a fresh load;
    - an embedded JSON blob: `script[type="application/json"]`,
      `__NEXT_DATA__`, `window.__*` state;
-   - a same-origin JSON endpoint: look in `read_network_requests` (XHR/fetch)
-     while the page loads, then `fetch` it once with the page's cookies;
+   - a same-origin JSON endpoint: look at what the page asked for, then
+     `fetch` it once with the page's cookies. `read_network_requests` only
+     records from its first call, so it misses a load that came before it;
+     `performance.getEntriesByType("resource").filter(e => /fetch|xmlhttprequest/.test(e.initiatorType)).map(e => e.name.split("?")[0])`
+     lists every one, third-party catalogues included;
+   - a public catalogue on another origin, asked with no cookie and no
+     token: Journey's End's Shopify Storefront API, Game Nerdz's StorePass
+     (`store.storepass.com`). Fetch it from the page as its own product
+     pages do; its host goes in root SPECIFICATIONS.md section 2;
    - drawn client-side from a token-gated API: read the drawn DOM, as
      Journey's End does, and never lift the app's token.
 3. **Dump one raw record, every key at every level, before parsing**
@@ -60,6 +82,12 @@ sign in or out for them.
    of one row; a field you do not decode is not a field the store does not
    send. Two names that look alike can disagree (a shelf name and a catalog
    set name); measure where they part.
+   Claude in Chrome blanks any tool result that looks like a URL query or
+   cookie (`[BLOCKED: Cookie/query string data]`), which takes most of a
+   JSON record with it. For a public endpoint (a CDN script, a catalogue
+   with `access-control-allow-origin: *`), fetch it once from Bash with
+   `curl` into the scratchpad and walk the keys there. For a signed-in
+   answer, save it through the receiver (section 2) and walk it on disk.
 4. **Headers**: `fetch(location.href).then(r => [r.headers.get("content-security-policy"), r.headers.get("cross-origin-opener-policy")])`,
    plus any `meta[http-equiv=Content-Security-Policy]`.
    - `Cross-Origin-Opener-Policy: same-origin` cuts the page off from a tab
@@ -67,19 +95,33 @@ sign in or out for them.
      SPECIFICATIONS.md section 7). `same-origin-allow-popups` or none: the
      **message handoff** (Hareruya, Journey's End).
    - `connect-src`: every request the panel needs must be allowed by it. If
-     it refuses localhost, saving pages needs the receiver trick (step 2).
+     it refuses localhost, saving pages needs the receiver (section 2).
    - `script-src` without `unsafe-eval`: `eval` fails in the page, which is
-     why the live check pastes through `javascript_tool` (step 5).
+     why the live check pastes through `javascript_tool` (section 5).
 5. **Vendor ids**: search the raw record for `tcgplayer`, `productId`,
    `scryfall`, `cardmarket`, `mkm`, `multiverse`, `oracle`, and tags such as
    `Link Product Tid: <n>`. Verify a sample (10 or more, and every new kind of
    tag) against Scryfall from Bash, a request at a time:
    `curl -s -H 'User-Agent: banner-check/1.0' -H 'Accept: application/json' https://api.scryfall.com/cards/tcgplayer/<id>`.
    The card, set and treatment must be what the store's title names. An id
-   that disagrees means the column is not sent, not guessed at.
+   that disagrees means the column is not sent, not guessed at. Where the ids
+   come from a catalogue rather than the store's own page, check every one
+   on the saved orders (71 took seconds), and look for a name field in the
+   record beside the id: a third-party catalogue can carry another card's id
+   (StorePass: `Clickslither (VMA-156)` holds Necroblossom Snarl's), so send
+   the id only where the record's card name is the title's.
+   An order page with no product link may still name the product: a
+   BigCommerce line's picture path is `/products/<product id>/`.
 6. **Cloudflare is the budget.** Requests one at a time, seconds apart.
    A `cf-mitigated: challenge` or a "Verify you are human" page stops
    recon; it is the user's to clear, never answered in code.
+7. **The cart** is usually empty. Put two cheap in-stock singles in through
+   the product pages' own Add to Cart, read it, and take them out again
+   before you finish; say in the spec and to the user that you did.
+8. **One order is thin evidence.** Count the account's orders on the list
+   first. With one, a pager is never seen: build to the platform's markup,
+   refuse any other shape, and put "a list of more than one page" under Not
+   yet.
 
 Write what you found to `<scratchpad>/<store>/recon.md` as you go: URLs, data
 source per page, headers, ids, counts.
@@ -90,10 +132,17 @@ Fixtures need real pages, and real pages carry the account (name, email,
 address, phone, payment, tracking, cart tokens, csrf). Saved pages stay in
 the scratchpad and are deleted when done.
 
-- **Plain route**: ask the user to `Cmd-S` (complete) into
-  `<scratchpad>/<store>/saved/`. For an SPA, every line must be drawn first
-  (press "Show more" until it goes).
-- **CSP refuses localhost**: the popup receiver. Start it in the background:
+- **Plain route**, the first choice: ask the user to `Cmd-S` (Webpage,
+  Complete) each page. The save dialog does not reach the scratchpad under
+  `/private/tmp` easily, so let them save to `~/Downloads` and `mv` the
+  `.html` and its `_files` folder into `<scratchpad>/<store>/saved/`. Ask for
+  every page you need (list, orders) in one message. For an SPA, every line
+  must be drawn first (press "Show more" until it goes).
+- **CSP refuses localhost**: the popup receiver. Chrome's Local Network
+  Access can block it too, even with no CSP: on Game Nerdz a `fetch` to
+  `127.0.0.1` hung the page for 45 s and the popup opened blank, both
+  waiting on a permission prompt that is the user's to answer. If the popup
+  stays blank, close it and use the plain route. Start it in the background:
   `python3 -I $SKILL/recv.py <scratchpad>/<store>/saved`, then inject a
   button with `javascript_tool`:
 
@@ -169,7 +218,14 @@ Rules that bite:
   cents via `core/money.js`, never `parseFloat`.
 - **Read whole or not at all**: an order's lines must match the page's own
   totals (items and amount), a history walk that misses a page or sees the
-  list move writes nothing.
+  list move writes nothing. A total can be what was left to pay after store
+  credit ($0.00 where credit paid it all, on Star City Games and Game
+  Nerdz): check the lines against the subtotal of the goods, never the
+  amount charged.
+- **A store that sells several games** can list a Magic name under another
+  game (Game Nerdz's `/lightning-bolt-beta` is a Sorcery card). Read the
+  field that says the game (a SKU prefix, a product line, a breadcrumb)
+  before anything reads a title.
 - History: `BAN.rangePicker` and `BAN.rangeFile("<stem>", choice, today)`
   from `core/ranges.js`, one line per order. Walks are one page at a time,
   `PACE` apart.
@@ -181,6 +237,11 @@ Rules that bite:
   and asserting on their text. A test that reads source proves nothing runs.
 - Every guard (refusal, strict shape, totals check) gets a mutations.json
   entry whose `find` occurs exactly once in `file`.
+- A manifest entry loads every `core/` file its site files call: a cart
+  that names its file with `BAN.ymd` needs `core/ranges.js` (and so
+  `core/panel.css`). JE's `listPanel` clears its run before naming the file,
+  so a throw there is swallowed and the click silently does nothing: name
+  and write the file before the run ends.
 
 ## 4. Root registrations (the repo tests fail until all are done)
 
@@ -208,9 +269,12 @@ Rules that bite:
 1. `bun run test` in the worktree. All green.
 2. **Commit**, then `bun run mutate sites/<store>`. Every guard must be
    caught. A mutation that survives means the named test passes anyway:
-   strengthen the test, never drop the entry. `STALE ... found N times` means the
-   `find` text drifted. Check for invisible characters the Write tool may
-   have inserted literally instead of as an escape such as `\u200d`:
+   strengthen the test, never drop the entry. Check the test's input reaches
+   the guard at all: `"Peek (10E-094) - "` is trimmed to `... -` and fails an
+   earlier regex, so the empty-set guard it was meant for was never run.
+   `STALE ... found N times` means the `find` text drifted. Check for
+   invisible characters the Write tool may have inserted literally instead
+   of as an escape such as `\u200d`:
    `grep -rnP '[\x{200B}-\x{200F}\x{2060}\x{FEFF}]' sites/<store>` prints
    nothing. And no em dash anywhere:
    `grep -rn $'\xe2\x80\x94' sites/<store> manifest.json README.md SPECIFICATIONS.md AGENTS.md`.
@@ -245,6 +309,17 @@ Rules that bite:
    Check the panel reads the page and the CSV text (call the global's CSV
    function rather than downloading). Clicking Send to BAN uploads the user's
    order to mtgban: ask before doing it.
+   **Where the page has no CSP**, skip the paste (a 50 KB bundle is slow to
+   send through the tool): push the branch, then in the page fetch the
+   manifest and the entry's files from
+   `https://raw.githubusercontent.com/mtgban/browser-banner/<pushed sha>/`
+   and run each with `(0, eval)(code)`, the css into a `<style>`. Set
+   `<XX>B.download = (text, name) => window.__got.push({name, text})` first,
+   click the real button with `computer`, and read `window.__got`. A sha,
+   not a branch name, so a cached copy is never the old code.
+6. **Each commit stands alone.** After a rebase or fixup, check out each
+   commit and run `bun test sites/<store>/tests/ tests/`; a later commit's
+   fix folded into the wrong one shows up here.
 
 ## 6. Shipping
 
@@ -252,8 +327,7 @@ Rules that bite:
   cart), never stacked on another open PR. Commit subject plain, e.g.
   `<Store>: an order's Magic singles to BAN and as CSV`; body wrapped at
   80 with what was measured; no `Co-Authored-By`; no em dash.
-- Push over HTTPS (the gh credential helper is configured for github.com),
-  after gating, skipping the hook:
+- Push over HTTPS after gating, skipping the hook:
   `git push --no-verify https://github.com/mtgban/browser-banner.git HEAD:refs/heads/<branch>`.
   A later push: `--force-with-lease=refs/heads/<branch>:<remote head sha>`
   (get it from `gh pr view <n> --repo mtgban/browser-banner --json headRefOid`).
@@ -261,7 +335,8 @@ Rules that bite:
   body ending with the Claude Code attribution line.
 - After every push: check `git -C ~/src/browser-banner status --porcelain`
   is empty (stop and say so if not), then
-  `git -C ~/src/browser-banner fetch origin && git -C ~/src/browser-banner checkout --detach <pushed sha>`,
+  `git -C ~/src/browser-banner checkout --detach <pushed sha>` (fetch first,
+  as in section 0),
   and tell the user to press Reload on BANner in `about:debugging` and
   reload the store's tab. That folder is what their Firefox loads.
 - After every push:
@@ -277,7 +352,8 @@ Rules that bite:
 - **Merge on a clean approval** (approved on the current head, CI green, no
   blockers or nits): `gh pr merge <n> --repo mtgban/browser-banner --rebase --match-head-commit <sha>`.
   Never squash, never a merge commit.
-- After the merge: `git -C ~/src/browser-banner fetch origin && git -C ~/src/browser-banner checkout master && git -C ~/src/browser-banner merge --ff-only origin/master`,
+- After the merge, fetch as in section 0, then
+  `git -C ~/src/browser-banner checkout master && git -C ~/src/browser-banner merge --ff-only origin/master`,
   then `git -C ~/src/browser-banner worktree remove ~/src/claude-scratchpad/worktrees/browser-banner/<store>`,
   and delete the saved pages.
 - **Tell the user**: Send to BAN works only once `https://<store host>` is in
