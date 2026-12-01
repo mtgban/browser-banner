@@ -48,6 +48,7 @@ core/panel.css   how the panel looks, and the range picker in it
 core/handoff.js  rows to mtgban's upload, by message or in a link
 sites/<store>/   one store: its source, docs, tests and fixtures
 scripts/mutate.mjs  breaks each guard and checks a test notices
+.claude/skills/banner-new-store/  adding a store: the steps, and their helpers
 tests/           the repository's own tests, and the manifest they share
 ```
 
