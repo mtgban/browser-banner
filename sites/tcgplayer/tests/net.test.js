@@ -39,14 +39,14 @@ describe("fetchPage", () => {
 
   test("a Cloudflare challenge is told apart from an ordinary refusal", async () => {
     answer({ status: 403, headers: { "cf-mitigated": "challenge" } });
-    await expect(TCGB.fetchPage(1)).rejects.toThrow(TCGB.CHALLENGE);
+    await expect(TCGB.fetchPage(1)).rejects.toMatchObject({ message: TCGB.CHALLENGE, code: "challenge" });
     answer({ status: 403 });
     await expect(TCGB.fetchPage(1)).rejects.toThrow("TCGplayer answered 403");
   });
 
   test("a 429 says to slow down", async () => {
     answer({ status: 429 });
-    await expect(TCGB.fetchPage(1)).rejects.toThrow(TCGB.BUSY);
+    await expect(TCGB.fetchPage(1)).rejects.toMatchObject({ message: TCGB.BUSY, code: "busy" });
   });
 });
 

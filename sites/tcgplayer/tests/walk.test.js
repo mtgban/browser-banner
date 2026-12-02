@@ -189,7 +189,7 @@ describe("refusals", () => {
   test("asked to slow down, the walk waits before it puts the range back", async () => {
     const s = on(site({ totals: { 2025: 23 } }));
     const get = s.fetchPage;
-    s.fetchPage = (n) => (n === 2 && s.state.range === "2025" ? Promise.reject(new Error(TCGB.BUSY)) : get(n));
+    s.fetchPage = (n) => (n === 2 && s.state.range === "2025" ? Promise.reject(TCGB.net.fail("busy")) : get(n));
     TCGB.fetchPage = s.fetchPage;
     TCGB.BUSY_WAIT = 30;
     const waited = [];
@@ -205,13 +205,24 @@ describe("refusals", () => {
   test("a challenge is left for the visitor, and nothing more is sent", async () => {
     const s = on(site({ totals: { 2025: 23 } }));
     const get = s.fetchPage;
-    s.fetchPage = (n) => (n === 2 && s.state.range === "2025" ? Promise.reject(new Error(TCGB.CHALLENGE)) : get(n));
+    s.fetchPage = (n) => (n === 2 && s.state.range === "2025" ? Promise.reject(TCGB.net.fail("challenge")) : get(n));
     TCGB.fetchPage = s.fetchPage;
     const err = await walk("2025").catch((e) => e);
     expect(err.message).toBe(TCGB.CHALLENGE);
     expect(err.restore).toBe("The order list was left on 2025; reload, pass the check, then pick Last 30 Days again");
     expect(s.asked.filter((a) => a.startsWith("POST"))).toEqual(["POST 2025||true"]);
     expect(s.state.range).toBe("2025");
+  });
+
+  test("a challenge is known by its code, not its wording", async () => {
+    const s = on(site({ totals: { 2025: 23 } }));
+    const get = s.fetchPage;
+    const reworded = Object.assign(new Error("Checking the browser"), { code: "challenge" });
+    s.fetchPage = (n) => (n === 2 && s.state.range === "2025" ? Promise.reject(reworded) : get(n));
+    TCGB.fetchPage = s.fetchPage;
+    const err = await walk("2025").catch((e) => e);
+    expect(err.restore).toBe("The order list was left on 2025; reload, pass the check, then pick Last 30 Days again");
+    expect(s.asked.filter((a) => a.startsWith("POST"))).toEqual(["POST 2025||true"]);
   });
 
   test("a range that cannot be put back says so", async () => {
