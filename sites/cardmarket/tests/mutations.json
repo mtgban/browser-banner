@@ -226,8 +226,8 @@
   {
     "guard": "grouped thousands are read as one number",
     "file": "src/pages.js",
-    "find": "var digits = (counted.textContent || \"\").replace(/\\D/g, \"\");",
-    "replace": "var digits = (counted.textContent || \"\");",
+    "find": "var digits = totalSaid(root).replace(/\\D/g, \"\");",
+    "replace": "var digits = totalSaid(root);",
     "expectFailing": "grouped thousands are read whichever way they are grouped"
   },
   {

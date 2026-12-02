@@ -197,7 +197,7 @@
   // a minute of waiting, and somebody who wants the page in front of them
   // should not have to buy the other forty-nine to get it.
   //
-  // The label is the control. A checkbox beside it said the same thing
+  // The label is the control. A checkbox beside it would say the same thing
   // twice, in two places that could disagree.
   var SCOPES = [
     { here: false, says: "all offers" },
@@ -636,7 +636,7 @@
   var shown = "";
 
   function tableState() {
-    var rows = document.querySelectorAll('[id^="stockRow"]');
+    var rows = document.querySelectorAll(MKM.ROW);
     if (rows.length === 0) {
       return "0";
     }

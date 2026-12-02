@@ -96,12 +96,6 @@ globalThis.MKM = globalThis.MKM || {};
     return url.href;
   }
 
-  // totalCount is how many offers the seller has under the filter in force.
-  //
-  // It is read from the number Cardmarket prints beside the pager and not
-  // from "Page 5 of 13" beside it, because that sentence is written in
-  // whichever of Cardmarket's languages the visitor reads and the number is
-  // not.
   // totalSaid is the hit count exactly as Cardmarket prints it, which is
   // not always a number. A listing longer than Cardmarket will page
   // through says "2000+", and the plus is the whole point.
@@ -123,14 +117,16 @@ globalThis.MKM = globalThis.MKM || {};
     return totalSaid(root).indexOf("+") !== -1;
   }
 
+  // totalCount is how many offers the seller has under the filter in force.
+  //
+  // It is read from the number Cardmarket prints beside the pager and not
+  // from "Page 5 of 13" beside it, because that sentence is written in
+  // whichever of Cardmarket's languages the visitor reads and the number is
+  // not.
   function totalCount(root) {
-    var counted = root.querySelector(".total-count");
-    if (!counted) {
-      return 0;
-    }
     // Grouped above a thousand by a full stop or a comma, depending again
     // on the language: "1.093" and "1,093" are both 1093.
-    var digits = (counted.textContent || "").replace(/\D/g, "");
+    var digits = totalSaid(root).replace(/\D/g, "");
     return digits ? parseInt(digits, 10) : 0;
   }
 
