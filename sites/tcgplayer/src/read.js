@@ -15,9 +15,9 @@ globalThis.TCGB = globalThis.TCGB || {};
   // Order numbers: a seller order's three hex groups, the first of them
   // the seller's id (eight digits, five on orders from 2020 and before) or,
   // for an order TCGplayer sold itself, "TCGPLAYER"; a Direct order's date
-  // and four hex digits.
+  // and four hex digits, then "-MI" on some (SPECIFICATIONS.md section 1.3).
   var SELLER_NUMBER = /^(?:[0-9A-F]{8}|[0-9A-F]{5}|TCGPLAYER)-[0-9A-F]{6}-[0-9A-F]{5}$/;
-  var DIRECT_NUMBER = /^\d{6}-[0-9A-F]{4}$/;
+  var DIRECT_NUMBER = /^\d{6}-[0-9A-F]{4}(?:-MI)?$/;
 
   var HEADER = {
     "Order Date": "date",

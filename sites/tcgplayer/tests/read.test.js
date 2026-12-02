@@ -237,6 +237,18 @@ describe("an order", () => {
     expect(o.error).toContain("another shape");
   });
 
+  test("a Direct number may end in -MI, and in no other letters", () => {
+    const direct = (number) =>
+      withOrder((wrap) => {
+        const span = [...wrap.querySelectorAll(".orderHeader .orderTitle")].find((t) => /DIRECT/.test(t.textContent)).parentNode;
+        span.lastChild.textContent = " " + number + " ";
+      });
+    // Live, 2026-12-02: one Direct order of one card, alone in the list.
+    expect([direct("261127-A3C1-MI").error, direct("261127-A3C1-MI").id]).toEqual(["", "261127-A3C1-MI"]);
+    expect(direct("261127-A3C1-XX").error).toContain("another shape");
+    expect(direct("261127-A3C1-").error).toContain("another shape");
+  });
+
   test("marks a pending order", () => {
     const o = withOrder((wrap) => {
       const badge = wrap.ownerDocument.createElement("span");

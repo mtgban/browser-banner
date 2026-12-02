@@ -740,5 +740,12 @@
     "find": "if (!token) {",
     "replace": "if (false) {",
     "expectFailing": "a page with no form token refuses the walk before it sends anything"
+  },
+  {
+    "guard": "a Direct number takes no suffix but -MI",
+    "file": "src/read.js",
+    "find": "(?:-MI)?$/;",
+    "replace": "(?:-[A-Z]+)?$/;",
+    "expectFailing": "a Direct number may end in -MI, and in no other letters"
   }
 ]

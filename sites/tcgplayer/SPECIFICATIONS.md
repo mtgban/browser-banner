@@ -76,7 +76,7 @@ label refuses the order:
 | `Order Date` | `November 09, 2026`, the day padded |
 | `Channel` | `TCG Marketplace` |
 | `Order Number` | `17B3D927-60B89F-0DA62`, a **seller** order; the first group is the seller's id, five hex digits on orders from 2020 and before (`33636-744618-D7765`), or `TCGPLAYER` on an order TCGplayer sold itself |
-| `TCGPLAYER DIRECT #` | `261120-A3C0`, a **Direct** order |
+| `TCGPLAYER DIRECT #` | `261120-A3C0`, a **Direct** order; one seen live (2026-12-02) ends in `-MI`, `261127-A3C1-MI`, and is read and searched like any other |
 
 The number is a bare text node after the label's `<br>`; a number of
 another shape refuses the order. A seller order names its seller in
