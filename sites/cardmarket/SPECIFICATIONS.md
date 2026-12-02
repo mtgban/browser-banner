@@ -73,10 +73,9 @@ state - the panel is a fixed 240px and must not resize between games.
 which are live, and `arm()` declines to write READY on a button nobody can
 see.
 
-It used to get no panel at all, on the grounds that one whose main button
-can only apologise is worse than none. What that actually withheld was the
-CSV, which is most of what the extension does and is worth having on a
-game BAN has not got to yet.
+A panel whose main button could only apologise might look worse than none,
+but leaving it out would withhold the CSV, which is most of what the
+extension does and is worth having on a game BAN has not got to yet.
 
 The gate that is left is the page, not the game: `label()` hides the panel
 where there are no offer rows to read. `tests/csv.test.js` pins that the
@@ -685,12 +684,12 @@ worth reading twice. Naming the wrong scope is how a twentieth of a collection
 gets uploaded as all of it, so the scope is never anywhere but in the sentence
 that describes what the buttons beneath it will do.
 
-A checkbox beside the heading said the same thing twice, in two places
+A checkbox beside the heading would say the same thing twice, in two places
 that could disagree.
 
-The count moved to the heading's tooltip - `2000+ offers listed - click
-for this page only` - where it still carries the plus of §6.2 without
-putting a number in a line that now names a scope.
+The count is on the heading's tooltip - `2000+ offers listed - click for
+this page only` - where it carries the plus of §6.2 without putting a
+number in a line that names a scope.
 
 The whole list is the default: a file holding one page of a seller's stock
 is indistinguishable from a complete one once it has left here. One page is

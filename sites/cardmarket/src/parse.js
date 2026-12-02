@@ -32,6 +32,8 @@ globalThis.MKM = globalThis.MKM || {};
   // catalog knows, and no id of ours names it.
   var SKIPPED = ["Altered", "Signed", "Inked"];
 
+  // ROW is an offer row: Cardmarket gives each one the id stockRow<article>.
+  var ROW = '[id^="stockRow"]';
   var ARTICLE_RE = /stockRow(\d+)/;
   // Cardmarket files an offer under the category it sells it in, and the
   // category decides how much path follows: a single is filed under its set
@@ -143,7 +145,7 @@ globalThis.MKM = globalThis.MKM || {};
   // The listing says it in the tooltip on its flag, and the page's language
   // filter says which tooltip that is. The product link's ?language= is only
   // the fallback: it can say 1 on a Japanese listing.
-  function languageOf(row, href, titles, languages) {
+  function languageOf(href, titles, languages) {
     if (languages) {
       for (var i = 0; i < titles.length; i++) {
         if (languages[titles[i]]) {
@@ -225,7 +227,7 @@ globalThis.MKM = globalThis.MKM || {};
     var editionSlug = tail.length > 1 ? tail[0] : "";
 
     var titles = titlesOf(row);
-    var language = languageOf(row, href, titles, languages);
+    var language = languageOf(href, titles, languages);
     if (refused(titles)) {
       return null;
     }
@@ -265,14 +267,14 @@ globalThis.MKM = globalThis.MKM || {};
       foil: titles.indexOf("Foil") !== -1 ? "foil" : "",
       quantity: quantity,
       articleID: article[1],
-      // Kept as the page wrote them; the conversion needs a rate the parse
-      // has no business fetching.
       // Cardmarket's own id for the language the listing is in, or "" where
       // the link names none. Reported rather than filtered on: the upload
       // reads nothing from the language column yet, so the caller is told
       // what it is taking rather than quietly given less.
       language: language,
       languageName: MKM.languageName(language, languages),
+      // Kept as the page wrote them; the conversion needs a rate the parse
+      // has no business fetching.
       price: priced ? priced.amount : "",
       currency: priced ? priced.currency : "",
     };
@@ -283,7 +285,7 @@ globalThis.MKM = globalThis.MKM || {};
   // languages is the page's own language filter, read from the live page
   // and passed in because a fetched page does not carry one.
   MKM.parseOffers = function (root, languages) {
-    var rows = root.querySelectorAll('[id^="stockRow"]');
+    var rows = root.querySelectorAll(ROW);
     var seen = Object.create(null);
     var offers = [];
     for (var i = 0; i < rows.length; i++) {
@@ -297,8 +299,6 @@ globalThis.MKM = globalThis.MKM || {};
     return offers;
   };
 
-  // countRows says how many offers the page holds at all, so the caller can
-  // tell "no offers here" from "every offer was skipped".
   // ENGLISH is Cardmarket's own id for it, as its product links spell it.
   MKM.ENGLISH = "1";
 
@@ -314,9 +314,13 @@ globalThis.MKM = globalThis.MKM || {};
     return foreign;
   };
 
+  // countRows says how many offers the page holds at all, so the caller can
+  // tell "no offers here" from "every offer was skipped".
   MKM.countRows = function (root) {
-    return root.querySelectorAll('[id^="stockRow"]').length;
+    return root.querySelectorAll(ROW).length;
   };
+
+  MKM.ROW = ROW;
 
   // Some options carry the seller's count for that expansion and some do
   // not ("The List (60)" beside "Fourth Edition"), so only a trailing one
