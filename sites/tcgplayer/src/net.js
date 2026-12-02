@@ -12,8 +12,9 @@ globalThis.TCGB = globalThis.TCGB || {};
 (function (TCGB, BAN) {
   "use strict";
 
-  // PACE is the pause before each request after the first. It is the
-  // siblings' figure; a long walk on the live site decides it for 0.1.0.
+  // PACE is the pause before each request after the first: the siblings'
+  // figure, at which walks of every year on the live site drew no challenge
+  // and no 429 (SPECIFICATIONS.md section 11).
   TCGB.PACE = 1200;
 
   // The requests are core/net.js's, named for TCGplayer, which also says

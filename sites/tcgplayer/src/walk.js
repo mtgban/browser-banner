@@ -59,8 +59,9 @@ globalThis.TCGB = globalThis.TCGB || {};
     var range = asked;
     var ranges = [asked];
     // A year's orders are each checked to be dated in it. A relative range
-    // has no such check: where TCGplayer puts its day boundary is not
-    // known, so it rests on the heading and the counts.
+    // has no such check: its first day is N days before today on TCGplayer's
+    // clock, which the visitor's need not share, so it rests on the heading
+    // and the counts.
     var year = "";
     var token = "";
     var original = null;

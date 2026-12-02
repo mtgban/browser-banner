@@ -106,8 +106,8 @@ refund in the shape above, one per `<br>`. The listed refunds must come to
 the total. A refund's date is not padded. Any other note refuses the order.
 
 `<span class="pendingOrder">Pending</span>` in the header, where the
-Contact and Rate buttons otherwise are, marks the order pending; it was seen
-on four orders from 2019 and 2020. A pending order is left out of an export
+Contact and Rate buttons otherwise are, marks the order pending; eleven
+orders from 2017 to 2020 carry it. A pending order is left out of an export
 and counted on the tooltip.
 
 Never read: `SHIP TO`, `BILL TO`, tracking, the welcome line (it prints the
@@ -134,7 +134,10 @@ Conditions fold onto BAN's codes as go-mtgban folds TCGplayer's: Near Mint
 A printing not in English names its language after the condition. Details
 of any other shape leave the line unread: it keeps what was read, says why,
 and is never sent. A custom listing ("with photo") has no thumbnail and a
-`/listing?q=` link, so no product id: it is unread too. A line whose price or
+`/listing?q=` link, so no product id: it is unread too. So is a TCGplayer
+Gift Card, the one line of an order TCGplayer sold itself: it links to
+`/giftcard`, which names no game, and its details print the address it was
+emailed to, which nothing reads. A line whose price or
 quantity cannot be read refuses the order.
 
 Every order must add up: its lines' quantities to `Quantity:`, their
@@ -189,8 +192,9 @@ the same way but for one check, the date's, in step 3:
    page must have the year selected and no search, a heading naming the year,
    its own slice of the same total, exactly that many orders, none seen
    before, every one read whole and, for a year, dated in it. A relative
-   range has no date check: where TCGplayer puts its day boundary is not
-   known, so it rests on the heading and the counts. Anything else refuses
+   range has no date check: read live, its first day was N days before
+   today (section 11), but today on TCGplayer's clock, which the visitor's
+   need not share, so it rests on the heading and the counts. Anything else refuses
    the walk: the list moved (another tab changed the range), or an order
    could not be read, named by its number.
 4. **Put back** the range and search from step 1 (`ClearSessionFilters`
@@ -216,8 +220,8 @@ year listed are out of reach, as they are on the page itself.
 A year with no orders is an empty result, said on the tooltip, and no file.
 A refused or stopped walk writes nothing.
 
-One request at a time, 1.2 s apart (`PACE`, the siblings' figure; the live
-read of section 11 drew no challenge), 30 s each. A Cloudflare challenge
+One request at a time, 1.2 s apart (`PACE`, the siblings' figure, at which
+the live walks of section 11 drew no challenge and no 429), 30 s each. A Cloudflare challenge
 (`cf-mitigated: challenge`) or a 429 stops the walk; neither is answered in
 code.
 
@@ -385,42 +389,74 @@ token, an address or tracking link, the welcome line and a real seller.
 - A kept file: a finished year is kept for the page's life alone.
 - Damaged, signed and the like, once a page shows how TCGplayer prints them.
 - Sending a line not in English, once the uploader reads a language.
+- A date check on a relative range, once it is known which clock TCGplayer
+  counts today by (section 11).
 
 ## 11. Checked on the live site
 
-The reader and the walk's checks ran twice in the account's own tab, one
-request every 1.2 s, with no challenge and no 429, and the range was put
-back after each pass and checked. The first pass (2026-11-20) covered every
-year the dropdown offers. The second (2026-11-21), with the reader as
-section 1 has it, covered 2026 back to 2019 and was stopped during 2018.
+The reader and the walk's checks ran three times in the account's own tab,
+one request every 1.2 s, with no challenge and no 429, and the range was put
+back after every walk and checked:
 
-| Year | Orders | Pages | Lines |
-|------|-------:|------:|------:|
-| 2026 | 144 | 15 | 1,644 |
-| 2025 | 211 | 22 | 1,690 |
-| 2024 | 304 | 31 | 1,640 |
-| 2023 | 118 | 12 | 635 |
-| 2022 | 144 | 15 | 578 |
-| 2021 | 23 | 3 | 42 |
-| 2020 | 86 | 9 | 521 |
-| 2019 | 28 | 3 | 86 |
-| 2018 | 36 | 4 | |
-| 2017 | 27 | 3 | |
-| 2016 | 0 | 1 | |
+- 2026-11-20: every year the dropdown offers.
+- 2026-11-21: 2026 back to 2019, and stopped during 2018.
+- 2026-12-02: the last 30, 90 and 120 days, then *All years*, then Send to
+  BAN, with the panel's own scripts.
 
-Orders and pages are the same in both passes; lines are the second pass's,
-which did not reach 2018 and before. Every page had the year selected,
-named it, held its own slice of the total and as many orders as it said.
-The second pass read every order but six that TCGplayer sold itself
-(`TCGPLAYER-...`, five in 2023 and one in 2024), whose lines are not
-counted above; section 1 reads them since, and they have not been read
-live again. One line, a custom listing, had no product id.
+| Year | Orders | Pending | Pages | Lines |
+|------|-------:|--------:|------:|------:|
+| 2026 | 158 | 0 | 16 | 1,926 |
+| 2025 | 211 | 0 | 22 | 1,690 |
+| 2024 | 304 | 0 | 31 | 1,641 |
+| 2023 | 118 | 0 | 12 | 640 |
+| 2022 | 144 | 0 | 15 | 578 |
+| 2021 | 23 | 0 | 3 | 42 |
+| 2020 | 86 | 1 | 9 | 484 |
+| 2019 | 28 | 3 | 3 | 83 |
+| 2018 | 36 | 5 | 4 | 195 |
+| 2017 | 27 | 2 | 3 | 266 |
+| 2016 | 0 | 0 | 1 | |
+
+The table is the third pass's *All years*. Orders count the pending ones;
+lines are those of the orders read, as an export has them. Before 2026,
+orders and pages are the same in all three passes. The second pass counted
+pending orders' lines too, 37 in 2020 and 3 in 2019, and not the six orders
+TCGplayer sold itself, five in 2023 and one in 2024, which the third pass
+read whole. Each of those six is one TCGplayer Gift Card (section 1.4),
+never sent. Every page had the range selected, named it, held its own slice
+of the total and as many orders as it said. One line, a custom listing, had
+no product id.
 
 Across the second pass (2019 to 2026, and the part of 2018 read before it
 stopped): 48 full refunds, 183 partial and 5 of shipping cost; tax rows of
 859 `Sales Tax (XX)`, 203 plain `Sales Tax` and 2 `CA GST`; 7 sealed lines
 and 5 not in English (4 Japanese, 1 Spanish). In the first pass every line
 was Magic.
+
+**All years** read 1,124 orders and left 11 pending out, over 119 pages and
+133 requests, in 8 min 21 s: about 3.5 s a page, `PACE` and TCGplayer's
+own answer.
+
+**The relative ranges**, read at about 01:15 Eastern on 2026-12-02:
+
+| Range | Orders | Pages | Lines | Oldest order |
+|-------|-------:|------:|------:|--------------|
+| Last 30 Days | 27 | 3 | 531 | 2026-11-02 |
+| Last 90 Days | 46 | 5 | 723 | 2026-09-19 |
+| Last 120 Days | 56 | 6 | 784 | 2026-08-04 |
+
+Each was the newest orders of 2026's walk, order for order. Last 30 Days
+held 2026-11-02 and not 2026-11-01, and Last 120 Days held 2026-08-04 and
+not 2026-07-31: the first day is N days before today. Last 90 Days, with no
+order between 2026-08-24 and 2026-09-19, agrees. The first read of the three
+stopped at a Direct order numbered `-MI` (section 1.3), until the reader
+read that shape.
+
+**Send to BAN**, on a Direct order of 52 lines and 94 cards, every line
+sendable: the panel said "Sent 94 cards", and mtgban.com's upload opened
+headed TCGplayer with 94 cards in 41 rows, one for each printing, condition
+and price among the 52 lines, and nothing refused. `handoff_origins` lists
+`https://store.tcgplayer.com`.
 
 ## 12. The cart
 
