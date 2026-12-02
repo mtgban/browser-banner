@@ -11,6 +11,15 @@ globalThis.MPB = globalThis.MPB || {};
   var FINISHES = { NF: "Nonfoil", FO: "Foil", EF: "Etched Foil" };
   var CONDITIONS = { NM: "NM", LP: "LP", MP: "MP", HP: "HP", DMG: "DMG" };
 
+  // FEE is ManaPool's buyer fee on singles, in thousandths: 4.2%, the rate
+  // go-mtgban's ManaPool scraper adds to every listing.
+  var FEE = 42;
+
+  // withFee is a price each in cents with the buyer fee on it, to the cent.
+  MPB.withFee = function (cents) {
+    return Math.round(cents * (1000 + FEE) / 1000);
+  };
+
   function count(n) {
     return typeof n === "number" && isFinite(n) && Math.floor(n) === n && n >= 0;
   }
@@ -31,7 +40,7 @@ globalThis.MPB = globalThis.MPB || {};
       condition: CONDITIONS[single.condition_id],
       language: single.language_id || "",
       quantity: quantity,
-      price: price,
+      price: MPB.withFee(price),
     };
   }
 

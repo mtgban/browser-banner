@@ -17,14 +17,21 @@ describe("an order's cards", () => {
   test("are one line per card received, every seller's, and what was left out is counted", () => {
     const r = lines();
     expect(r.lines.map((l) => [l.name, l.set, l.number, l.finish, l.condition, l.quantity, l.price])).toEqual([
-      ["Arboreal Grazer", "RVR", "343", "Nonfoil", "NM", 1, 19],
-      ["Vanquish the Horde", "MID", "333", "Foil", "NM", 2, 27],
+      ["Arboreal Grazer", "RVR", "343", "Nonfoil", "NM", 1, 20],
+      ["Vanquish the Horde", "MID", "333", "Foil", "NM", 2, 28],
       ["Valentin, Dean of the Vein // Lisette, Dean of the Root", "STX", "161", "Etched Foil", "LP", 1, 8],
-      ["Corpsejack Menace", "MB1", "197", "Nonfoil", "MP", 2, 15],
-      ["Remote Isle", "USG", "324", "Nonfoil", "HP", 1, 30],
-      ["Flashfires", "5ED", "226", "Nonfoil", "NM", 1, 25],
+      ["Corpsejack Menace", "MB1", "197", "Nonfoil", "MP", 2, 16],
+      ["Remote Isle", "USG", "324", "Nonfoil", "HP", 1, 31],
+      ["Flashfires", "5ED", "226", "Nonfoil", "NM", 1, 26],
     ]);
     expect(r.left).toEqual({ refunded: 2, away: 1, unnamed: 1, sealed: 1, unreadable: 1 });
+  });
+
+  test("are priced with ManaPool's 4.2% buyer fee, to the cent", () => {
+    expect([100, 500, 1250, 4857, 1].map(it.window.MPB.withFee)).toEqual([104, 521, 1303, 5061, 1]);
+    const o = detail();
+    o.order_seller_details[0].items[0].price_cents = 1000;
+    expect(lines(o).lines[0].price).toBe(1042);
   });
 
   test("carry each card's Scryfall id", () => {

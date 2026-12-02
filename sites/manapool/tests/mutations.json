@@ -308,6 +308,20 @@
     "expectFailing": "are one line per card received, every seller's, and what was left out is counted"
   },
   {
+    "guard": "a line's price carries the buyer fee",
+    "file": "src/order.js",
+    "find": "price: MPB.withFee(price),",
+    "replace": "price: price,",
+    "expectFailing": "are priced with ManaPool's 4.2% buyer fee, to the cent"
+  },
+  {
+    "guard": "the buyer fee is 4.2%, rounded to the cent",
+    "file": "src/order.js",
+    "find": "return Math.round(cents * (1000 + FEE) / 1000);",
+    "replace": "return Math.floor(cents * (1000 + FEE) / 1000);",
+    "expectFailing": "are priced with ManaPool's 4.2% buyer fee, to the cent"
+  },
+  {
     "guard": "a seller ManaPool refunded sent nothing",
     "file": "src/order.js",
     "find": "if (shipped && shipped.status === \"refunded\") {",
