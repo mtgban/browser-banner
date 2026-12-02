@@ -388,8 +388,8 @@ Magic deployment's, in a tab of its own straight from the click, since
 (`mtgban-handoff-ready`), and the rows go to it with `postMessage`
 (`mtgban-handoff-rows`: the CSV, its row count, and the cart's address as
 `source`), answered to the origin that spoke. It is the protocol Cardmarket's
-and TCGplayer's sends speak: only an `https` origin that is `mtgban.com` or
-under it, from the tab this page opened, is heard. Until it speaks the
+and TCGplayer's sends speak: only an `https` origin that is one of the
+deployments' own hosts, from the tab this page opened, is heard. Until it speaks the
 tooltip says the cart is waiting for it; sent, a tick and `Sent 12 lines to
 BAN`. A blocked tab, or one closed before it listened (seen on coming back
 to the cart), is a red cross saying so. A second click retires the first

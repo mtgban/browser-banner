@@ -40,9 +40,11 @@ globalThis.BAN = globalThis.BAN || {};
   // GAMES is every game BAN prices.
   BAN.GAMES = Object.keys(HOSTS);
 
-  // isBanHost says whether an origin is one of mtgban's. The window that
-  // answers may have been redirected to another of them, so what pins the
-  // conversation to it is the source check beside this one.
+  // isBanHost says whether an origin is one of the deployments in HOSTS, over
+  // https. Any of them rather than the one asked for, since a deployment may
+  // redirect to another; what pins the conversation to the right window is
+  // the source check beside this one. Any other subdomain is not heard: one
+  // left pointing somewhere else would be handed the rows.
   BAN.isBanHost = function (origin) {
     var parsed;
     try {
@@ -50,10 +52,12 @@ globalThis.BAN = globalThis.BAN || {};
     } catch (err) {
       return false;
     }
-    return (
-      parsed.protocol === "https:" &&
-      (parsed.hostname === "mtgban.com" || parsed.hostname.slice(-11) === ".mtgban.com")
-    );
+    for (var game in HOSTS) {
+      if (parsed.origin === "https://" + HOSTS[game]) {
+        return true;
+      }
+    }
+    return false;
   };
 
   // handoff makes one store's sender. options.games is the games the store

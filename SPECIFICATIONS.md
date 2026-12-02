@@ -147,8 +147,9 @@ handoff  -> { type: "mtgban-handoff-ready" }
 extension-> { type: "mtgban-handoff-rows", csv, rows, source: location.href }
 ```
 
-Only the tab this page opened is heard, and only from `mtgban.com` or a
-subdomain over https; the answer goes to the origin that spoke. One handoff
+Only the tab this page opened is heard, and only from one of the
+deployments' own hosts over https, not any other subdomain; the answer goes
+to the origin that spoke. One handoff
 waits at a time: a second closes the first one's tab. A tab closed before it
 took the rows is noticed on coming back to the page, with no timer.
 

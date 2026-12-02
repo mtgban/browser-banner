@@ -293,8 +293,8 @@ handoff  -> { type: "mtgban-handoff-ready" }   from the opened tab, an mtgban or
 extension-> { type: "mtgban-handoff-rows", csv, rows, source: location.href }
 ```
 
-The extension answers only the tab it opened, at `mtgban.com` or a
-subdomain over https, and posts to the origin that spoke. Until that tab
+The extension answers only the tab it opened, at one of the deployments'
+own hosts over https, and posts to the origin that spoke. Until that tab
 speaks the word is `sending`: mtgban's page stays silent while the reader
 is not signed in there or cannot upload, and says why in its own tab. A tab
 closed before it spoke is noticed when this one gets focus back, with no

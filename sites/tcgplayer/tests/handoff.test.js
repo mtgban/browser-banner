@@ -5,9 +5,23 @@ import { test, expect, describe } from "bun:test";
 import { TCGB } from "./helpers.js";
 
 describe("an mtgban origin", () => {
-  test("is mtgban.com or a subdomain of it, over https", () => {
+  test("is one of the deployments, over https", () => {
     expect(TCGB.isBanHost("https://mtgban.com")).toBe(true);
-    expect(TCGB.isBanHost("https://www.mtgban.com")).toBe(true);
+    expect(TCGB.isBanHost("https://pokemon.mtgban.com")).toBe(true);
+    expect(TCGB.isBanHost("https://palworld.mtgban.com")).toBe(true);
+  });
+
+  // www and magic redirect to the bare domain before a page loads, so no
+  // handoff page ever speaks from them.
+  test("is no other subdomain of mtgban.com", () => {
+    expect(TCGB.isBanHost("https://www.mtgban.com")).toBe(false);
+    expect(TCGB.isBanHost("https://magic.mtgban.com")).toBe(false);
+    expect(TCGB.isBanHost("https://old.mtgban.com")).toBe(false);
+    expect(TCGB.isBanHost("https://a.pokemon.mtgban.com")).toBe(false);
+  });
+
+  test("is not a deployment on another port", () => {
+    expect(TCGB.isBanHost("https://mtgban.com:8443")).toBe(false);
   });
 
   test("is not a name that only ends in mtgban.com", () => {

@@ -418,14 +418,15 @@ handoff    fills its form, submits, page navigates to the valuation
 
 Both ends check who they are talking to:
 
-- the extension accepts only the window it opened, at a host matching
-  `mtgban.com` or `*.mtgban.com` over https;
+- the extension accepts only the window it opened, at one of the hosts in
+  5.3 over https;
 - the handoff page accepts only an origin on its server-side list, from the
   window that opened it.
 
-The **origin is checked for being one of ours rather than for being the one
-asked for**, because a deployment may redirect and land on a different
-origin - see 5.3. What pins the conversation to the right window is the
+The **origin is checked for being one of the deployments rather than for
+being the one asked for**, because a deployment may redirect and land on
+another - see 5.3. Any other subdomain is refused: one left pointing
+somewhere else would otherwise be handed the rows. What pins the conversation to the right window is the
 source check beside it, which a redirect does not disturb.
 
 `rows` is passed because the page receives text, and text does not say
@@ -558,8 +559,7 @@ which is the path an unrecognised id takes anyway.
 `magic.mtgban.com/upload` 308-redirects to `mtgban.com/upload`; the other
 six serve their own subdomain directly (verified with `curl`). Naming Magic
 by its subdomain both sends the rows a hop out of their way and changes the
-origin mid-flight, which broke the handshake until the origin check was
-loosened as above.
+origin mid-flight, so the bare domain is the one listed, and the one heard.
 
 ## 6. Reading every page
 

@@ -266,17 +266,24 @@
     "expectFailing": "says it is sending until mtgban's page listens"
   },
   {
+    "guard": "the handoff hears only the deployments, not any subdomain",
+    "file": "../../core/handoff.js",
+    "find": "if (parsed.origin === \"https://\" + HOSTS[game]) {",
+    "replace": "if (parsed.protocol === \"https:\" && /(^|\\.)mtgban\\.com$/.test(parsed.hostname)) {",
+    "expectFailing": "is no other subdomain of mtgban.com"
+  },
+  {
     "guard": "a name only ending in mtgban.com is not mtgban",
     "file": "../../core/handoff.js",
-    "find": "parsed.hostname.slice(-11) === \".mtgban.com\"",
-    "replace": "parsed.hostname.slice(-10) === \"mtgban.com\"",
+    "find": "parsed.origin === \"https://\" + HOSTS[game]",
+    "replace": "parsed.origin.slice(-HOSTS[game].length) === HOSTS[game]",
     "expectFailing": "is not a name that only ends in mtgban.com"
   },
   {
     "guard": "mtgban is answered over https only",
     "file": "../../core/handoff.js",
-    "find": "parsed.protocol === \"https:\" &&",
-    "replace": "",
+    "find": "=== \"https://\" + HOSTS[game]",
+    "replace": "=== parsed.protocol + \"//\" + HOSTS[game]",
     "expectFailing": "is not one over plain http"
   },
   {
