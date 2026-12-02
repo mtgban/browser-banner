@@ -225,8 +225,10 @@ and a `product` that is null when it does not name the card.
 One line per card received, seller by seller: Scryfall ID, Name, Set,
 Number, Finish (Nonfoil, Foil, Etched Foil), Condition, Language, Quantity
 and Price each in dollars, headed so mtgban's upload reads every column it
-can; nothing else is headed with "number", which it reads as the collector
-number. Left out, and counted on the panel:
+can. Price each is the item's `price_cents` with ManaPool's 4.2% buyer fee
+on it, rounded to the cent: the rate go-mtgban's ManaPool scraper adds to
+the listings. Nothing else is headed with "number", which it reads as the
+collector number. Left out, and counted on the panel:
 
 - **Refunded cards.** A refunded line names the item it refunds by
   `order_item_id`, and its quantity comes off that item; it is not a line
