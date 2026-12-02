@@ -44,13 +44,22 @@ globalThis.BAN = globalThis.BAN || {};
       return response.headers.get("cf-mitigated") === "challenge";
     };
 
+    // fail is the error for "challenge", "busy" or "timeout": its message
+    // is for the panel, its code for whatever decides what to do next.
+    var MESSAGES = { challenge: net.CHALLENGE, busy: net.BUSY, timeout: net.TIMED_OUT };
+    net.fail = function (code) {
+      var err = new Error(MESSAGES[code]);
+      err.code = code;
+      return err;
+    };
+
     // check turns a challenge or a refusal into the error that says so.
     net.check = function (response) {
       if (net.challenged(response)) {
-        throw new Error(net.CHALLENGE);
+        throw net.fail("challenge");
       }
       if (opts.slowDown && response.status === 429) {
-        throw new Error(net.BUSY);
+        throw net.fail("busy");
       }
       if (!response.ok) {
         throw new Error(store + " answered " + response.status);
@@ -62,7 +71,7 @@ globalThis.BAN = globalThis.BAN || {};
     // timed out", names the mechanism rather than what happened.
     net.timedOut = function (err) {
       if (err && err.name === "TimeoutError") {
-        throw new Error(net.TIMED_OUT);
+        throw net.fail("timeout");
       }
       throw err;
     };

@@ -246,14 +246,14 @@ globalThis.TCGB = globalThis.TCGB || {};
           // pause and the stop check must not keep it from going.
           var waiting = hooks.waiting;
           hooks = {};
-          if (err.message === TCGB.CHALLENGE) {
+          if (err.code === "challenge") {
             // Anything sent now meets the same check, which is the
             // visitor's to pass.
             err.restore = left("reload, pass the check, then pick");
             throw err;
           }
           var pause = Promise.resolve();
-          if (err.message === TCGB.BUSY) {
+          if (err.code === "busy") {
             if (waiting) {
               waiting(TCGB.BUSY_WAIT);
             }

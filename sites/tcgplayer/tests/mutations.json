@@ -135,9 +135,30 @@
   {
     "guard": "nothing is sent after a challenge",
     "file": "src/walk.js",
-    "find": "if (err.message === TCGB.CHALLENGE) {",
+    "find": "if (err.code === \"challenge\") {",
     "replace": "if (false) {",
     "expectFailing": "a challenge is left for the visitor, and nothing more is sent"
+  },
+  {
+    "guard": "a walk asked to slow down waits before the put-back",
+    "file": "src/walk.js",
+    "find": "if (err.code === \"busy\") {",
+    "replace": "if (false) {",
+    "expectFailing": "asked to slow down, the walk waits before it puts the range back"
+  },
+  {
+    "guard": "a challenge is told by its code",
+    "file": "src/walk.js",
+    "find": "if (err.code === \"challenge\") {",
+    "replace": "if (err.message === TCGB.CHALLENGE) {",
+    "expectFailing": "a challenge is known by its code, not its wording"
+  },
+  {
+    "guard": "a refusal from the store carries its code",
+    "file": "../../core/net.js",
+    "find": "err.code = code;",
+    "replace": "",
+    "expectFailing": "a 429 says to slow down"
   },
   {
     "guard": "spreadsheet free text is not a formula",
