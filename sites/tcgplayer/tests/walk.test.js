@@ -157,6 +157,12 @@ describe("refusals", () => {
     await expect(walk("2025")).rejects.toThrow(TCGB.NOT_HISTORY);
   });
 
+  test("a page with no form token refuses the walk before it sends anything", async () => {
+    const s = on(site({ totals: { 2025: 23 }, change: (html) => html.replace('value="TOKEN"', 'value=""') }));
+    await expect(walk("2025")).rejects.toThrow(TCGB.NO_TOKEN);
+    expect(s.asked).toEqual(["GET 1"]);
+  });
+
   test("Escape stops the walk and the range still goes back", async () => {
     const s = on(site({ totals: { 2025: 23 } }));
     let stop = false;

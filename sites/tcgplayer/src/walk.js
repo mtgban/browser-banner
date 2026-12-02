@@ -16,6 +16,7 @@ globalThis.TCGB = globalThis.TCGB || {};
   // ALL is the panel's own range: every year the page's dropdown lists.
   TCGB.ALL = "All years";
   TCGB.MOVED = "The order list changed while it was read; try again";
+  TCGB.NO_TOKEN = "TCGplayer's page carries no form token; reload and try again";
 
   // BUSY_WAIT is how long a walk TCGplayer asked to slow down waits before
   // it puts the visitor's range back, well past PACE.
@@ -218,6 +219,11 @@ globalThis.TCGB = globalThis.TCGB || {};
     return read(1)
       .then(function (page) {
         original = { range: page.filter.range, search: page.filter.search };
+        // Every POST carries the form's token; without one, the first would
+        // fail and the put-back after it too.
+        if (!token) {
+          refuse(TCGB.NO_TOKEN);
+        }
         if (asked === TCGB.ALL) {
           ranges = TCGB.yearsListed(page.filter.ranges);
           if (!ranges.length) {
