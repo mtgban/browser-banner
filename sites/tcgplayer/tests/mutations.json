@@ -712,5 +712,12 @@
     "find": "if (!(g.sku in free)) {",
     "replace": "if (true) {",
     "expectFailing": "shares Direct's room for a card between the prices it is at"
+  },
+  {
+    "guard": "a walk with no form token sends nothing",
+    "file": "src/walk.js",
+    "find": "if (!token) {",
+    "replace": "if (false) {",
+    "expectFailing": "a page with no form token refuses the walk before it sends anything"
   }
 ]
