@@ -187,6 +187,17 @@ test("CI runs the guards of every site that has them, and no others", () => {
   expect(ran).toEqual(guarded);
 });
 
+// bun's test runner and expect are what the suite and the mutation runs
+// prove things with, so CI runs the one bun package.json names, and a new
+// release comes in by a change to that line.
+test("CI runs the bun package.json pins", () => {
+  expect(JSON.parse(read("package.json")).packageManager).toMatch(/^bun@\d+\.\d+\.\d+$/);
+  const workflows = files(".github/workflows").map(read).join("\n");
+  const steps = workflows.match(/uses: oven-sh\/setup-bun@[^\n]*\n(\s+with:\n\s+bun-version-file: package\.json\n)?/g) || [];
+  expect(steps.length).toBeGreaterThan(0);
+  expect(steps.filter((step) => !step.includes("bun-version-file: package.json"))).toEqual([]);
+});
+
 // A wait by the real clock ends early on a slow machine, and the check after
 // it passes or fails for nothing. tests/clock.js is the clock a page gets.
 // The files listed set a real timer to check what comes before it, or to fail
