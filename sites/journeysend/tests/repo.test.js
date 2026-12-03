@@ -35,6 +35,16 @@ describe("the source", () => {
     expect(urls).toEqual(["src/read.js: " + STOREFRONT]);
   });
 
+  // Shopify supports an API version for twelve months and then answers its
+  // requests as the oldest version it still supports, which can change the
+  // reply's shape unannounced. Nine months leaves three to move.
+  test("asks a Storefront API version at most nine months old", () => {
+    const [version, year, month] = /(\d{4})-(\d{2})/.exec(STOREFRONT);
+    const now = new Date();
+    const age = (now.getFullYear() - Number(year)) * 12 + (now.getMonth() + 1 - Number(month));
+    expect([version, age <= 9]).toEqual([version, true]);
+  });
+
   test("sends the catalogue no cookie", () => {
     expect(read("src/read.js")).toMatch(/fetch\(JEB\.STOREFRONT, \{\n\s+method: "POST",\n\s+credentials: "omit",/);
   });
