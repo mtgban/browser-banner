@@ -91,7 +91,8 @@ globalThis.BAN = globalThis.BAN || {};
     // null is nothing to send after all, and the tab is closed.
     //
     // done(said) is called once: "" when the rows have gone, null when
-    // there was nothing to send, or one of the store's words.
+    // there was nothing to send, one of the store's words, or what a read
+    // that failed said.
     function handOff(game, rows, done) {
       if (awaiting) {
         var replaced = awaiting;
@@ -160,6 +161,16 @@ globalThis.BAN = globalThis.BAN || {};
         }
       }
 
+      // A read that failed has nothing to hand over either, and the tab
+      // goes, as for a read that found nothing.
+      function fail(err) {
+        if (finished) {
+          return;
+        }
+        finish(err && err.message ? err.message : String(err));
+        opened.close();
+      }
+
       function take(got) {
         if (finished) {
           return;
@@ -183,7 +194,7 @@ globalThis.BAN = globalThis.BAN || {};
       // Rows in hand are taken at once, so a page that is already listening
       // gets them in the same turn.
       if (rows && typeof rows.then === "function") {
-        rows.then(take);
+        rows.then(take, fail);
       } else {
         take(rows);
       }
