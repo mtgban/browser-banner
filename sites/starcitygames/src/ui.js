@@ -10,4 +10,6 @@ globalThis.SCGB = globalThis.SCGB || {};
     return BAN.panel("SCG");
   };
   SCGB.download = BAN.download;
+  SCGB.plural = BAN.plural;
+  SCGB.saying = BAN.saying;
 })(globalThis.SCGB, globalThis.BAN);

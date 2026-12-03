@@ -10,4 +10,5 @@ globalThis.MPB = globalThis.MPB || {};
     return BAN.panel("MP");
   };
   MPB.download = BAN.download;
+  MPB.plural = BAN.plural;
 })(globalThis.MPB, globalThis.BAN);

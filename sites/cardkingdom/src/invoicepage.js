@@ -28,9 +28,7 @@
   var reading = null;
   var store = CKB.openStore();
 
-  function plural(n, one, many) {
-    return n + " " + (n === 1 ? one : many);
-  }
+  var plural = CKB.plural;
 
   function read() {
     return kind.read(document) || { lines: [], unreadable: 0 };

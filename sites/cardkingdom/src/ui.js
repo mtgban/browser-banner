@@ -10,4 +10,5 @@ globalThis.CKB = globalThis.CKB || {};
     return BAN.panel("CK");
   };
   CKB.download = BAN.download;
+  CKB.plural = BAN.plural;
 })(globalThis.CKB, globalThis.BAN);

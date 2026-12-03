@@ -13,13 +13,8 @@ globalThis.CTB = globalThis.CTB || {};
     nogame: ["line naming no game", "lines naming no game"],
   };
 
-  function plural(n, one, many) {
-    return n + " " + (n === 1 ? one : many);
-  }
-
-  function saying(err) {
-    return err && err.message ? err.message : String(err);
-  }
+  var plural = CTB.plural;
+  var saying = CTB.saying;
 
   function button(className, text, click) {
     var made = document.createElement("button");

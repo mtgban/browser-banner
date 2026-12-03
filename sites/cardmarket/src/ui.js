@@ -10,4 +10,5 @@ globalThis.MKM = globalThis.MKM || {};
     return BAN.panel("CM");
   };
   MKM.download = BAN.download;
+  MKM.plural = BAN.plural;
 })(globalThis.MKM, globalThis.BAN);

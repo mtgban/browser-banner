@@ -12,17 +12,13 @@
   var query = new URL(location.href).searchParams;
   var action = query.get("action");
 
-  function plural(n, one, many) {
-    return n + " " + (n === 1 ? one : many);
-  }
+  var plural = SCGB.plural;
 
   function day(date) {
     return date.year * 10000 + date.month * 100 + date.day;
   }
 
-  function saying(err) {
-    return err && err.message ? err.message : String(err);
-  }
+  var saying = SCGB.saying;
 
   function button(className, text, click) {
     var made = document.createElement("button");

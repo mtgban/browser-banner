@@ -147,6 +147,16 @@ globalThis.BAN = globalThis.BAN || {};
     return panel;
   };
 
+  // plural counts n of a thing: "1 card", "2 cards".
+  BAN.plural = function (n, one, many) {
+    return n + " " + (n === 1 ? one : many);
+  };
+
+  // saying is what went wrong, in words, for the panel to show.
+  BAN.saying = function (err) {
+    return err && err.message ? err.message : String(err);
+  };
+
   // download hands text to the browser as a file.
   BAN.download = function (text, filename, type) {
     var blob = new Blob([text], { type: type || "text/csv;charset=utf-8" });

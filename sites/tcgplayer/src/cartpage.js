@@ -28,9 +28,7 @@ globalThis.TCGB = globalThis.TCGB || {};
     location.reload();
   };
 
-  function plural(n, one, many) {
-    return n + " " + (n === 1 ? one : many);
-  }
+  var plural = TCGB.plural;
 
   function count(items) {
     return items.reduce(function (n, item) {

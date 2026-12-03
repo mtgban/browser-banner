@@ -10,4 +10,5 @@ globalThis.TCGB = globalThis.TCGB || {};
     return BAN.panel("TCG");
   };
   TCGB.download = BAN.download;
+  TCGB.plural = BAN.plural;
 })(globalThis.TCGB, globalThis.BAN);

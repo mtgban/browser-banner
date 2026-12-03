@@ -12,13 +12,8 @@ globalThis.JEB = globalThis.JEB || {};
   };
   JEB.download = BAN.download;
 
-  JEB.plural = function (n, one, many) {
-    return n + " " + (n === 1 ? one : many);
-  };
-
-  JEB.saying = function (err) {
-    return err && err.message ? err.message : String(err);
-  };
+  JEB.plural = BAN.plural;
+  JEB.saying = BAN.saying;
 
   // control is a button of the panel's row.
   JEB.control = function (className, text, click) {
