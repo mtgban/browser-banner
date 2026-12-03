@@ -705,5 +705,12 @@
     "find": "var status = tab === \"NotArrived\" ? \"Not arrived\" : tab;",
     "replace": "var status = tab;",
     "expectFailing": "writes the NotArrived tab's status as Cardmarket's button says it"
+  },
+  {
+    "guard": "a read that fails closes the tab and says why",
+    "file": "../../core/handoff.js",
+    "find": "rows.then(take, fail);",
+    "replace": "rows.then(take);",
+    "expectFailing": "closes the tab it opened and says what went wrong"
   }
 ]
