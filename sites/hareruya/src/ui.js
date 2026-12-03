@@ -10,4 +10,6 @@ globalThis.HAB = globalThis.HAB || {};
     return BAN.panel("HA");
   };
   HAB.download = BAN.download;
+  HAB.plural = BAN.plural;
+  HAB.saying = BAN.saying;
 })(globalThis.HAB, globalThis.BAN);

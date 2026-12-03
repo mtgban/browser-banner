@@ -99,9 +99,7 @@ globalThis.TCGB = globalThis.TCGB || {};
     return { lines: lines, other: other, sealed: sealed, foreign: foreign, unread: unread };
   }
 
-  function plural(n, one, many) {
-    return n + " " + (n === 1 ? one : many);
-  }
+  var plural = TCGB.plural;
 
   // left says what a send did not carry, one fact a line.
   function left(order, cards) {

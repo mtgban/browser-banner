@@ -22,13 +22,8 @@
   var ORDERS = /^(\/[a-z]{2}-[A-Z]{2})?\/orders(\/|$)/;
   var locale = CTB.locale(location.pathname);
 
-  function plural(n, one, many) {
-    return n + " " + (n === 1 ? one : many);
-  }
-
-  function saying(err) {
-    return err && err.message ? err.message : String(err);
-  }
+  var plural = CTB.plural;
+  var saying = CTB.saying;
 
   function button(className, text, click) {
     var made = document.createElement("button");

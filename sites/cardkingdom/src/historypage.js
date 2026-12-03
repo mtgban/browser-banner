@@ -72,9 +72,7 @@
     return c.year === null ? "" : " " + page.within + " " + c.year;
   }
 
-  function plural(n, one, many) {
-    return n + " " + (n === 1 ? one : many);
-  }
+  var plural = CKB.plural;
 
   function idle() {
     rebuild = false;

@@ -26,9 +26,7 @@ globalThis.MKM = globalThis.MKM || {};
   var panel = MKM.panel();
   var working = false;
 
-  function plural(n, one, many) {
-    return n + " " + (n === 1 ? one : many);
-  }
+  var plural = MKM.plural;
 
   // rows converts the prices and writes the file, { csv, rows, unpriced }.
   function rows() {

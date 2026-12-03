@@ -12,17 +12,13 @@
 
   var path = location.pathname.replace(/\/+$/, "");
 
-  function plural(n, one, many) {
-    return n + " " + (n === 1 ? one : many);
-  }
+  var plural = HAB.plural;
 
   function day(date) {
     return date.year * 10000 + date.month * 100 + date.day;
   }
 
-  function saying(err) {
-    return err && err.message ? err.message : String(err);
-  }
+  var saying = HAB.saying;
 
   function button(className, text, click) {
     var made = document.createElement("button");

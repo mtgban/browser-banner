@@ -12,13 +12,8 @@ globalThis.GNB = globalThis.GNB || {};
   };
   GNB.download = BAN.download;
 
-  GNB.plural = function (n, one, many) {
-    return n + " " + (n === 1 ? one : many);
-  };
-
-  GNB.saying = function (err) {
-    return err && err.message ? err.message : String(err);
-  };
+  GNB.plural = BAN.plural;
+  GNB.saying = BAN.saying;
 
   // control is a button of the panel's row.
   GNB.control = function (className, text, click) {

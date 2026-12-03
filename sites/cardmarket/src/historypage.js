@@ -22,9 +22,7 @@
   var go = null;
   var run = null;
 
-  function plural(n, one, many) {
-    return n + " " + (n === 1 ? one : many);
-  }
+  var plural = MKM.plural;
 
   function day(date) {
     return date.year * 10000 + date.month * 100 + date.day;

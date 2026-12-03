@@ -10,4 +10,6 @@ globalThis.CTB = globalThis.CTB || {};
     return BAN.panel("CT");
   };
   CTB.download = BAN.download;
+  CTB.plural = BAN.plural;
+  CTB.saying = BAN.saying;
 })(globalThis.CTB, globalThis.BAN);
