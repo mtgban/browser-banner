@@ -27,6 +27,23 @@ describe("reading the feed", () => {
   });
 });
 
+describe("asking for the feed", () => {
+  test("has the browser check its copy, which it would keep a week", async () => {
+    const asked = [];
+    const real = globalThis.fetch;
+    globalThis.fetch = (url, options) => {
+      asked.push(options.cache);
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ usd: { eur: 0.9 } }) });
+    };
+    try {
+      await MKM.fetchRates();
+    } finally {
+      globalThis.fetch = real;
+    }
+    expect(asked).toEqual(["no-cache"]);
+  });
+});
+
 describe("naming the currency", () => {
   test("the symbols Cardmarket prices in", () => {
     expect(MKM.currencyOf("0,45 €")).toBe("eur");

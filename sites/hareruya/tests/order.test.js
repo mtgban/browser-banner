@@ -2,7 +2,7 @@
 // the day's rate.
 
 import { test, expect, describe } from "bun:test";
-import { mount, orderPage, ORDER } from "./panel.js";
+import { mount, orderPage, ORDER, FEED } from "./panel.js";
 
 const HEADER = "Name,Set,Variant,Finish,Condition,Language,Quantity,Price,Yen,Title";
 const at = (opts = {}) => mount({ path: ORDER + "1000001", ...opts });
@@ -40,6 +40,13 @@ describe("an order's cards", () => {
     await it.done();
     expect((await it.file()).text.split("\n")[1]).toContain(",8,,200,");
     expect(it.tip()).toBe("Saved hareruya-order-09000001.csv; no exchange rate, so 47 lines without a price");
+  });
+
+  test("are priced at a rate the browser checked with the feed, not a week-old copy", async () => {
+    const options = [];
+    const { HAB } = at({ answer: (url, o) => void (url === FEED && options.push(o)) });
+    await HAB.fetchRate();
+    expect(options.map((o) => o.cache)).toEqual(["no-cache"]);
   });
 
   test("take a rate only where the feed quotes the yen as a positive number", () => {
