@@ -190,35 +190,35 @@
   },
   {
     "guard": "an older order ends the walk",
-    "file": "src/page.js",
+    "file": "../../core/walk.js",
     "find": "past = true;",
     "replace": "past = false;",
     "expectFailing": "the walk ends at the first order older than the range"
   },
   {
     "guard": "a page already read ends the walk",
-    "file": "src/page.js",
-    "find": "if (!next || visited[next]) {",
-    "replace": "if (!next) {",
+    "file": "../../core/walk.js",
+    "find": "var more = !!next && !visited[next];",
+    "replace": "var more = !!next;",
     "expectFailing": "a next link back to a page already read ends the walk"
   },
   {
     "guard": "requests are PACE apart",
-    "file": "src/page.js",
-    "find": "(asked++ ? SCGB.after(SCGB.PACE) : Promise.resolve())",
-    "replace": "Promise.resolve()",
+    "file": "../../core/walk.js",
+    "find": "return (asked++ ? o.net.after(o.net.PACE) : Promise.resolve()).then(function () {",
+    "replace": "return Promise.resolve().then(function () {",
     "expectFailing": "waits PACE before each request after the first"
   },
   {
     "guard": "a stopped run asks nothing more",
-    "file": "src/page.js",
-    "find": "return run === token ? SCGB.fetchPage(url) : null;",
-    "replace": "return SCGB.fetchPage(url);",
+    "file": "../../core/walk.js",
+    "find": "return run === token ? o.net.fetchPage(url) : null;",
+    "replace": "return o.net.fetchPage(url);",
     "expectFailing": "Escape during the wait asks nothing more"
   },
   {
     "guard": "a stopped run saves nothing",
-    "file": "src/page.js",
+    "file": "../../core/walk.js",
     "find": "        if (run !== token) {\n          return null;\n        }\n        if (i === orders.length) {",
     "replace": "        if (i === orders.length) {",
     "expectFailing": "Escape on the last order saves nothing"
@@ -386,21 +386,21 @@
   },
   {
     "guard": "orders that cannot be read are not said to be none",
-    "file": "src/page.js",
+    "file": "../../core/walk.js",
     "find": "if (!done.rows.length && (done.unreadable || (n && !read))) {",
     "replace": "if (false) {",
     "expectFailing": "a range with no order it can read fails, and does not say it has none"
   },
   {
     "guard": "an unreadable order alone does not fail an empty range",
-    "file": "src/page.js",
+    "file": "../../core/walk.js",
     "find": "if (!done.rows.length && (done.unreadable || (n && !read))) {",
     "replace": "if (!done.rows.length && n) {",
     "expectFailing": "an order it cannot read outside an empty range is said, not a failure"
   },
   {
     "guard": "a range whose orders' own pages do not read is not said to be empty",
-    "file": "src/page.js",
+    "file": "../../core/walk.js",
     "find": "if (!done.rows.length && (done.unreadable || (n && !read))) {",
     "replace": "if (!done.rows.length && n && !read) {",
     "expectFailing": "a range whose orders' own pages do not read fails"

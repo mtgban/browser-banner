@@ -13,11 +13,6 @@
   var action = query.get("action");
 
   var plural = SCGB.plural;
-
-  function day(date) {
-    return date.year * 10000 + date.month * 100 + date.day;
-  }
-
   var saying = SCGB.saying;
 
   function button(className, text, click) {
@@ -29,217 +24,33 @@
     return made;
   }
 
-  // history is the order list's panel. Its total for an order is what the
-  // order came to after store credit, so each order in range is opened.
+  // history is the order list's panel, core/walk.js's. Its total for an
+  // order is what the order came to after store credit, so each order in
+  // range is opened. The list says nothing of how many orders it holds, so
+  // the walk follows its next links to the last.
   function history() {
-    var panel = SCGB.panel();
-    var run = null;
-
-    var now = new Date().getFullYear();
-    var choices = RECENT.map(function (days) {
-      return ["days:" + days, days + " days"];
-    });
-    choices.push(["all", "All years"]);
-    for (var y = now; y >= FIRST_YEAR; y--) {
-      choices.push([String(y), String(y)]);
-    }
-    var picker = BAN.rangePicker(choices, String(now));
-    panel.actions.appendChild(picker);
-
-    // chosen is the picker's choice, { year, days }: a year, or both null
-    // for every year, or a number of recent days.
-    function chosen() {
-      var days = /^days:(\d+)$/.exec(picker.value);
-      if (days) {
-        return { year: null, days: Number(days[1]) };
-      }
-      return { year: picker.value === "all" ? null : Number(picker.value), days: null };
-    }
-
-    // reader asks for pages, PACE before each after the first, and answers
-    // with null once the run is over.
-    function reader(token) {
-      var asked = 0;
-      return function (url) {
-        return (asked++ ? SCGB.after(SCGB.PACE) : Promise.resolve()).then(function () {
-          return run === token ? SCGB.fetchPage(url) : null;
-        });
-      };
-    }
-
-    // list reads the order list newest first, until it ends or an order is
-    // older than the range, and answers with the orders in range.
-    function list(c, since, get, token) {
-      var orders = [];
-      var seen = Object.create(null);
-      var visited = Object.create(null);
-      var unreadable = 0;
-      var pages = 0;
-
-      function take(doc) {
-        pages++;
-        var read = SCGB.readList(doc);
-        unreadable += read.unreadable;
-        var past = false;
-        read.orders.forEach(function (o) {
-          if (seen[o.id]) {
-            return;
-          }
-          seen[o.id] = true;
-          if (c.days ? day(o.date) < day(since) : c.year !== null && o.date.year < c.year) {
-            past = true;
-          } else if (c.year === null || o.date.year === c.year) {
-            orders.push(o);
-          }
-        });
-        return past;
-      }
-
-      function step(doc, href) {
-        if (!doc || run !== token) {
-          return null;
-        }
-        visited[href] = true;
-        var past = take(doc);
-        var next = past ? "" : SCGB.nextPage(doc, href);
-        if (!next || visited[next]) {
-          return { orders: orders, unreadable: unreadable, read: Object.keys(seen).length };
-        }
-        panel.word("page " + (pages + 1));
-        return get(next).then(function (fetched) {
-          return step(fetched, next);
-        });
-      }
-
-      var first = SCGB.firstPage(location.href);
-      if (!first) {
-        return Promise.resolve().then(function () {
-          return step(document, location.href);
-        });
-      }
-      panel.word("page 1");
-      return get(first).then(function (fetched) {
-        return step(fetched, first);
-      });
-    }
-
-    // open reads each order in turn into a line.
-    function open(orders, get, token) {
-      var rows = [];
-      var unreadable = 0;
-
-      function next(i) {
-        if (run !== token) {
-          return null;
-        }
-        if (i === orders.length) {
-          return { rows: rows, unreadable: unreadable };
-        }
-        panel.word("order " + (i + 1) + "/" + orders.length);
-        return get(SCGB.orderURL(orders[i].id)).then(function (doc) {
-          if (!doc) {
-            return null;
-          }
-          var row = SCGB.orderRow(SCGB.orderIn(doc, orders[i].id), orders[i].date);
-          if (row) {
-            rows.push(row);
-          } else {
-            unreadable++;
-          }
-          return next(i + 1);
-        });
-      }
-
-      return next(0);
-    }
-
-    // blank says which lines have no amounts, and why.
-    function blank(rows) {
-      var without = rows.filter(function (r) {
-        return r.cost.why;
-      });
-      if (!without.length) {
-        return "";
-      }
-      return "; no amounts for " + without.map(function (r) {
-        return r.number + " (" + r.cost.why + ")";
-      }).join(", ");
-    }
-
-    function save() {
-      if (run) {
-        return;
-      }
-      var token = {};
-      run = token;
-      var c = chosen();
-      var today = BAN.today();
-      var since = c.days ? BAN.daysBefore(today, c.days) : null;
-      var get = reader(token);
-      var listed = 0;
-      var read = 0;
-      panel.clear();
-      panel.word("reading");
-      panel.busy(true);
-      list(c, since, get, token)
-        .then(function (found) {
-          if (!found) {
-            return null;
-          }
-          listed = found.unreadable;
-          read = found.read;
-          return open(found.orders, get, token);
-        })
-        .then(function (done) {
-          if (!done) {
-            return;
-          }
-          run = null;
-          panel.busy(false);
-          panel.mark("done");
-          var n = listed + done.unreadable;
-          var left = n ? "; " + plural(n, "order", "orders") + " unreadable, left out" : "";
-          // An order the list read is in range; one it did not has no date.
-          if (!done.rows.length && (done.unreadable || (n && !read))) {
-            panel.word(n + " unreadable");
-            panel.fail("Nothing saved: " + plural(n, "order", "orders") + " could not be read");
-            return;
-          }
-          if (!done.rows.length) {
-            panel.word("no orders");
-            panel.recap("No orders in that range" + left);
-            return;
-          }
-          var name = BAN.rangeFile("scg-orders", c, today);
-          SCGB.download(SCGB.historyCSV(done.rows), name);
-          panel.word(plural(done.rows.length, "order", "orders"));
-          panel.recap("Saved " + name + ": " + plural(done.rows.length, "order", "orders") + left + blank(done.rows));
-        })
-        .catch(function (err) {
-          if (run !== token) {
-            return;
-          }
-          run = null;
-          panel.busy(false);
-          panel.word("");
-          panel.fail(saying(err));
-        });
-    }
-
-    panel.actions.appendChild(button("ban-go", "Download CSV", save));
-    panel.hint("Save your orders as CSV, one line per order; each order is opened for what it cost");
-
-    return {
-      panel: panel,
-      cancel: function () {
-        if (run) {
-          run = null;
-          panel.busy(false);
-          panel.word("");
-          panel.clear();
-        }
+    return BAN.walk({
+      panel: SCGB.panel(),
+      hint: "Save your orders as CSV, one line per order; each order is opened for what it cost",
+      firstYear: FIRST_YEAR,
+      recent: RECENT,
+      stem: "scg-orders",
+      net: SCGB,
+      first: function () {
+        return SCGB.firstPage(location.href);
       },
-    };
+      next: function (doc, href) {
+        return SCGB.nextPage(doc, href);
+      },
+      readList: SCGB.readList,
+      orderURL: function (o) {
+        return SCGB.orderURL(o.id);
+      },
+      readOrder: function (doc, o) {
+        return SCGB.orderRow(SCGB.orderIn(doc, o.id), o.date);
+      },
+      csv: SCGB.historyCSV,
+    });
   }
 
   // order is one order's panel: Send to BAN and CSV, its cards read from the
