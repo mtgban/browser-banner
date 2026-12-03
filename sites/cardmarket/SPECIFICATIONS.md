@@ -418,7 +418,7 @@ handoff    fills its form, submits, page navigates to the valuation
 Both ends check who they are talking to:
 
 - the extension accepts only the window it opened, at a host matching
-  `mtgban.com` or `*.mtgban.com` over https;
+  one of the deployments' hosts (the table in 5.3) over https;
 - the handoff page accepts only an origin on its server-side list, from the
   window that opened it.
 
