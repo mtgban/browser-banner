@@ -228,7 +228,10 @@ Rules that bite:
   before anything reads a title.
 - History: `BAN.rangePicker` and `BAN.rangeFile("<stem>", choice, today)`
   from `core/ranges.js`, one line per order. Walks are one page at a time,
-  `PACE` apart.
+  `PACE` apart. A store whose order list is pages of orders, each opened for
+  its line, builds its history panel with `BAN.walk` from `core/walk.js`,
+  counted (the list says how many orders it holds) or paged (it does not),
+  and its manifest entry loads `core/walk.js`; do not copy a walk by hand.
 - Panel: never resize it, nothing under its buttons, status in the heading
   mark and tooltip.
 - Tests never sleep (use the harness's `settle`/`until`), never patch a

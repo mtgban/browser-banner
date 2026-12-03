@@ -211,63 +211,70 @@
   },
   {
     "guard": "the list is read until it holds every order",
-    "file": "src/page.js",
-    "find": "if (!past && short && added > 0) {",
-    "replace": "if (false) {",
+    "file": "../../core/walk.js",
+    "find": "if (!short) {\n            return found;",
+    "replace": "if (true) {\n            return found;",
     "expectFailing": "reads the list page by page until it has every order the list holds"
   },
   {
     "guard": "a walk short of the list's count saves nothing",
-    "file": "src/page.js",
-    "find": "if (!past && short) {\n            throw",
-    "replace": "if (false) {\n            throw",
+    "file": "../../core/walk.js",
+    "find": "throw new Error(got.count === null ? o.counted.none : o.counted.short(read + unreadable, got.count));",
+    "replace": "return found;",
     "expectFailing": "a page that adds no order, short of the list's count, fails and saves nothing"
   },
   {
     "guard": "a count that does not read saves nothing",
-    "file": "src/page.js",
+    "file": "../../core/walk.js",
     "find": "var short = got.count === null || read + unreadable < got.count;",
     "replace": "var short = got.count !== null && read + unreadable < got.count;",
     "expectFailing": "a list whose count does not read fails and saves nothing, unless the range ends first"
   },
   {
+    "guard": "a counted list whose pages run out short of its count saves nothing",
+    "file": "../../core/walk.js",
+    "find": "if (!more || !added) {",
+    "replace": "if (!added) {",
+    "expectFailing": "whose pages run out short of its count fails and saves nothing"
+  },
+  {
     "guard": "an order older than the range ends the read",
-    "file": "src/page.js",
-    "find": "if (!past && short && added > 0) {",
-    "replace": "if (short && added > 0) {",
+    "file": "../../core/walk.js",
+    "find": "if (past) {\n          return found;",
+    "replace": "if (false) {\n          return found;",
     "expectFailing": "a year opens only its own orders, and stops at the first older one"
   },
   {
     "guard": "recent days count back from today",
-    "file": "src/page.js",
-    "find": "if (c.days ? day(o.date) < day(since) : c.year !== null && o.date.year < c.year) {",
-    "replace": "if (c.year !== null && o.date.year < c.year) {",
+    "file": "../../core/walk.js",
+    "find": "if (c.days ? day(order.date) < day(since) : c.year !== null && order.date.year < c.year) {",
+    "replace": "if (c.year !== null && order.date.year < c.year) {",
     "expectFailing": "recent days are counted back from today"
   },
   {
     "guard": "an order not on its page is counted",
-    "file": "src/page.js",
+    "file": "../../core/walk.js",
     "find": "unreadable++;\n          }\n          return next(i + 1);",
     "replace": "}\n          return next(i + 1);",
     "expectFailing": "leaves out an order whose page is not the order, and says so"
   },
   {
     "guard": "requests are paced",
-    "file": "src/page.js",
-    "find": "return (asked++ ? HAB.after(HAB.PACE) : Promise.resolve()).then(function () {",
+    "file": "../../core/walk.js",
+    "find": "return (asked++ ? o.net.after(o.net.PACE) : Promise.resolve()).then(function () {",
     "replace": "return Promise.resolve().then(function () {",
     "expectFailing": "waits PACE before each request after the first"
   },
   {
     "guard": "Escape stops the read",
-    "file": "src/page.js",
+    "file": "../../core/walk.js",
     "find": "if (run) {\n          run = null;\n          panel.busy(false);",
     "replace": "if (false) {",
     "expectFailing": "Escape stops the read, and nothing is saved"
   },
   {
     "guard": "nothing read is a failure",
-    "file": "src/page.js",
+    "file": "../../core/walk.js",
     "find": "if (!done.rows.length && (done.unreadable || (n && !read))) {",
     "replace": "if (false) {",
     "expectFailing": "every order unreadable fails rather than saying there are none"

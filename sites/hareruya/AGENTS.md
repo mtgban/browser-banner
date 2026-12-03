@@ -37,7 +37,7 @@ src/split.js     a product line into the columns mtgban's upload reads
 src/history.js   an order to its line, and the history CSV
 src/order.js     an order's cards, and their CSV
 src/handoff.js   core/handoff.js's sender, Magic only, Hareruya's words
-src/page.js      content script: the list's panel, an order's panel
+src/page.js      content script: the list's panel (core/walk.js), an order's panel
 scripts/cut.js            cuts a fixture from a parsed page
 scripts/cut-fixtures.mjs  runs it on saved pages, locally only
 tests/panel.js   stands the script up in a window; pages from the fixtures

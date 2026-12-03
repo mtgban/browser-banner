@@ -270,6 +270,7 @@
         "core/money.js",
         "core/ranges.js",
         "core/ui.js",
+        "core/walk.js",
         "sites/hareruya/src/ui.js",
         "sites/hareruya/src/read.js",
         "sites/hareruya/src/rates.js",
