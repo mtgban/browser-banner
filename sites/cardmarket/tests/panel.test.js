@@ -476,6 +476,7 @@ describe("a handoff the tab has not answered", () => {
       "http://mtgban.com",
       "https://notmtgban.com",
       "https://mtgban.com.example.org",
+      "https://old.mtgban.com",
     ]) {
       const it = mount();
       it.send().click();

@@ -336,10 +336,10 @@
     "expectFailing": "but not one answering from anywhere but BAN"
   },
   {
-    "guard": "only a host under mtgban.com is heard",
+    "guard": "only a deployment in HOSTS is heard",
     "file": "../../core/handoff.js",
-    "find": "parsed.hostname.slice(-11) === \".mtgban.com\"",
-    "replace": "true",
+    "find": "return HOSTS[game] === parsed.host;",
+    "replace": "return true;",
     "expectFailing": "but not one answering from anywhere but BAN"
   },
   {

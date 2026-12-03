@@ -289,9 +289,16 @@
   {
     "guard": "a name only ending in mtgban.com is not mtgban",
     "file": "../../core/handoff.js",
-    "find": "parsed.hostname.slice(-11) === \".mtgban.com\"",
-    "replace": "parsed.hostname.slice(-10) === \"mtgban.com\"",
+    "find": "return HOSTS[game] === parsed.host;",
+    "replace": "return parsed.host.slice(-10) === \"mtgban.com\";",
     "expectFailing": "is not a name that only ends in mtgban.com"
+  },
+  {
+    "guard": "a name under mtgban.com that serves no game is not mtgban",
+    "file": "../../core/handoff.js",
+    "find": "return HOSTS[game] === parsed.host;",
+    "replace": "return parsed.host === \"mtgban.com\" || parsed.host.slice(-11) === \".mtgban.com\";",
+    "expectFailing": "is not a name under mtgban.com that serves no game"
   },
   {
     "guard": "mtgban is answered over https only",
