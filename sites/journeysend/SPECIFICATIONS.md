@@ -62,7 +62,9 @@ whose `connect-src` lets them ask the shop's Storefront API
 ## 3. The catalogue
 
 Each line's product is asked of the shop's Storefront API, by handle, 50 to
-a query, with no cookie and no token: its `productType` and `tags`. A Magic
+a query, with no cookie and no token: its `productType` and `tags`. The
+API's version is in the address; Shopify supports one for twelve months, and
+`tests/repo.test.js` fails once it is over nine months old. A Magic
 single's type is `Magic the Gathering Single`; the gifts the shop adds are
 untyped. A tag `Link Product Tid: <n>` is the product's TCGplayer id, on 28
 of the 91 singles; every one named, on Scryfall, the card, set and treatment
