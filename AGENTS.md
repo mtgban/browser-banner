@@ -44,6 +44,7 @@ core/csv.js      rows to CSV, as Go's csv.Writer quotes them
 core/money.js    the money a store prints, to cents and back; the calendar
 core/ranges.js   the range picker, and the name its file is saved under
 core/ui.js       the panel and the download
+core/walk.js     a paged order list's history: the range, the walk, the file
 core/panel.css   how the panel looks, and the range picker in it
 core/handoff.js  rows to mtgban's upload, by message or in a link
 sites/<store>/   one store: its source, docs, tests and fixtures

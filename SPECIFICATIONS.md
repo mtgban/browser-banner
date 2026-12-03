@@ -106,6 +106,13 @@ A walk that misses a page, or sees the list change so that it cannot vouch
 for it, writes nothing. Whether one order that cannot be read is left out and
 counted or stops the walk is each store's own.
 
+A store whose order list is pages of a few orders, each order opened for its
+line, takes its history panel from `core/walk.js`: Hareruya so far. The walk
+reads the list newest first until an order is older than the range or the
+list is done. A list that says how many orders it holds is done once that
+many are read, and a walk short of it fails; one that does not is done when
+it has no next page, or one already read.
+
 ## 6. Reading
 
 - **Requests** are one at a time, a walk's 1.2 s apart (`PACE`, each store's
