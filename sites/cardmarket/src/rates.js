@@ -72,8 +72,11 @@ globalThis.MKM = globalThis.MKM || {};
   // fetchRates answers with the multipliers, or null when the feed cannot be
   // read. Null is a price column left empty, not a run refused: the cards
   // are still worth uploading when only their asking price is missing.
+  //
+  // The feed says a copy keeps for a week, so the browser is asked to check
+  // it with jsDelivr first rather than price with a rate days old.
   MKM.fetchRates = function () {
-    return fetch(FEED, { signal: MKM.deadline ? MKM.deadline() : undefined })
+    return fetch(FEED, { cache: "no-cache", signal: MKM.deadline ? MKM.deadline() : undefined })
       .then(function (response) {
         if (!response.ok) {
           throw new Error("rates: HTTP " + response.status);

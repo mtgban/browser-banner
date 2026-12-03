@@ -20,9 +20,11 @@ globalThis.HAB = globalThis.HAB || {};
   };
 
   // fetchRate answers with yen per dollar, or null when the feed cannot be
-  // read: the cards are still worth sending without their prices.
+  // read: the cards are still worth sending without their prices. The feed
+  // says a copy keeps for a week, so the browser checks it with jsDelivr
+  // first rather than price with a rate days old.
   HAB.fetchRate = function () {
-    return fetch(FEED, { signal: HAB.deadline() })
+    return fetch(FEED, { cache: "no-cache", signal: HAB.deadline() })
       .then(function (response) {
         if (!response.ok) {
           throw new Error("rate: HTTP " + response.status);

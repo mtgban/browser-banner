@@ -712,5 +712,12 @@
     "find": "rows.then(take, fail);",
     "replace": "rows.then(take);",
     "expectFailing": "closes the tab it opened and says what went wrong"
+  },
+  {
+    "guard": "the rate feed is checked with jsDelivr, not taken from a week-old copy",
+    "file": "src/rates.js",
+    "find": "fetch(FEED, { cache: \"no-cache\", ",
+    "replace": "fetch(FEED, { ",
+    "expectFailing": "has the browser check its copy, which it would keep a week"
   }
 ]

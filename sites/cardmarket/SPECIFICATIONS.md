@@ -336,7 +336,9 @@ https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.
 ```
 
 It serves `Access-Control-Allow-Origin: *`, so a content script can fetch it
-with no host permission. It quotes what one dollar buys, so a price going
+with no host permission. It also serves `max-age=604800`, so it is fetched
+with `cache: "no-cache"`: the browser checks its copy with jsDelivr rather
+than price with a rate up to a week old. It quotes what one dollar buys, so a price going
 the other way is **divided**: `rates[c] = 1 / quoted[c]`. A currency quoted
 at zero is left out rather than kept as an infinity - it converts nothing,
 and a missing entry omits the price where an infinity would invent one.

@@ -69,8 +69,8 @@ export function pastLast() {
 
 // mount opens path. pages are the list's, by its page parameter; orders the
 // order pages by id, the fixture's order otherwise; rate the feed's quote,
-// null for a feed that fails; answer(url), when given, answers instead where
-// it answers at all.
+// null for a feed that fails; answer(url, options), when given, answers
+// instead where it answers at all.
 export function mount({ path = LIST, pages = listPages(), orders = {}, rate = 156.25, answer, blockPopups, here } = {}) {
   const window = new Window({ url: SITE + path });
   const time = clock(window);
@@ -84,9 +84,9 @@ export function mount({ path = LIST, pages = listPages(), orders = {}, rate = 15
     return orders[id] || orderPage(id);
   }
   window.document.body.innerHTML = here !== undefined ? here : page(path);
-  window.fetch = (url) => {
+  window.fetch = (url, options) => {
     asked.push(String(url).replace(SITE, ""));
-    const own = answer && answer(String(url));
+    const own = answer && answer(String(url), options);
     if (own) return own;
     if (String(url) === FEED) {
       if (rate === null) return Promise.resolve({ ok: false, status: 503, json: () => Promise.reject(new Error("no")) });

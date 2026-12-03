@@ -278,5 +278,12 @@
     "find": "if (path === \"/en/mypage/shopping_history\") {",
     "replace": "if (/shopping_history$/.test(path)) {",
     "expectFailing": "shows on the order list alone, with the year picked"
+  },
+  {
+    "guard": "the rate feed is checked with jsDelivr, not taken from a week-old copy",
+    "file": "src/rates.js",
+    "find": "fetch(FEED, { cache: \"no-cache\", ",
+    "replace": "fetch(FEED, { ",
+    "expectFailing": "are priced at a rate the browser checked with the feed, not a week-old copy"
   }
 ]
