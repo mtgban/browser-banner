@@ -246,6 +246,7 @@
         "core/money.js",
         "core/ranges.js",
         "core/ui.js",
+        "core/walk.js",
         "sites/starcitygames/src/ui.js",
         "sites/starcitygames/src/read.js",
         "sites/starcitygames/src/money.js",

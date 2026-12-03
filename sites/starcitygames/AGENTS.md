@@ -39,7 +39,7 @@ src/money.js     what an order came to: refunds, discount, store credit
 src/history.js   an order to its line, and the history CSV
 src/order.js     an order's cards, from their SKUs, and their CSV
 src/handoff.js   core/handoff.js's sender, Magic only, SCG's words
-src/page.js      content script: the list's panel, an order's panel
+src/page.js      content script: the list's panel (core/walk.js), an order's panel
 scripts/cut-fixtures.mjs  cuts tests/fixtures/ from saved pages, locally only
 tests/panel.js   stands the script up in a window; pages from the fixtures
 tests/mutations.json  each guard, the text that breaks it, the test that fails
