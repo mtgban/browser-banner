@@ -41,6 +41,16 @@ describe("the manifest", () => {
     expect(manifest.version).toBe(JSON.parse(read("package.json")).version);
   });
 
+  // Send hands mtgban the rows read from the page and the page's address.
+  // Firefox asks for that consent at install only from 140, and from 142 on
+  // Android.
+  test("tells Firefox what Send hands mtgban", () => {
+    const gecko = manifest.browser_specific_settings.gecko;
+    expect(gecko.data_collection_permissions).toEqual({ required: ["websiteContent", "browsingActivity"] });
+    expect(gecko.strict_min_version).toBe("140.0");
+    expect(manifest.browser_specific_settings.gecko_android.strict_min_version).toBe("142.0");
+  });
+
   test("asks for no permissions and hands the pages nothing", () => {
     for (const key of [
       "permissions",
