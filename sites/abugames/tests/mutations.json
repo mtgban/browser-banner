@@ -1,0 +1,142 @@
+[
+  {
+    "guard": "a page with no count of orders is refused",
+    "file": "src/read.js",
+    "find": "if (!amount) {",
+    "replace": "if (false) {",
+    "expectFailing": "refuses a page with no count of orders"
+  },
+  {
+    "guard": "an order's columns must be the list's own",
+    "file": "src/read.js",
+    "find": "if (head.join(\"|\") !== k.columns.join(\"|\") || c.length !== k.columns.length) {",
+    "replace": "if (c.length < 5) {",
+    "expectFailing": "an order whose number, time, status, total or points do not read does not read"
+  },
+  {
+    "guard": "an order's number has its list's shape",
+    "file": "src/read.js",
+    "find": "if (!k.number.test(number) || !date || !status || total === null) {",
+    "replace": "if (!date || !status || total === null) {",
+    "expectFailing": "an order whose number, time, status, total or points do not read does not read"
+  },
+  {
+    "guard": "an order with no status does not read",
+    "file": "src/read.js",
+    "find": "if (!k.number.test(number) || !date || !status || total === null) {",
+    "replace": "if (!k.number.test(number) || !date || total === null) {",
+    "expectFailing": "an order whose number, time, status, total or points do not read does not read"
+  },
+  {
+    "guard": "an order's points must read",
+    "file": "src/read.js",
+    "find": "if (!POINTS.test(out.points)) {",
+    "replace": "if (false) {",
+    "expectFailing": "an order whose number, time, status, total or points do not read does not read"
+  },
+  {
+    "guard": "a buylist order with no payment type does not read",
+    "file": "src/read.js",
+    "find": "if (!out.payment) {",
+    "replace": "if (false) {",
+    "expectFailing": "a buylist order with no payment type, or an order's number, does not read"
+  },
+  {
+    "guard": "a wait stops once the app leaves the list",
+    "file": "src/read.js",
+    "find": "if (!path.test(location.pathname)) {\n        throw new Error(ABUB.LEFT);\n      }\n      if (ready()) {",
+    "replace": "if (ready()) {",
+    "expectFailing": "the app going to its error page stops the walk"
+  },
+  {
+    "guard": "a page the app does not draw fails in time",
+    "file": "src/read.js",
+    "find": "if (waited >= ms) {",
+    "replace": "if (false) {",
+    "expectFailing": "a next page the app does not draw fails in time"
+  },
+  {
+    "guard": "the walk reads page after page in order",
+    "file": "src/historypanel.js",
+    "find": "if (l.page !== n || l.count !== count) {",
+    "replace": "if (l.page !== n) {",
+    "expectFailing": "a list whose count changes between pages fails"
+  },
+  {
+    "guard": "an order seen twice is refused",
+    "file": "src/historypanel.js",
+    "find": "if (seen[r.number]) {",
+    "replace": "if (false) {",
+    "expectFailing": "an order on two pages fails"
+  },
+  {
+    "guard": "the list must be newest first",
+    "file": "src/historypanel.js",
+    "find": "if (last !== null && r.placed > last) {",
+    "replace": "if (false) {",
+    "expectFailing": "an older order before a newer one fails"
+  },
+  {
+    "guard": "the walk stops at the first older order",
+    "file": "src/historypanel.js",
+    "find": "if (BAN.before(r.date, c, since)) {\n            return",
+    "replace": "if (false) {\n            return",
+    "expectFailing": "a year stops at the first older order"
+  },
+  {
+    "guard": "a walk short of the list's count is refused",
+    "file": "src/historypanel.js",
+    "find": "if (read !== count) {",
+    "replace": "if (false) {",
+    "expectFailing": "a list short of its count fails"
+  },
+  {
+    "guard": "each page after the first waits PACE",
+    "file": "src/historypanel.js",
+    "find": "return ABUB.after(ABUB.PACE)",
+    "replace": "return ABUB.after(0)",
+    "expectFailing": "waits PACE before each page after the first"
+  },
+  {
+    "guard": "a stopped walk presses nothing more",
+    "file": "src/historypanel.js",
+    "find": "if (!alive()) {\n              return false;\n            }\n            if (!k.path.test(location.pathname)) {",
+    "replace": "if (!k.path.test(location.pathname)) {",
+    "expectFailing": "Escape stops the walk"
+  },
+  {
+    "guard": "the walk starts from the first page",
+    "file": "src/historypanel.js",
+    "find": "if (start.page === 1) {",
+    "replace": "if (true) {",
+    "expectFailing": "starts from the first page, whichever the app shows"
+  },
+  {
+    "guard": "every order unreadable fails",
+    "file": "src/historypanel.js",
+    "find": "if (done.unreadable) {\n              panel.word",
+    "replace": "if (false) {\n              panel.word",
+    "expectFailing": "every order unreadable fails rather than saying there are none"
+  },
+  {
+    "guard": "the panel stays on the app's error page",
+    "file": "src/page.js",
+    "find": "return ERROR.test(at) ? shown : null;",
+    "replace": "return null;",
+    "expectFailing": "the app going to its error page stops the walk"
+  },
+  {
+    "guard": "a list's panel shows on that list alone",
+    "file": "src/read.js",
+    "find": "path: /^\\/account\\/orders\\/list\\/?$/,",
+    "replace": "path: /^\\/account\\/orders\\//,",
+    "expectFailing": "show on each list alone"
+  },
+  {
+    "guard": "pages none of which read still differ",
+    "file": "src/historypanel.js",
+    "find": "return l.sign;",
+    "replace": "return l.rows.map(function (r) { return r ? r.number : \"?\"; }).join(\",\");",
+    "expectFailing": "every order unreadable fails rather than saying there are none"
+  }
+]
