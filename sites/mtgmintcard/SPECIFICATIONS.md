@@ -8,15 +8,16 @@ fetched in turn, and off saved pages of each kind.
 
 ## 1. What it is
 
-Content scripts on three paths of `https://www.mtgmintcard.com`, with the
+Content scripts on four paths of `https://www.mtgmintcard.com`, with the
 panel every store shares (the "MMC BANner" heading, MMC being what mtgban
 calls the store). On the order history, `/account-order-history`, it saves
 the purchases and sales as CSV, one line a record (section 5). On a
 purchase, `/account-history-info?order_id=<n>`, and on a sale,
 `/buylist-account-history-info?order_id=<n>`, it sends the record's cards to
-BAN or saves them as CSV (sections 3 and 4). Every page is drawn on the
-server; none has a Content-Security-Policy or a Cross-Origin-Opener-Policy,
-so Send to BAN goes by message.
+BAN or saves them as CSV (sections 3 and 4). On the cart, `/shopping-cart`,
+it does the same with the cart's cards (section 6). Every page is drawn on
+the server; none has a Content-Security-Policy or a
+Cross-Origin-Opener-Policy, so Send to BAN goes by message.
 
 ## 2. The pages
 
@@ -51,6 +52,11 @@ so Send to BAN goes by message.
   not graded yet) or none ($0.00, not taken). Then Sub Total and Total, the
   offer's and the graded, and the 10% Store Credit Bonus and Total Store
   Credit, each both ways.
+- **The cart** is `#ShoppingCartDetail`: per product a remove button, the
+  name linked to its page with a hidden `shopping_cart_product_name_<id>`
+  holding it whole, Edition, Language, Material, Price, a `select` of the
+  quantity, Total; then a Sub Total row with the copies and the amount. It
+  has no Condition column.
 - **A name** is the card's, then its words in parentheses, the last one the
   grade where it is not Near Mint: `Aladdin (SP)`, `Island (441) (Retro
   Frame)`, `Lathiel, the Bounteous Dawn (Halo Foil) (Played)`. A Japanese
@@ -58,7 +64,7 @@ so Send to BAN goes by message.
   joined by ` // `. The pages cut a name at 63 or 64 characters, and an
   Edition at 50 ("The Lord of the Rings: Tales of Middle-earth Comma").
 - **No page carries a vendor's id**: no TCGplayer, Scryfall or Cardmarket id,
-  on the records or a product's own page.
+  on the records, the cart or a product's own page.
 
 ## 3. A purchase's cards
 
@@ -116,6 +122,15 @@ Store Credit. Otherwise the line has no amounts and the panel names it. A
 cancelled or refunded purchase came to nothing: no copies, all zeros. A sale
 with a copy still Unverified has only its offer. A page that is not the
 record's own is counted and left out.
+
+## 6. The cart
+
+The same columns, one line a product, at its price, the quantity as now
+chosen. The condition is the grade the name carries: none is NM, `(SP)` SP,
+`(Played)` MP, as the Condition column said on every one of 450 purchase
+lines whose name is whole; a cut name has no condition. The lines must come
+to the cart's Sub Total, copies and amount, or the panel says to reload.
+The file is `mintcard-cart-<yyyy-mm-dd>.csv`.
 
 ## Measured
 

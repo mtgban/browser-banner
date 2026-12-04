@@ -231,6 +231,27 @@
     "expectFailing": "not yet graded go at the offer with no condition, and are counted"
   },
   {
+    "guard": "the cart comes to its Sub Total",
+    "file": "src/order.js",
+    "find": "if (!sub || sub.copies !== copies || sub.amount !== amount) {",
+    "replace": "if (!sub) {",
+    "expectFailing": "refuse a cart that does not come to its Sub Total"
+  },
+  {
+    "guard": "a cut name in the cart has no condition",
+    "file": "src/order.js",
+    "find": "var grade = s.cut ? \"\" : ",
+    "replace": "var grade = ",
+    "expectFailing": "read no grade as NM, Played as MP, and a cut name as no condition"
+  },
+  {
+    "guard": "a page with no cart is refused",
+    "file": "src/order.js",
+    "find": "throw new Error(MMCB.NO_CART);",
+    "replace": "return result([], { unreadable: 0 });",
+    "expectFailing": "a page with no cart says so"
+  },
+  {
     "guard": "a cancelled purchase came to nothing",
     "file": "src/history.js",
     "find": "return { subtotal: 0, discount: 0, shipping: 0, total: 0, credit: null };",

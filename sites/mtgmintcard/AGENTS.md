@@ -2,8 +2,8 @@
 
 Guidance for AI coding agents working on MTGMintCard's part of **BANner**,
 the browser extension: it saves the history of purchases and buylist sales
-as CSV, and sends a purchase's or a sale's cards to mtgban's uploader or
-saves them as CSV. Read `SPECIFICATIONS.md` for what it does and
+as CSV, and sends a purchase's, a sale's or the cart's cards to mtgban's
+uploader or saves them as CSV. Read `SPECIFICATIONS.md` for what it does and
 what is known about the store's pages; this file is about how to work on it
 without breaking it.
 
@@ -18,8 +18,8 @@ traps and the commits. This file says only what is this store's own.
 MMC_SAVED="<page.html>:<page.html>" bun test sites/mtgmintcard
 ```
 
-Each is a page of the history, a purchase or a sale, saved from a signed-in
-browser. `tests/saved.test.js` reads each, prints what it made of
+Each is a page of the history, a purchase, a sale or the cart, saved from a
+signed-in browser. `tests/saved.test.js` reads each, prints what it made of
 it, and checks every record adds up and every line reads. Without the
 variable it skips.
 
@@ -37,11 +37,12 @@ them back.
 src/ui.js           core/ui.js's panel and download, the panel headed MMC
 src/read.js         the history's and the records' pages into plain records
 src/split.js        a product name into the columns mtgban's upload reads
-src/order.js        a purchase's and a sale's cards, and their CSV
+src/order.js        a purchase's, a sale's and the cart's cards, and their CSV
 src/history.js      a record into its line of the history, and the history CSV
 src/handoff.js      core/handoff.js's sender, Magic only, the store's words
-src/listpanel.js    the panel a purchase and a sale share: Send to BAN and CSV
+src/listpanel.js    the panel the records and the cart share: Send to BAN, CSV
 src/orderpanel.js   a purchase's panel and a sale's
+src/cartpanel.js    content script on the cart: the shared panel on it
 src/historypanel.js the history's panel, core/walk.js's
 src/page.js         content script on the account pages: each one's panel
 scripts/cut.js            cuts a fixture from a saved page
@@ -61,9 +62,9 @@ tests/           bun + happy-dom, no browser
   its Sub Total, copies and amount, and its totals to its Total; a sale's
   offers to its offer, its grades to its graded Sub Total. One that does not
   is saved with no amounts and named in the panel.
-- **A grade is the store's.** A purchase's Condition column and a sale's
-  grade for each copy each go to the word mtgban reads, and nothing else is
-  a condition.
+- **A grade is the store's.** A purchase's Condition column, a sale's grade
+  for each copy, the grade the cart's name carries: each goes to the word
+  mtgban reads, and nothing else is a condition.
 - **Measure a rule change against mtgban's upload.** Run every line of the
   saved records through `internal/docparse` in mtgban-website, before and
   after, and look at every card that moved.

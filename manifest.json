@@ -557,6 +557,30 @@
         "core/panel.css"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.mtgmintcard.com/shopping-cart*"
+      ],
+      "js": [
+        "core/net.js",
+        "core/csv.js",
+        "core/money.js",
+        "core/ranges.js",
+        "core/ui.js",
+        "sites/mtgmintcard/src/ui.js",
+        "sites/mtgmintcard/src/read.js",
+        "sites/mtgmintcard/src/split.js",
+        "sites/mtgmintcard/src/order.js",
+        "core/handoff.js",
+        "sites/mtgmintcard/src/handoff.js",
+        "sites/mtgmintcard/src/listpanel.js",
+        "sites/mtgmintcard/src/cartpanel.js"
+      ],
+      "css": [
+        "core/panel.css"
+      ],
+      "run_at": "document_idle"
     }
   ]
 }

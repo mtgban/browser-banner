@@ -19,3 +19,7 @@ test("a purchase and a sale, cut again, are themselves", () => {
   expect(cut.record(page(fixture("order-coupon.html")), 1)).toBe(text("order-coupon.html"));
   expect(cut.record(page(fixture("sale-graded.html")), 3)).toBe(text("sale-graded.html"));
 });
+
+test("the cart, cut again, is the cart", () => {
+  expect(cut.cart(page(fixture("cart.html")))).toBe(text("cart.html"));
+});

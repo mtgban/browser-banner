@@ -1,6 +1,6 @@
-// The panel a purchase and a sale share (SPECIFICATIONS.md, sections 3 and
-// 4): Send to BAN and CSV for a list of cards, read from the page on each
-// click.
+// The panel a purchase, a sale and the cart share (SPECIFICATIONS.md,
+// sections 3, 4 and 6): Send to BAN and CSV for a list of cards, read from
+// the page on each click.
 
 globalThis.MMCB = globalThis.MMCB || {};
 
@@ -36,7 +36,7 @@ globalThis.MMCB = globalThis.MMCB || {};
 
   // listPanel makes the panel, given o: read(), answering what
   // MMCB.orderLines does or throwing what stops it; file(r), the CSV's
-  // name; what, "purchase" or "sale"; none, said where no line is
+  // name; what, "purchase", "sale" or "cart"; none, said where no line is
   // kept; and hint. It answers with the panel and what cancels its work.
   MMCB.listPanel = function (o) {
     var panel = MMCB.panel();

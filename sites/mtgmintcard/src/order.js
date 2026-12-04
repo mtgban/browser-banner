@@ -1,5 +1,5 @@
-// A purchase's cards and a sale's (SPECIFICATIONS.md, sections 3 and 4):
-// one line per card, its name split into the columns
+// A purchase's cards, a sale's cards and the cart's (SPECIFICATIONS.md,
+// sections 3, 4 and 6): one line per card, its name split into the columns
 // mtgban's upload reads, and their CSV.
 
 globalThis.MMCB = globalThis.MMCB || {};
@@ -18,6 +18,8 @@ globalThis.MMCB = globalThis.MMCB || {};
 
   MMCB.UNVERIFIED = "Unverified";
   MMCB.MISSING = "Missing";
+  MMCB.NO_CART = "No cart on this page to read";
+  MMCB.UNEVEN = "The cart's lines do not come to its Sub Total; reload the page and try again";
 
   // VOID are the statuses of a record that came to nothing.
   MMCB.VOID = ["Cancelled", "Refund"];
@@ -150,6 +152,62 @@ globalThis.MMCB = globalThis.MMCB || {};
     var r = result(lines, left);
     r.pending = pending;
     return r;
+  };
+
+  // cartLines reads the cart in the page in front: one line per row, at its
+  // price, quantity as now chosen. The cart has no Condition column; the
+  // grade is the one the name carries, which matched the Condition column
+  // of every purchase read, and is not known where the name is cut. The
+  // rows must come to the cart's Sub Total, copies and amount.
+  MMCB.cartLines = function (doc) {
+    var t = doc.getElementById("ShoppingCartDetail");
+    if (!t) {
+      throw new Error(MMCB.NO_CART);
+    }
+    var left = { unreadable: 0 };
+    var lines = [];
+    var copies = 0;
+    var amount = 0;
+    var sub = null;
+    Array.prototype.slice.call(t.rows, 1).forEach(function (tr) {
+      var c = tr.cells;
+      var pick = tr.querySelector("select[name^='multiple_quantity_']");
+      if (!pick) {
+        if (c.length === 8 && c[5].textContent.trim() === "Sub Total:") {
+          sub = { copies: /^\d+$/.test(c[6].textContent.trim()) ? Number(c[6].textContent.trim()) : null, amount: MMCB.money(c[7].textContent) };
+        }
+        return;
+      }
+      var named = tr.querySelector("input[type=hidden][name^='shopping_cart_product_name_']");
+      var product = named ? named.name.replace("shopping_cart_product_name_", "") : "";
+      var q = /^\d+$/.test(pick.value) ? Number(pick.value) : null;
+      var row = {
+        title: named ? named.value : "",
+        edition: c.length === 8 ? c[2].textContent.trim() : "",
+        language: c.length === 8 ? c[3].textContent.trim() : "",
+        material: c.length === 8 ? c[4].textContent.trim() : "",
+        product: /^\d+$/.test(product) ? product : "",
+      };
+      var price = c.length === 8 ? MMCB.money(c[5].textContent) : null;
+      var s = MMCB.split(row.title);
+      var grade = s.cut ? "" : CONDITIONS[s.grade || "NM"];
+      var l = count(q) && price !== null ? card(row, grade) : null;
+      if (count(q) && price !== null) {
+        copies += q;
+        amount += q * price;
+      }
+      if (!l) {
+        left.unreadable++;
+        return;
+      }
+      l.quantity = q;
+      l.price = price;
+      lines.push(l);
+    });
+    if (!sub || sub.copies !== copies || sub.amount !== amount) {
+      throw new Error(MMCB.UNEVEN);
+    }
+    return result(lines, left);
   };
 
   // [header, field of a line], named so mtgban's upload reads each.
