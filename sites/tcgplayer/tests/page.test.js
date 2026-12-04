@@ -41,6 +41,20 @@ describe("the panel", () => {
     expect(p.tip()).toBe("Save a range of orders as CSV");
   });
 
+  test("says reading, not ready, while the walk sets the range before its first page", async () => {
+    const p = mount({ totals: { 2025: 23 } });
+    p.window.TCGB.PACE = 1000;
+    p.choose("2025");
+    p.button("Download CSV").click();
+    expect(p.busy()).toBe(true);
+    expect(p.word()).toBe("reading");
+    expect(p.done()).toBe(false);
+    await p.settle(500);
+    expect(p.session.asked).toEqual(["GET 1"]);
+    expect(p.word()).toBe("reading");
+    p.escape();
+  });
+
   test("picks the year the page already shows", () => {
     const p = mount({ range: "2024" });
     expect(p.year().value).toBe("2024");

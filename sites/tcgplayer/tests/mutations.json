@@ -754,5 +754,12 @@
     "find": "(?:-MI)?$/;",
     "replace": "(?:-[A-Z]+)?$/;",
     "expectFailing": "a Direct number may end in -MI, and in no other letters"
+  },
+  {
+    "guard": "a walk is not ready while it sets the range",
+    "file": "src/page.js",
+    "find": "panel.word(\"reading\");",
+    "replace": "",
+    "expectFailing": "says reading, not ready, while the walk sets the range before its first page"
   }
 ]
