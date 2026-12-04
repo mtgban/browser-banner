@@ -46,7 +46,7 @@ src/cart.js      the cart, as the store's cart endpoint answers, read into an or
 src/handoff.js   core/handoff.js's sender, Magic only, the store's words
 src/listpanel.js the panel Send to BAN and CSV live in
 src/orderpanel.js  an order's panel, reading the page and the catalogue
-src/historypanel.js  the list's panel: the range, and the walk through the orders
+src/historypanel.js  the list's panel: core/walk.js's, with Game Nerdz's reading
 src/cartpanel.js content script on the cart: the shared panel, reading the cart
 src/page.js      content script: the panel the account page calls for
 scripts/cut.js            cuts a fixture from a saved list or order, or the catalogue's answers

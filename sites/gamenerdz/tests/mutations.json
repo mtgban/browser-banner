@@ -155,15 +155,15 @@
   },
   {
     "guard": "the walk stops at the first order older than the range",
-    "file": "src/historypanel.js",
-    "find": "var next = past ? \"\" : GNB.nextPage(doc, href);",
-    "replace": "var next = GNB.nextPage(doc, href);",
+    "file": "../../core/walk.js",
+    "find": "if (past) {\n          return found;",
+    "replace": "if (false) {\n          return found;",
     "expectFailing": "follows the list's pages, opening the orders in range and no further"
   },
   {
     "guard": "a list none of whose orders read fails",
-    "file": "src/historypanel.js",
-    "find": "if (!rows.length && listed && !read) {",
+    "file": "../../core/walk.js",
+    "find": "if (!done.rows.length && (done.unreadable || (n && !read))) {",
     "replace": "if (false) {",
     "expectFailing": "fails, rather than saying there are none, where no order on the list reads"
   },

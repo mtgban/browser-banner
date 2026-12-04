@@ -430,6 +430,7 @@
         "core/money.js",
         "core/ranges.js",
         "core/ui.js",
+        "core/walk.js",
         "sites/gamenerdz/src/ui.js",
         "sites/gamenerdz/src/read.js",
         "sites/gamenerdz/src/split.js",
