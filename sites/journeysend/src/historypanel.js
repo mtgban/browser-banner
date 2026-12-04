@@ -27,10 +27,6 @@ globalThis.JEB = globalThis.JEB || {};
 
   var LIST = /^\/orders\/?$/;
 
-  function day(date) {
-    return date.year * 10000 + date.month * 100 + date.day;
-  }
-
   // go moves the app to path as its own links do, the address changed and
   // the app told, but in place: a walk through every order leaves the tab's
   // Back where it was.
@@ -79,24 +75,8 @@ globalThis.JEB = globalThis.JEB || {};
     var panel = JEB.panel();
     var run = null;
 
-    var now = new Date().getFullYear();
-    var choices = RECENT.map(function (days) {
-      return ["days:" + days, days + " days"];
-    });
-    choices.push(["all", "All years"]);
-    for (var y = now; y >= FIRST_YEAR; y--) {
-      choices.push([String(y), String(y)]);
-    }
-    var picker = BAN.rangePicker(choices, String(now));
+    var picker = BAN.rangeSelect(RECENT, FIRST_YEAR);
     panel.actions.appendChild(picker);
-
-    function chosen() {
-      var days = /^days:(\d+)$/.exec(picker.value);
-      if (days) {
-        return { year: null, days: Number(days[1]) };
-      }
-      return { year: picker.value === "all" ? null : Number(picker.value), days: null };
-    }
 
     // all presses Load more until the list holds every order.
     function all(alive) {
@@ -164,11 +144,10 @@ globalThis.JEB = globalThis.JEB || {};
               undated++;
               return step(i + 1);
             }
-            var older = c.days ? day(r.date) < day(since) : c.year !== null && r.date.year < c.year;
-            if (older) {
+            if (BAN.before(r.date, c, since)) {
               return { rows: rows, undated: undated };
             }
-            if (c.year === null || r.date.year === c.year) {
+            if (BAN.inRange(r.date, c, since)) {
               rows.push(r);
             }
             return step(i + 1);
@@ -210,7 +189,7 @@ globalThis.JEB = globalThis.JEB || {};
       function alive() {
         return run === token;
       }
-      var c = chosen();
+      var c = BAN.rangeOf(picker);
       var today = BAN.today();
       var since = c.days ? BAN.daysBefore(today, c.days) : null;
       panel.clear();

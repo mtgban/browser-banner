@@ -54,14 +54,9 @@
   // rebuild is set once a kept file was handed out for the chosen year.
   var rebuild = false;
 
-  // chosen is the picker's choice: a year, null for every year, or a number
-  // of recent days.
+  // chosen is the picker's choice, { year, days }.
   function chosen() {
-    var days = /^days:(\d+)$/.exec(year.value);
-    if (days) {
-      return { year: null, days: Number(days[1]) };
-    }
-    return { year: year.value === "all" ? null : Number(year.value), days: null };
+    return BAN.rangeOf(year);
   }
 
   // scope is what a choice covers, as the tooltip says it.
@@ -305,15 +300,7 @@
     panel = CKB.panel();
     store = CKB.openStore();
 
-    var now = new Date().getFullYear();
-    var choices = RECENT.map(function (days) {
-      return ["days:" + days, days + " days"];
-    });
-    choices.push(["all", "All years"]);
-    for (var y = now; y >= FIRST_YEAR; y--) {
-      choices.push([String(y), String(y)]);
-    }
-    year = BAN.rangePicker(choices, String(now));
+    year = BAN.rangeSelect(RECENT, FIRST_YEAR);
 
     go = document.createElement("button");
     go.type = "button";

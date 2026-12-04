@@ -51,35 +51,13 @@
 
   var plural = MPB.plural;
 
-  function day(date) {
-    return date.year * 10000 + date.month * 100 + date.day;
-  }
-
   // history is the order history's panel: a range and Download CSV.
   function history() {
     var panel = MPB.panel();
     var run = null;
 
-    var now = new Date().getFullYear();
-    var choices = RECENT.map(function (days) {
-      return ["days:" + days, days + " days"];
-    });
-    choices.push(["all", "All years"]);
-    for (var y = now; y >= FIRST_YEAR; y--) {
-      choices.push([String(y), String(y)]);
-    }
-    var picker = BAN.rangePicker(choices, String(now));
+    var picker = BAN.rangeSelect(RECENT, FIRST_YEAR);
     panel.actions.appendChild(picker);
-
-    // chosen is the picker's choice, { year, days }: a year, or both null
-    // for every year, or a number of recent days.
-    function chosen() {
-      var days = /^days:(\d+)$/.exec(picker.value);
-      if (days) {
-        return { year: null, days: Number(days[1]) };
-      }
-      return { year: picker.value === "all" ? null : Number(picker.value), days: null };
-    }
 
     function stop() {
       if (run) {
@@ -146,7 +124,7 @@
       }
       var token = {};
       run = token;
-      var c = chosen();
+      var c = BAN.rangeOf(picker);
       var today = BAN.today();
       var since = c.days ? BAN.daysBefore(today, c.days) : null;
       // The API is asked from the range's first day, in the browser's time.
@@ -175,7 +153,7 @@
             var r = MPB.orderRow(orders[i]);
             if (!r) {
               unreadable++;
-            } else if (c.days ? day(r.date) >= day(since) : c.year === null || r.date.year === c.year) {
+            } else if (BAN.inRange(r.date, c, since)) {
               rows.push(r);
             }
           }

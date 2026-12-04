@@ -50,16 +50,16 @@
   },
   {
     "guard": "a year keeps only its own orders",
-    "file": "src/page.js",
-    "find": "c.year === null || r.date.year === c.year",
-    "replace": "true",
+    "file": "../../core/ranges.js",
+    "find": "return range.year === null || date.year === range.year;",
+    "replace": "return true;",
     "expectFailing": "a year asks from its first day and keeps only its own orders"
   },
   {
     "guard": "recent days keep only their own orders",
-    "file": "src/page.js",
-    "find": "c.days ? day(r.date) >= day(since) :",
-    "replace": "c.days ? true :",
+    "file": "../../core/ranges.js",
+    "find": "return day(date) >= day(since);",
+    "replace": "return true;",
     "expectFailing": "keeps only the range, even when the API sends more than was asked"
   },
   {

@@ -24,20 +24,6 @@
 
   var plural = MKM.plural;
 
-  function day(date) {
-    return date.year * 10000 + date.month * 100 + date.day;
-  }
-
-  // chosen is the picker's choice, { year, days }: a year, or both null for
-  // every year, or a number of recent days.
-  function chosen() {
-    var days = /^days:(\d+)$/.exec(picker.value);
-    if (days) {
-      return { year: null, days: Number(days[1]) };
-    }
-    return { year: picker.value === "all" ? null : Number(picker.value), days: null };
-  }
-
   function after(ms) {
     return new Promise(function (resume) {
       setTimeout(resume, ms);
@@ -64,10 +50,9 @@
           continue;
         }
         seen[o.id] = true;
-        var at = day(o.date);
-        if (c.days ? at < day(since) : c.year !== null && o.date.year < c.year) {
+        if (BAN.before(o.date, c, since)) {
           past = true;
-        } else if (c.year === null || o.date.year === c.year) {
+        } else if (BAN.inRange(o.date, c, since)) {
           orders.push(o);
         }
       }
@@ -109,7 +94,7 @@
     }
     var token = {};
     run = token;
-    var c = chosen();
+    var c = BAN.rangeOf(picker);
     var today = BAN.today();
     var since = c.days ? BAN.daysBefore(today, c.days) : null;
     panel.clear();
@@ -163,15 +148,7 @@
     panel.clear();
   }
 
-  var now = new Date().getFullYear();
-  var choices = RECENT.map(function (days) {
-    return ["days:" + days, days + " days"];
-  });
-  choices.push(["all", "All years"]);
-  for (var y = now; y >= FIRST_YEAR; y--) {
-    choices.push([String(y), String(y)]);
-  }
-  picker = BAN.rangePicker(choices, String(now));
+  picker = BAN.rangeSelect(RECENT, FIRST_YEAR);
   panel.actions.appendChild(picker);
   go = document.createElement("button");
   go.type = "button";

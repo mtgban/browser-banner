@@ -246,9 +246,9 @@
   },
   {
     "guard": "recent days count back from today",
-    "file": "../../core/walk.js",
-    "find": "if (c.days ? day(order.date) < day(since) : c.year !== null && order.date.year < c.year) {",
-    "replace": "if (c.year !== null && order.date.year < c.year) {",
+    "file": "../../core/ranges.js",
+    "find": "return range.days ? day(date) < day(since) : range.year !== null && date.year < range.year;",
+    "replace": "return range.year !== null && date.year < range.year;",
     "expectFailing": "recent days are counted back from today"
   },
   {
