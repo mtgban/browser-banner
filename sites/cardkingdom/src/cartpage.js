@@ -771,17 +771,23 @@
             return CKB.keepList(s, fetched).catch(function () {});
           });
         });
-      })
-      .catch(function (err) {
+      }, function (err) {
         // A read Escape cancelled has nothing to say.
         if (reading !== controller) {
           return;
         }
         reading = null;
         panel.busy(false);
-        restore().then(function () {
+        return restore().then(function () {
           panel.fail(err && err.message ? err.message : String(err));
         });
+      })
+      .catch(function (err) {
+        // The list came, and marking the cart with it failed; a read begun
+        // since holds the panel.
+        if (!reading) {
+          panel.fail(err && err.message ? err.message : String(err));
+        }
       });
   }
 

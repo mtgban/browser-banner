@@ -1293,5 +1293,12 @@
     "find": "find: CKB.purchaseRow",
     "replace": "find: CKB.invoiceRow",
     "expectFailing": "says how many lines the list has, and saves them named for the order"
+  },
+  {
+    "guard": "a cart the list cannot mark says why",
+    "file": "src/cartpage.js",
+    "find": "        if (!reading) {\n          panel.fail(",
+    "replace": "        if (false) {\n          panel.fail(",
+    "expectFailing": "a cart that cannot be marked with the list read says why"
   }
 ]

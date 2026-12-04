@@ -462,9 +462,10 @@ price* or badge. The tooltip
 is two lines: every verdict counted ("2 prices are the same", "1 price is
 better, 1 worse, 5 the same"), then when the list was built ("Price list of
 2026-09-17 04:04"), and how many of its rows were skipped (section 4) when
-any were ("(3 rows unreadable)"). A refused read is a red cross with the reason, and marks
-already on the page stay. Escape stops a read and keeps nothing. A cart with
-no lines gets no panel.
+any were ("(3 rows unreadable)"). A refused read, or a cart the list read
+cannot mark, is a red cross with the reason, and marks already on the page
+stay. Escape stops a read and keeps nothing. A cart with no lines gets no
+panel.
 
 ## 14. Fixtures
 
