@@ -286,6 +286,118 @@ describe("the order history's panel", () => {
   });
 });
 
+describe("what the order history has read", () => {
+  const second = async (it) => ({ name: it.saved[1].name, text: await it.saved[1].blob.text() });
+
+  test("is kept: Download CSV again asks nothing and saves the same file", async () => {
+    const it = mount({ limit: 2 });
+    it.choose("all");
+    it.go();
+    await it.settle(80);
+    const asked = it.asked.length;
+    it.go();
+    await it.settle(80);
+    expect(it.asked.length).toBe(asked);
+    expect(await second(it)).toEqual(await it.file());
+    expect(it.tip()).toBe("Saved mp-orders-all.csv: 6 orders; 1 order has a refund ManaPool does not state, left empty");
+  });
+
+  test("covers a range inside the one listed, asking nothing", async () => {
+    const it = mount();
+    it.choose("all");
+    it.go();
+    await it.settle(80);
+    const asked = it.asked.length;
+    it.choose("2025");
+    it.go();
+    await it.settle();
+    expect(it.asked.length).toBe(asked);
+    const file = await second(it);
+    expect(file.name).toBe("mp-orders-2025.csv");
+    expect(file.text.trimEnd().split("\n").slice(1).map((l) => l.split(",")[0])).toEqual(["1003", "1002"]);
+  });
+
+  test("a range further back is listed again, from its own first day", async () => {
+    const it = mount();
+    it.choose("2025");
+    it.go();
+    await it.settle();
+    const asked = it.asked.length;
+    it.choose("2024");
+    it.go();
+    await it.settle(80);
+    expect(decodeURIComponent(it.asked[asked])).toContain("&since=" + new Date(2024, 0, 1).toISOString());
+    const lines = (await second(it)).text.trimEnd().split("\n").slice(1);
+    expect(lines.map((l) => l.split(",")[0])).toEqual(["1001"]);
+    expect(amounts(lines[0])).toBe(AMOUNTS[1001]);
+  });
+
+  test("only the orders not yet charged have their pages asked", async () => {
+    const it = mount();
+    it.choose("2025");
+    it.go();
+    await it.settle();
+    const asked = it.asked.length;
+    it.choose("all");
+    it.go();
+    await it.settle(80);
+    const newest = ordersAged().reverse();
+    expect(it.asked.slice(asked)).toEqual(["/api/v1/buyer/orders?limit=100&offset=0", ...[newest[0], newest[1], newest[2], newest[5]].map(dataURL)]);
+    const lines = (await second(it)).text.trimEnd().split("\n").slice(1);
+    expect(lines.map(amounts)).toEqual(["1006", "1005", "1004", "1003", "1002", "1001"].map((n) => AMOUNTS[n]));
+  });
+
+  test("an order page that did not read is asked again, and its charges kept once read", async () => {
+    const orders = ordersAged();
+    let refuse = true;
+    const fixture = pages();
+    const it = mount({ pages: new Proxy(fixture, { get: (p, id) => (refuse && id === orders[5].id ? "<html>not data</html>" : p[id]) }) });
+    it.choose("all");
+    it.go();
+    await it.settle(80);
+    const asked = it.asked.length;
+    refuse = false;
+    it.go();
+    await it.settle(80);
+    expect(it.asked.slice(asked)).toEqual([dataURL(orders[5])]);
+    expect(amounts((await second(it)).text.trimEnd().split("\n")[1])).toBe(AMOUNTS[1006]);
+    it.go();
+    await it.settle(80);
+    expect(it.asked.length).toBe(asked + 1);
+  });
+
+  test("a read stopped by Escape keeps nothing of its listing", async () => {
+    const it = mount({ limit: 2 });
+    it.window.MPB.PACE = 1000;
+    it.choose("all");
+    it.go();
+    await it.settle(60);
+    it.escape();
+    it.window.MPB.PACE = 0;
+    it.go();
+    await it.settle(80);
+    expect(it.asked.filter((u) => u.startsWith("/api/")).length).toBe(5);
+    expect(it.saved.length).toBe(1);
+  });
+
+  test("outlasts leaving the order history and coming back with no load", async () => {
+    const it = mount();
+    it.choose("all");
+    it.go();
+    await it.settle(80);
+    const data = it.asked.length;
+    it.visit("/cards");
+    await it.settle(600);
+    it.visit("/settings/orders");
+    await it.settle(600);
+    it.choose("all");
+    it.go();
+    await it.settle(80);
+    expect(it.asked.length).toBe(data);
+    expect(it.saved.length).toBe(2);
+  });
+});
+
 describe("following ManaPool's own navigation", () => {
   test("no panel off the order history, and one on arriving there with no load", async () => {
     const it = mount({ path: "/cards" });

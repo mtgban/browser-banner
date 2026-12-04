@@ -17,6 +17,38 @@
 
   var shown = null;
 
+  // What the order history has read, kept until the page loads again:
+  // listings, each by the time it was asked from (null for every order),
+  // and the charges of each order whose page read whole, by its id.
+  var kept = { lists: [], charges: Object.create(null) };
+
+  // keptList is a kept listing that reaches back to from, a Date or null
+  // for every order, or null when none does.
+  function keptList(from) {
+    for (var i = 0; i < kept.lists.length; i++) {
+      var since = kept.lists[i].since;
+      if (since === null || (from !== null && since <= from.getTime())) {
+        return kept.lists[i].orders;
+      }
+    }
+    return null;
+  }
+
+  // listed answers with the orders placed at or after from, as kept or
+  // asked of the API, or null once going stops the walk.
+  function listed(from, going) {
+    var orders = keptList(from);
+    if (orders) {
+      return Promise.resolve(orders);
+    }
+    return MPB.listOrders(from ? from.toISOString() : "", going).then(function (got) {
+      if (got) {
+        kept.lists.push({ since: from ? from.getTime() : null, orders: got });
+      }
+      return got;
+    });
+  }
+
   var plural = MPB.plural;
 
   function day(date) {
@@ -56,11 +88,19 @@
       }
     }
 
-    // charge gives each line its order's fees and refunds, one order page
-    // at a time, PACE apart, and answers how many could not be read and how
-    // many have a refund not stated, or null once the run is stopped.
+    // charge gives each line its order's fees and refunds, kept or read
+    // from its page, one page at a time, PACE apart, and answers how many
+    // could not be read and how many have a refund not stated, or null once
+    // the run is stopped.
     function charge(token, rows) {
       var counts = { unread: 0, unstated: 0 };
+
+      function apply(row, charges) {
+        MPB.charged(row, charges);
+        if (charges.unstated) {
+          counts.unstated++;
+        }
+      }
 
       function next(i) {
         if (run !== token) {
@@ -71,6 +111,11 @@
         }
         if (!UUID.test(rows[i].id)) {
           counts.unread++;
+          return next(i + 1);
+        }
+        var have = kept.charges[rows[i].id];
+        if (have) {
+          apply(rows[i], have);
           return next(i + 1);
         }
         panel.word("order " + (i + 1) + " of " + rows.length);
@@ -85,10 +130,8 @@
             if (!charges) {
               counts.unread++;
             } else {
-              MPB.charged(rows[i], charges);
-              if (charges.unstated) {
-                counts.unstated++;
-              }
+              kept.charges[rows[i].id] = charges;
+              apply(rows[i], charges);
             }
             return next(i + 1);
           });
@@ -113,7 +156,7 @@
       panel.clear();
       panel.word("reading");
       panel.busy(true);
-      MPB.listOrders(from ? from.toISOString() : "", function (n) {
+      listed(from, function (n) {
         if (run !== token) {
           return false;
         }
