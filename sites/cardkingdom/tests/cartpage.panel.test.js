@@ -348,6 +348,18 @@ describe("stopping and failing", () => {
     expect(it.button().disabled).toBe(false);
   });
 
+  test("a cart that cannot be marked with the list read says why", async () => {
+    const it = await mountCart({ prices: moved() });
+    it.window.CKB.readCart = () => {
+      throw new Error("the cart does not read");
+    };
+    it.button().click();
+    await it.idle();
+    expect(it.busy()).toBe(false);
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toBe("the cart does not read");
+  });
+
   test("Refresh is greyed out while the list is fresh, and comes back as it ages", async () => {
     // Kept, and fresh, until a moment after the page marked the cart.
     const it = await mountCart({ kept: CKB.reducePrices(moved(), Date.now() - CKB.LIST_TTL + 60000) });
