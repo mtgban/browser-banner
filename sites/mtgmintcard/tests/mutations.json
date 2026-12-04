@@ -14,6 +14,41 @@
     "expectFailing": "money is dollars and cents, a minus before the dollar sign"
   },
   {
+    "guard": "the history's table has its own headings",
+    "file": "src/read.js",
+    "find": "if (!t || headings(t) !== LIST_HEAD) {",
+    "replace": "if (!t) {",
+    "expectFailing": "refuses a page with no history on it"
+  },
+  {
+    "guard": "a record's link is its type's page",
+    "file": "src/read.js",
+    "find": "href.pathname !== PATHS[type] ||",
+    "replace": "",
+    "expectFailing": "counts a record whose link, number, type or date does not read"
+  },
+  {
+    "guard": "a record's link is to its own number",
+    "file": "src/read.js",
+    "find": "href.searchParams.get(\"order_id\") !== id ||",
+    "replace": "",
+    "expectFailing": "counts a record whose link, number, type or date does not read"
+  },
+  {
+    "guard": "the next page is the link named Next Page",
+    "file": "src/read.js",
+    "find": "if (name.trim() === \"Next Page\") {",
+    "replace": "if (name.trim()) {",
+    "expectFailing": "names the next page, by its link's title before or after the page's script"
+  },
+  {
+    "guard": "the next link's name is read before the page's script moves it",
+    "file": "src/read.js",
+    "find": "links[i].getAttribute(\"title\") || links[i].getAttribute(\"data-original-title\")",
+    "replace": "links[i].getAttribute(\"data-original-title\")",
+    "expectFailing": "names the next page, by its link's title before or after the page's script"
+  },
+  {
     "guard": "a status drops its tracking number",
     "file": "src/read.js",
     "find": "said.Status = text(dl.querySelector(\"dd\")).replace(/\\s*\\[.*$/, \"\");",
@@ -194,6 +229,83 @@
     "find": "price = row.offer;",
     "replace": "",
     "expectFailing": "not yet graded go at the offer with no condition, and are counted"
+  },
+  {
+    "guard": "a cancelled purchase came to nothing",
+    "file": "src/history.js",
+    "find": "return { subtotal: 0, discount: 0, shipping: 0, total: 0, credit: null };",
+    "replace": "return { why: \"void\" };",
+    "expectFailing": "a cancelled purchase came to nothing"
+  },
+  {
+    "guard": "a purchase's page that does not read has no amounts",
+    "file": "src/history.js",
+    "find": "      return { why: order.why };",
+    "replace": "",
+    "expectFailing": "names a record whose page does not add up, and saves it with no amounts"
+  },
+  {
+    "guard": "a purchase's lines come to its Sub Total",
+    "file": "src/history.js",
+    "find": "if (sum(order.lines, \"total\") !== t.subtotal || sum(order.lines, \"quantity\") !== t.copies) {",
+    "replace": "if (false) {",
+    "expectFailing": "names a record whose page does not add up, and saves it with no amounts"
+  },
+  {
+    "guard": "a purchase's totals add up",
+    "file": "src/history.js",
+    "find": "if (t.subtotal - discount + shipping !== t.total) {",
+    "replace": "if (false) {",
+    "expectFailing": "names a record whose page does not add up, and saves it with no amounts"
+  },
+  {
+    "guard": "a sale's offers come to its offer",
+    "file": "src/history.js",
+    "find": "if (offered !== o.subtotal) {",
+    "replace": "if (false) {",
+    "expectFailing": "names a record whose page does not add up, and saves it with no amounts"
+  },
+  {
+    "guard": "a sale's grades come to its Sub Total",
+    "file": "src/history.js",
+    "find": "if (2 * Math.abs(graded - g.subtotal) > copies) {",
+    "replace": "if (false) {",
+    "expectFailing": "names a record whose page does not add up, and saves it with no amounts"
+  },
+  {
+    "guard": "a sale's grades may part from its Sub Total by half a cent a copy",
+    "file": "src/history.js",
+    "find": "if (2 * Math.abs(graded - g.subtotal) > copies) {",
+    "replace": "if (graded !== g.subtotal) {",
+    "expectFailing": "allows a cent of rounding a copy between a sale's grades and its Sub Total"
+  },
+  {
+    "guard": "a sale's total and bonus come to its credit",
+    "file": "src/history.js",
+    "find": "if (g.total + bonus !== g.credit) {",
+    "replace": "if (false) {",
+    "expectFailing": "names a record whose page does not add up, and saves it with no amounts"
+  },
+  {
+    "guard": "a sale not yet graded has its offer alone",
+    "file": "src/history.js",
+    "find": "    if (pending) {",
+    "replace": "    if (false) {",
+    "expectFailing": "a sale not yet graded has its offer alone"
+  },
+  {
+    "guard": "a sale's copies are those it took",
+    "file": "src/history.js",
+    "find": "return g.grade !== MMCB.MISSING && g.grade !== \"\";",
+    "replace": "return true;",
+    "expectFailing": "a sale's line is what the store paid as graded, and what it offered"
+  },
+  {
+    "guard": "a record's page is the one the history names",
+    "file": "src/historypanel.js",
+    "find": "(sale ? MMCB.saleIn : MMCB.orderIn)(doc, listed.id);",
+    "replace": "(sale ? MMCB.saleIn : MMCB.orderIn)(doc);",
+    "expectFailing": "counts a record whose page is not its own, and leaves it out"
   },
   {
     "guard": "a cancelled or refunded record has no cards to send",

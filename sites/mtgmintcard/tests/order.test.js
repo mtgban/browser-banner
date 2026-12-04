@@ -2,7 +2,7 @@
 // read from the page.
 
 import { test, expect, describe } from "bun:test";
-import { mount, page, record, ORDER, SALE } from "./panel.js";
+import { mount, page, record, ORDER, SALE, LIST } from "./panel.js";
 
 const HEADER = "Name,Set,Variant,Finish,Condition,Language,Quantity,Price,Product ID,Title";
 const lines = async (it) => (await it.file()).text.trim().split("\n");
@@ -13,12 +13,12 @@ function at(path, name, change, more = {}) {
 }
 
 describe("the panels", () => {
-  test("show on a purchase and a sale, and nowhere else", () => {
+  test("show on a purchase, a sale and the history, and nowhere else", () => {
     expect(mount({ path: ORDER + "?order_id=700001" }).shown()).toBe(true);
     expect(mount({ path: SALE + "?order_id=700004" }).shown()).toBe(true);
+    expect(mount({ path: LIST }).shown()).toBe(true);
     expect(mount({ path: "/account", here: "" }).shown()).toBe(false);
     expect(mount({ path: "/account-history", here: "" }).shown()).toBe(false);
-    expect(mount({ path: "/account-order-history", here: "" }).shown()).toBe(false);
   });
 });
 

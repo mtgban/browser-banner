@@ -1,5 +1,5 @@
 // Cuts a fixture from one of MTGMintCard's pages, given as a parsed
-// document: a purchase or a buylist sale. What the scripts read stays, renumbered and redated; the account's
+// document: a page of the order history, a purchase or a buylist sale. What the scripts read stays, renumbered and redated; the account's
 // name, email, addresses, remarks, payment and tracking go. Plain script,
 // so a page can run it as it is.
 
@@ -7,6 +7,8 @@ globalThis.CUT = (function () {
   "use strict";
 
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  var PATHS = { Purchase: "/account-history-info", Buylist: "/buylist-account-history-info" };
 
   // The labels of a record's page that stay; every other one is the
   // account's.
@@ -32,6 +34,32 @@ globalThis.CUT = (function () {
     return el.textContent.replace(/\s+/g, " ").replace(/\s*\[.*$/, "").trim();
   }
 
+  // list keeps a page of the history, its first keep records renumbered
+  // and redated from n, and its page links.
+  function list(doc, keep, n) {
+    var main = doc.querySelector(".col-md-9");
+    var table = main.querySelector("table");
+    var rows = Array.prototype.slice.call(table.rows, 1);
+    rows.forEach(function (tr, i) {
+      if (i >= keep) {
+        tr.remove();
+        return;
+      }
+      var c = tr.cells;
+      var type = c[1].textContent.trim();
+      c[0].textContent = date(n + i);
+      c[2].textContent = id(n + i);
+      c[3].querySelector("a").setAttribute("href", "https://www.mtgmintcard.com" + PATHS[type] + "?order_id=" + id(n + i));
+      c[4].textContent = status(c[4]);
+    });
+    var pages = main.querySelector(".pagination");
+    var parts = ["<h3>Order History</h3>", table.outerHTML];
+    if (pages) {
+      parts.push('<div class="text-center">' + pages.outerHTML + "</div>");
+    }
+    return tidy('<div class="col-md-9">\n' + parts.join("\n") + "\n</div>\n");
+  }
+
   // record keeps a purchase's or a sale's heading, the lines KEPT says, and
   // its table, as record n.
   function record(doc, n) {
@@ -54,5 +82,5 @@ globalThis.CUT = (function () {
     return tidy('<div class="col-md-9">\n' + parts.join("\n") + "\n</div>\n");
   }
 
-  return { record: record, id: id, date: date };
+  return { list: list, record: record, id: id, date: date };
 })();

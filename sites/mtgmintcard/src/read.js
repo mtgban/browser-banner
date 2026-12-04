@@ -1,12 +1,37 @@
-// Reads MTGMintCard's account pages (SPECIFICATIONS.md, section 2): a
-// purchase's page and a buylist sale's. Each is drawn on the server.
+// Reads MTGMintCard's account pages (SPECIFICATIONS.md, section 2): the
+// order history, which lists purchases and buylist sales together, a
+// purchase's page and a sale's page. Every one is drawn on the server.
 
 globalThis.MMCB = globalThis.MMCB || {};
 
 (function (MMCB, BAN) {
   "use strict";
 
+  // PACE is the pause before each request after the first.
+  MMCB.PACE = 1500;
+
+  var net = BAN.net("MTGMintCard");
+  MMCB.fetchPage = net.fetchPage;
+  MMCB.after = net.after;
+  MMCB.NO_LIST = "MTGMintCard answered with no order history; sign in and try again";
   MMCB.NO_ORDER = "MTGMintCard answered with no order; sign in and try again";
+
+  MMCB.PURCHASE = "Purchase";
+  MMCB.BUYLIST = "Buylist";
+
+  var PATHS = {
+    Purchase: "/account-history-info",
+    Buylist: "/buylist-account-history-info",
+  };
+
+  MMCB.listURL = function (page) {
+    return "/account-order-history?page=" + page;
+  };
+
+  // orderURL is where a record of the history is, by its type and number.
+  MMCB.orderURL = function (type, id) {
+    return PATHS[type] + "?order_id=" + id;
+  };
 
   function text(el) {
     return el ? el.textContent.replace(/\s+/g, " ").trim() : "";
@@ -54,6 +79,48 @@ globalThis.MMCB = globalThis.MMCB || {};
   function headings(t) {
     return Array.prototype.map.call(t.rows[0].cells, text).join("|");
   }
+
+  var LIST_HEAD = "Order Date|Type|Record #|Description|Status|Total";
+
+  // readList reads a page of the history, { orders: [{ id, type, date }],
+  // unreadable, count }, and refuses a page with no history on it. The
+  // history does not say how many records it holds, so count is null.
+  MMCB.readList = function (doc) {
+    var t = table(doc, "Order Date");
+    if (!t || headings(t) !== LIST_HEAD) {
+      throw new Error(MMCB.NO_LIST);
+    }
+    var read = { orders: [], unreadable: 0, count: null };
+    Array.prototype.slice.call(t.rows, 1).forEach(function (tr) {
+      var c = tr.cells;
+      var type = text(c[1]);
+      var id = text(c[2]);
+      var link = c.length === 6 && c[3].querySelector("a[href]");
+      var href = link ? new URL(link.getAttribute("href"), location.href) : null;
+      var date = c.length === 6 ? MMCB.date(text(c[0])) : null;
+      if (!PATHS.hasOwnProperty(type) || !/^\d+$/.test(id) || !href || href.pathname !== PATHS[type] || href.searchParams.get("order_id") !== id || !date) {
+        read.unreadable++;
+        return;
+      }
+      read.orders.push({ id: id, type: type, date: date });
+    });
+    return read;
+  };
+
+  // nextURL is the history's next page after doc, or "" on its last. The
+  // page writes the link's name in its title, which its own script moves
+  // to data-original-title once it runs.
+  MMCB.nextURL = function (doc) {
+    var links = doc.querySelectorAll(".pagination a[href]");
+    for (var i = 0; i < links.length; i++) {
+      var name = links[i].getAttribute("title") || links[i].getAttribute("data-original-title") || "";
+      if (name.trim() === "Next Page") {
+        var to = new URL(links[i].getAttribute("href"), location.href);
+        return to.pathname + to.search;
+      }
+    }
+    return "";
+  };
 
   // record is what a record's page says of itself, by the label each line
   // is headed with: its number, date and status, nothing of the account.

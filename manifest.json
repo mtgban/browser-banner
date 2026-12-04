@@ -530,21 +530,27 @@
     },
     {
       "matches": [
+        "https://www.mtgmintcard.com/account-order-history*",
         "https://www.mtgmintcard.com/account-history-info*",
         "https://www.mtgmintcard.com/buylist-account-history-info*"
       ],
       "js": [
+        "core/net.js",
         "core/csv.js",
         "core/money.js",
+        "core/ranges.js",
         "core/ui.js",
+        "core/walk.js",
         "sites/mtgmintcard/src/ui.js",
         "sites/mtgmintcard/src/read.js",
         "sites/mtgmintcard/src/split.js",
         "sites/mtgmintcard/src/order.js",
+        "sites/mtgmintcard/src/history.js",
         "core/handoff.js",
         "sites/mtgmintcard/src/handoff.js",
         "sites/mtgmintcard/src/listpanel.js",
         "sites/mtgmintcard/src/orderpanel.js",
+        "sites/mtgmintcard/src/historypanel.js",
         "sites/mtgmintcard/src/page.js"
       ],
       "css": [

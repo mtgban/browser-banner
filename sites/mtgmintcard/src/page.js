@@ -1,11 +1,12 @@
-// The content script on MTGMintCard's account pages: a record's panel on a
-// purchase or a sale. Each page is drawn on the server, so the panel is
-// chosen once.
+// The content script on MTGMintCard's account pages: the history's panel on
+// the order history, a record's on a purchase or a sale. Each page is drawn
+// on the server, so the panel is chosen once.
 
 (function (MMCB) {
   "use strict";
 
   var PANELS = {
+    "/account-order-history": MMCB.historyPanel,
     "/account-history-info": MMCB.orderPanel,
     "/buylist-account-history-info": MMCB.salePanel,
   };
