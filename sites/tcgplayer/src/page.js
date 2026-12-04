@@ -370,6 +370,9 @@ globalThis.TCGB = globalThis.TCGB || {};
       }
       stopped = false;
       panel.clear();
+      // Until the first page of the range, the walk reads the page shown and
+      // sets the range: not ready any more, and no page counted yet.
+      panel.word("reading");
       panel.busy(true);
       TCGB.walkRange(chosen, {
         step: function (n, of, range) {
