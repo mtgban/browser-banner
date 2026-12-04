@@ -16,7 +16,7 @@ upload. There is no build step: the repository's root is the extension.
 | Card Kingdom | `www.cardkingdom.com` | CK | `CKB` | [`sites/cardkingdom`](sites/cardkingdom/SPECIFICATIONS.md) |
 | TCGplayer | `store.tcgplayer.com`, `www.tcgplayer.com` | TCG | `TCGB` | [`sites/tcgplayer`](sites/tcgplayer/SPECIFICATIONS.md) |
 | ManaPool | `manapool.com` | MP | `MPB` | [`sites/manapool`](sites/manapool/SPECIFICATIONS.md) |
-| Star City Games | `starcitygames.com` | SCG | `SCGB` | [`sites/starcitygames`](sites/starcitygames/SPECIFICATIONS.md) |
+| Star City Games | `starcitygames.com`, `sellyourcards.starcitygames.com` | SCG | `SCGB` | [`sites/starcitygames`](sites/starcitygames/SPECIFICATIONS.md) |
 | Hareruya | `www.hareruyamtg.com` | HA | `HAB` | [`sites/hareruya`](sites/hareruya/SPECIFICATIONS.md) |
 | CardTrader | `www.cardtrader.com` | CT | `CTB` | [`sites/cardtrader`](sites/cardtrader/SPECIFICATIONS.md) |
 | Journey's End Games | `account.journeysendgames.com`, `journeysendgames.com` | JE | `JEB` | [`sites/journeysend`](sites/journeysend/SPECIFICATIONS.md) |
@@ -28,7 +28,7 @@ upload. There is no build step: the repository's root is the extension.
 | Card Kingdom | purchases and sales | an invoice: CSV, BAN | sell and buy carts: prices compared, *Update price* on the sell cart, CSV, BAN |
 | TCGplayer | orders | CSV, Send to BAN | the cart: *Only this seller*, *Consolidate*, *Put back*, *Clear* |
 | ManaPool | orders | an order or a package: CSV, Send to BAN | the cart: *Remove seller*, *Only this seller*, *Put back*, *Clear*, an item's *Remove*, a reminder on *Tracked* shipping |
-| Star City Games | orders | CSV, Send to BAN | |
+| Star City Games | orders, and sell requests each opened in turn | an order or a sell request: CSV, Send to BAN | |
 | Hareruya | orders | CSV, Send to BAN | |
 | CardTrader | Done orders | the order shown, on any tab: *Load ids*, CSV, Send to BAN | your items and the cart: *Load ids*, CSV, Send to BAN |
 | Journey's End Games | orders, each opened in turn | its Magic singles: CSV, Send to BAN | the cart: CSV, Send to BAN |
@@ -99,7 +99,7 @@ A history is one line per order, and its file is `<stem>-<year>.csv`,
 `<stem>-all.csv`, or `<stem>-last-<n>-days-<yyyy-mm-dd>.csv`, dated since the
 same range holds other orders tomorrow. The stems are
 `cm-purchases-<status>`, `ck-purchases` and `ck-sales`, `tcg-orders`,
-`mp-orders`, `scg-orders`, `hareruya-orders`, `cardtrader-orders`,
+`mp-orders`, `scg-orders` and `scg-sales`, `hareruya-orders`, `cardtrader-orders`,
 `journeysend-orders` and `gamenerdz-orders`.
 
 A walk that misses a page, or sees the list change so that it cannot vouch

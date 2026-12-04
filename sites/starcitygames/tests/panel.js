@@ -106,7 +106,7 @@ export function mount({ path = LIST, pages = listPages(), orders = {}, answer, b
     tabs.push(tab);
     return tab;
   };
-  for (const entry of siteManifest("starcitygames").content_scripts) {
+  for (const entry of siteManifest("starcitygames").content_scripts.filter((cs) => cs.matches.some((m) => m.startsWith(SITE + "/")))) {
     for (const script of entry.js) {
       window.eval(source(script));
     }

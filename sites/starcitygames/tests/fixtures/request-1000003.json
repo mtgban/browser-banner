@@ -1,0 +1,129 @@
+{
+ "data": {
+  "delivery_method": "store",
+  "buy_price_offer": "32.0000",
+  "trade_price_offer": "41.6000",
+  "submitted_buy_price_total": "32.0000",
+  "submitted_trade_price_total": "41.6000",
+  "requests_status_id": 8,
+  "id": 1000003,
+  "payment_totals": {
+   "payment_total": "32.00",
+   "credit_bonus": "9.60"
+  },
+  "payments": [
+   {
+    "type": "credit",
+    "amount": "32.00",
+    "trade_bonus": "9.60",
+    "primary_payment": 1
+   }
+  ],
+  "named_items_snapshot": [
+   {
+    "name": "Arcane Signet",
+    "subtitle": "",
+    "set_name": "Warhammer 40,000 Commander",
+    "collector_number": "229★",
+    "sku": "SGL-MTG-40K2-229-ENF1",
+    "quantity": 4,
+    "buy_price": "4.0000",
+    "trade_price": 5.2,
+    "option_name": "condition",
+    "option_value": "NM",
+    "language": "en",
+    "game": "Magic",
+    "product_type": "Single",
+    "finish": 22,
+    "status": "buying_at_cost"
+   },
+   {
+    "name": "Ivory Mask",
+    "subtitle": "",
+    "set_name": "8th Edition",
+    "collector_number": "027",
+    "sku": "SGL-MTG-8ED-27-ENF1",
+    "quantity": 1,
+    "buy_price": "2.5000",
+    "trade_price": 3.25,
+    "option_name": "condition",
+    "option_value": "NM",
+    "language": "en",
+    "game": "Magic",
+    "product_type": "Single",
+    "finish": 2,
+    "status": "buying_at_cost"
+   },
+   {
+    "name": "Necrodominance",
+    "subtitle": "",
+    "set_name": "Modern Horizons 3",
+    "collector_number": "102",
+    "sku": "SGL-MTG-MH3-102-ENN1",
+    "quantity": 1,
+    "buy_price": "1.5000",
+    "trade_price": 1.95,
+    "option_name": "condition",
+    "option_value": "NM",
+    "language": "en",
+    "game": "Magic",
+    "product_type": "Single",
+    "finish": 1,
+    "status": "buying_at_cost"
+   },
+   {
+    "name": "Castle",
+    "subtitle": "",
+    "set_name": "7th Edition",
+    "collector_number": "005",
+    "sku": "SGL-MTG-7ED-5-ENF1",
+    "quantity": 1,
+    "buy_price": "6.0000",
+    "trade_price": 7.8,
+    "option_name": "condition",
+    "option_value": "NM",
+    "language": "en",
+    "game": "Magic",
+    "product_type": "Single",
+    "finish": 2,
+    "status": "buying_at_cost"
+   },
+   {
+    "name": "Bloated Contaminator",
+    "subtitle": "",
+    "set_name": "Phyrexia: All Will Be One",
+    "collector_number": "389",
+    "sku": "SGL-MTG-ONE2-389-ENN1",
+    "quantity": 1,
+    "buy_price": "2.0000",
+    "trade_price": 2.6,
+    "option_name": "condition",
+    "option_value": "NM",
+    "language": "en",
+    "game": "Magic",
+    "product_type": "Single",
+    "finish": 1,
+    "status": "buying_at_cost"
+   },
+   {
+    "name": "Liliana the Repentant",
+    "subtitle": "",
+    "set_name": "Reality Fracture",
+    "collector_number": "305",
+    "sku": "SGL-MTG-FRA2-305-ENF1",
+    "quantity": 1,
+    "buy_price": "4.0000",
+    "trade_price": 3.9,
+    "option_name": "condition",
+    "option_value": "NM",
+    "language": "en",
+    "game": "Magic",
+    "product_type": "Single",
+    "finish": 2,
+    "status": "buying_at_cost"
+   }
+  ],
+  "bulk_items_snapshot": []
+ },
+ "error": false
+}

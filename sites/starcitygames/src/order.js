@@ -18,17 +18,31 @@ globalThis.SCGB = globalThis.SCGB || {};
   var PROMOS = { PRE: "Prerelease ", PP: "Promo Pack ", SECRET: "", JDG: "", BUN: "" };
 
   // printing is the set and number a SKU's card is found under: the set by
-  // the name the item's picture carries, or the SKU's code where it carries
-  // none.
-  function printing(code, number, item) {
+  // setName, the catalog's, or the SKU's code where that is empty.
+  function printing(code, number, setName) {
     if (code === "PRM") {
       var parts = /^([A-Z]+)_([A-Z0-9]{3,4})_([^_]+)$/.exec(number);
       var word = parts && PROMOS.hasOwnProperty(parts[1]) ? PROMOS[parts[1]] : null;
       return word === null ? { set: "Promo", number: number } : { set: parts[2], number: word + parts[3] };
     }
-    var alt = String((item.image && item.image.alt) || "").split(/\\n|\n/);
-    return { set: alt.length > 1 && alt[1].trim() ? alt[1].trim() : code, number: number };
+    return { set: setName || code, number: number };
   }
+  SCGB.printing = printing;
+
+  // pictured is the set an order item's picture names on its second line,
+  // or "".
+  function pictured(item) {
+    var alt = String((item.image && item.image.alt) || "").split(/\\n|\n/);
+    return alt.length > 1 ? alt[1].trim() : "";
+  }
+
+  // skuOf reads a single's SKU into { game, code, number, language, finish },
+  // finish "" for a letter that is none of FINISHES', or null for a SKU of
+  // another shape.
+  SCGB.skuOf = function (sku) {
+    var m = SKU.exec(sku || "");
+    return m ? { game: m[1], code: m[2], number: m[3], language: m[4], finish: FINISHES[m[5]] || "" } : null;
+  };
 
   function conditionOf(item) {
     var options = Array.isArray(item.options) ? item.options : [];
@@ -92,7 +106,7 @@ globalThis.SCGB = globalThis.SCGB || {};
         return;
       }
       var paid = (printed || {})[item.order_product_id];
-      var at = printing(sku[2], sku[3], item);
+      var at = printing(sku[2], sku[3], pictured(item));
       lines.push({
         sku: item.sku,
         name: name,

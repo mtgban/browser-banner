@@ -26,7 +26,7 @@ const HOSTS = {
   cardkingdom: ["www.cardkingdom.com"],
   tcgplayer: ["store.tcgplayer.com", "www.tcgplayer.com"],
   manapool: ["manapool.com"],
-  starcitygames: ["starcitygames.com"],
+  starcitygames: ["starcitygames.com", "sellyourcards.starcitygames.com"],
   hareruya: ["www.hareruyamtg.com"],
   cardtrader: ["www.cardtrader.com"],
   journeysend: ["account.journeysendgames.com", "journeysendgames.com"],

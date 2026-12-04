@@ -23,8 +23,8 @@ describe("the manifest", () => {
     expect(named.filter((name) => !existsSync(new URL(name, root)))).toEqual([]);
   });
 
-  test("runs on Star City Games' account pages alone", () => {
-    expect(manifest.content_scripts.flatMap((cs) => cs.matches)).toEqual(["https://starcitygames.com/account.php*"]);
+  test("runs on Star City Games' account pages and Sell Your Cards alone", () => {
+    expect(manifest.content_scripts.flatMap((cs) => cs.matches)).toEqual(["https://starcitygames.com/account.php*", "https://sellyourcards.starcitygames.com/*"]);
   });
 });
 
@@ -43,6 +43,10 @@ describe("the fixtures", () => {
       if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(body)) leaks.push(name + ": an email address");
       if (/eyJ[\w-]{10,}\./.test(body)) leaks.push(name + ": a token");
       if (/address|comments|customer|shipping_method/i.test(body)) leaks.push(name + ": more of the order than is read");
+      if (/"(first_name|last_name|email|phone|city|zip_code|state_province|country|tracking_number|bigcommerce_customer_id|customer_note)"/.test(body)) leaks.push(name + ": the seller's account");
+      for (const m of body.matchAll(/"id": ?(\d+)/g)) {
+        if (!/^10000\d\d$/.test(m[1])) leaks.push(name + ": a real request number, " + m[1]);
+      }
       for (const m of body.matchAll(/order_id=(\d+)|"id\\":(\d+)|Order #(\d+)/g)) {
         const id = m[1] || m[2] || m[3];
         if (!/^10000\d\d$/.test(id)) leaks.push(name + ": a real order number, " + id);

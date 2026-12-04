@@ -41,9 +41,13 @@ src/history.js   an order to its line, and the history CSV
 src/order.js     an order's cards, from their SKUs, and their CSV
 src/handoff.js   core/handoff.js's sender, Magic only, SCG's words
 src/page.js      content script: the list's panel (core/walk.js), an order's panel
+src/sellread.js  Sell Your Cards' API: the requests, one request, its amounts
+src/sell.js      a request's cards, its line, and the requests' CSV
+src/sellpage.js  content script on Sell Your Cards: follows the address
 scripts/cut.js            cuts a fixture from the parsed list or an order's text
 scripts/cut-fixtures.mjs  runs it on saved pages, locally only
 tests/panel.js   stands the script up in a window; pages from the fixtures
+tests/sell.js    the same on Sell Your Cards; the API from the fixtures
 tests/mutations.json  each guard, the text that breaks it, the test that fails
 tests/           bun + happy-dom, no browser
 ```

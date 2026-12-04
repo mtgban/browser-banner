@@ -425,5 +425,201 @@
     "find": "if (waiting) {\n          waiting = false;\n          panel.clear();",
     "replace": "if (true) {\n          waiting = false;\n          panel.clear();",
     "expectFailing": "Escape after a CSV saved during a wait keeps what the save said"
+  },
+  {
+    "guard": "Played is graded SP",
+    "file": "src/sell.js",
+    "find": "PL: \"SP\"",
+    "replace": "PL: \"NM\"",
+    "expectFailing": "grade Played as SP and Heavily Played as HP"
+  },
+  {
+    "guard": "an unknown grade is unreadable",
+    "file": "src/sell.js",
+    "find": "CONDITIONS[item.option_value] || \"\"",
+    "replace": "CONDITIONS[item.option_value] || \"NM\"",
+    "expectFailing": "count a line with no reading quantity, grade, price, name or finish"
+  },
+  {
+    "guard": "a line's quantity is a whole number of copies",
+    "file": "src/sell.js",
+    "find": "return typeof n === \"number\" && Math.floor(n) === n && n > 0;",
+    "replace": "return Number(n) > 0;",
+    "expectFailing": "count a line with no reading quantity, grade, price, name or finish"
+  },
+  {
+    "guard": "only a paid request has what was paid",
+    "file": "src/sell.js",
+    "find": "if (PAID[entry.status_id] === true) {",
+    "replace": "if (true) {",
+    "expectFailing": "has nothing paid, and no bonus, unless the request was paid"
+  },
+  {
+    "guard": "only a paid request has a credit bonus",
+    "file": "src/sell.js",
+    "find": "bonus: PAID[entry.status_id] === true ? bonus : null,",
+    "replace": "bonus: bonus,",
+    "expectFailing": "has nothing paid, and no bonus, unless the request was paid"
+  },
+  {
+    "guard": "a bonus that does not read makes the line unreadable",
+    "file": "src/sell.js",
+    "find": "if (b === null) {\n        return null;",
+    "replace": "if (b === null) {\n        continue;",
+    "expectFailing": "is null when an amount, the status or the cards do not read"
+  },
+  {
+    "guard": "bulk is counted",
+    "file": "src/sell.js",
+    "find": "return n + (b && count(b.quantity) ? b.quantity : 0);",
+    "replace": "return n;",
+    "expectFailing": "count the cards sold in bulk, which name no card"
+  },
+  {
+    "guard": "another game's card is left out",
+    "file": "src/sell.js",
+    "find": "if (sku && sku.game !== \"MTG\") {",
+    "replace": "if (false) {",
+    "expectFailing": "leave out other games and what is not a single"
+  },
+  {
+    "guard": "an amount past the cents must be zeros",
+    "file": "src/sellread.js",
+    "find": "var AMOUNT = /^(\\d+)\\.(\\d{2})(0{0,2})$/;",
+    "replace": "var AMOUNT = /^(\\d+)\\.(\\d{2})(\\d{0,2})$/;",
+    "expectFailing": "an amount is dollars and two to four decimals, those past the cents zero"
+  },
+  {
+    "guard": "a date is one of its month's days",
+    "file": "src/sellread.js",
+    "find": "date.day <= BAN.daysIn(date.year, date.month) ? date : null;",
+    "replace": "date.day <= 31 ? date : null;",
+    "expectFailing": "a date is month first, and one of the month's days"
+  },
+  {
+    "guard": "a 401 says to sign in",
+    "file": "src/sellread.js",
+    "find": "if (response.status === 401) {",
+    "replace": "if (false) {",
+    "expectFailing": "a visitor not signed in is told to sign in, and nothing is saved"
+  },
+  {
+    "guard": "an answer that is an error is refused",
+    "file": "src/sellread.js",
+    "find": "body && body.error === false ? body.data : null;",
+    "replace": "body ? body.data : null;",
+    "expectFailing": "a request that is another, or an error, is refused"
+  },
+  {
+    "guard": "an answer for another request is refused",
+    "file": "src/sellread.js",
+    "find": "if (!data || String(data.id) !== String(id)) {",
+    "replace": "if (!data) {",
+    "expectFailing": "a request that is another, or an error, is refused"
+  },
+  {
+    "guard": "a list that is not an array is refused",
+    "file": "src/sellread.js",
+    "find": "if (!Array.isArray(body)) {",
+    "replace": "if (!body) {",
+    "expectFailing": "a list that is not one is refused"
+  },
+  {
+    "guard": "only the range's requests are opened",
+    "file": "src/sellpage.js",
+    "find": "} else if (BAN.inRange(date, c, since)) {",
+    "replace": "} else if (true) {",
+    "expectFailing": "a year opens each of its requests, one at a time, and saves one line each"
+  },
+  {
+    "guard": "each request after the first waits PACE",
+    "file": "src/sellpage.js",
+    "find": "return (i ? SCGB.after(SCGB.PACE) : Promise.resolve())",
+    "replace": "return Promise.resolve()",
+    "expectFailing": "waits PACE before each request after the first, and says which it is on"
+  },
+  {
+    "guard": "a request unreadable from its answer is counted",
+    "file": "src/sellpage.js",
+    "find": "} else {\n              unreadable++;",
+    "replace": "} else {",
+    "expectFailing": "an unreadable request is counted and left out, from the list or its own answer"
+  },
+  {
+    "guard": "a range of unreadable requests fails",
+    "file": "src/sellpage.js",
+    "find": "if (done.unreadable) {\n              panel.fail(",
+    "replace": "if (false) {\n              panel.fail(",
+    "expectFailing": "a range whose requests' own answers do not read fails"
+  },
+  {
+    "guard": "leaving a page stops its read",
+    "file": "src/sellpage.js",
+    "find": "leave: function () {\n        stop();",
+    "replace": "leave: function () {",
+    "expectFailing": "leaving the requests stops the read and saves nothing"
+  },
+  {
+    "guard": "the panel follows the address",
+    "file": "src/sellpage.js",
+    "find": "if (shown && (shown.path !== path || !wanted)) {",
+    "replace": "if (false) {",
+    "expectFailing": "the panel follows the address as the store moves between its pages"
+  },
+  {
+    "guard": "a panel taken by a redraw is put back",
+    "file": "src/sellpage.js",
+    "find": "if (shown && !shown.panel.root.isConnected) {",
+    "replace": "if (false) {",
+    "expectFailing": "a panel the page's own redraw takes is put back"
+  },
+  {
+    "guard": "a request with no cards sends nothing",
+    "file": "src/sellpage.js",
+    "find": "if (!r.lines.length) {\n          panel.fail(",
+    "replace": "if (false) {\n          panel.fail(",
+    "expectFailing": "a request with no cards to send closes the tab and says why"
+  },
+  {
+    "guard": "a line of no copies is skipped, not unreadable",
+    "file": "src/sell.js",
+    "find": "if (q === 0) {\n        return;\n      }",
+    "replace": "",
+    "expectFailing": "skip a line of no copies, as the store writes a card it took at no price"
+  },
+  {
+    "guard": "a line of no copies leaves the request readable",
+    "file": "src/sell.js",
+    "find": "(snap[j].quantity !== 0 && !count(snap[j].quantity))",
+    "replace": "!count(snap[j].quantity)",
+    "expectFailing": "counts no copies for a line of none"
+  },
+  {
+    "guard": "only a paid request is held to what was paid",
+    "file": "src/sell.js",
+    "find": "if (PAID[data.requests_status_id] !== true) {\n      return null;\n    }\n    var paid",
+    "replace": "var paid",
+    "expectFailing": "a request not paid is not held to what was paid"
+  },
+  {
+    "guard": "bulk counts toward what was paid",
+    "file": "src/sell.js",
+    "find": "list(data.named_items_snapshot).concat(list(data.bulk_items_snapshot))",
+    "replace": "list(data.named_items_snapshot)",
+    "expectFailing": "counts bulk and a price to a tenth of a cent toward what was paid"
+  },
+  {
+    "guard": "a price is read to a tenth of a cent",
+    "file": "src/sell.js",
+    "find": "Number((m[2] + \"0\").slice(0, 3))",
+    "replace": "Number(m[2].slice(0, 2)) * 10",
+    "expectFailing": "counts bulk and a price to a tenth of a cent toward what was paid"
+  },
+  {
+    "guard": "cards short of what was paid are said",
+    "file": "src/sellpage.js",
+    "find": "r.short = SCGB.requestShort(data);",
+    "replace": "",
+    "expectFailing": "says what the cards come to where it is not what was paid"
   }
 ]
