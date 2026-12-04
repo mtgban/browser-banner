@@ -88,9 +88,11 @@ not signed for Firefox, since Mozilla signs each version once. A tag that
 is not the manifest's version, or not on master, publishes nothing.
 
 Firefox keeps an add-on across restarts only once Mozilla has signed it.
-With the repository secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`, an API key
-from addons.mozilla.org's Developer Hub, the release also signs the build
-as an unlisted add-on and attaches the `.xpi`. Mozilla asks a new add-on to
-declare in its manifest what data it collects, as
-`browser_specific_settings.gecko.data_collection_permissions`; the manifest
-does not declare it yet.
+With the repository secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`, an API
+key from addons.mozilla.org's Developer Hub, the release also signs the
+build as an unlisted add-on and attaches the `.xpi`. Mozilla asks an
+add-on to declare in its manifest what data it sends out, and Send hands
+mtgban the rows read from the store's page and that page's address, so
+`browser_specific_settings.gecko.data_collection_permissions` requires
+`websiteContent` and `browsingActivity`. Firefox asks for that consent at
+install from version 140, the oldest BANner supports (142 on Android).

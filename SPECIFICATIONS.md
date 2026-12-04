@@ -45,7 +45,12 @@ upload. There is no build step: the repository's root is the extension.
 Nothing: no `permissions`, no host or optional permissions, no background
 script, no web-accessible files, and no call to an extension API. Each
 content script entry names hosts of one store and loads that store's files
-and `core/`'s alone. Root tests hold all of it.
+and `core/`'s alone. It tells Firefox what Send hands mtgban
+(`data_collection_permissions`, `required: ["websiteContent",
+"browsingActivity"]`): the rows read from the page and the page's address,
+and only when the visitor presses it. Firefox asks for that consent at
+install from version 140, which is the `strict_min_version` (142 on
+Android). Root tests hold all of it.
 
 Requests go to the store's own origin, with the session the page has, but for
 TCGplayer's cart, which asks the store's cart service and catalogue
