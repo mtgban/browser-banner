@@ -36,7 +36,7 @@ upload. There is no build step: the repository's root is the extension.
 | Journey's End Games | orders, each opened in turn | its Magic singles: CSV, Send to BAN | the cart: CSV, Send to BAN |
 | Game Nerdz | orders, each opened in turn | its Magic singles: CSV, Send to BAN | the cart: CSV, Send to BAN |
 | MVP Sports and Games | orders | its Magic sealed products: CSV, Send to BAN | |
-| MTGMintCard | | a purchase or a sale: CSV, Send to BAN | |
+| MTGMintCard | purchases and buylist sales in one list, each opened | a purchase or a sale: CSV, Send to BAN | |
 
 ## 2. What it asks for
 
@@ -104,19 +104,20 @@ A history is one line per order, and its file is `<stem>-<year>.csv`,
 same range holds other orders tomorrow. The stems are
 `cm-purchases-<status>`, `ck-purchases` and `ck-sales`, `tcg-orders`,
 `mp-orders`, `scg-orders` and `scg-sales`, `hareruya-orders`,
-`cardtrader-orders`, `journeysend-orders`, `gamenerdz-orders` and
-`mvp-orders`.
+`cardtrader-orders`, `journeysend-orders`, `gamenerdz-orders`,
+`mvp-orders` and `mintcard-orders`.
 
 A walk that misses a page, or sees the list change so that it cannot vouch
 for it, writes nothing. Whether one order that cannot be read is left out and
 counted or stops the walk is each store's own.
 
 A store whose order list is pages of a few orders, each order opened for its
-line, takes its history panel from `core/walk.js`: Hareruya, Star City Games
-and Game Nerdz. The walk reads the list newest first until an order is older
-than the range or the list is done. A list that says how many orders it holds
-is done once that many are read, and a walk short of it fails; one that does
-not is done when it has no next page, or one already read.
+line, takes its history panel from `core/walk.js`: Hareruya, Star City Games,
+Game Nerdz and MTGMintCard. The walk reads the list newest first until an
+order is older than the range or the list is done. A list that says how many
+orders it holds is done once that many are read, and a walk short of it
+fails; one that does not is done when it has no next page, or one already
+read.
 
 ## 6. Reading
 

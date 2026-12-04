@@ -8,16 +8,29 @@ fetched in turn, and off saved pages of each kind.
 
 ## 1. What it is
 
-Content scripts on two paths of `https://www.mtgmintcard.com`, with the
+Content scripts on three paths of `https://www.mtgmintcard.com`, with the
 panel every store shares (the "MMC BANner" heading, MMC being what mtgban
-calls the store). On a purchase, `/account-history-info?order_id=<n>`, and
-on a sale, `/buylist-account-history-info?order_id=<n>`, it sends the
-record's cards to BAN or saves them as CSV (sections 3 and 4). Every page is
-drawn on the server; none has a Content-Security-Policy or a
-Cross-Origin-Opener-Policy, so Send to BAN goes by message.
+calls the store). On the order history, `/account-order-history`, it saves
+the purchases and sales as CSV, one line a record (section 5). On a
+purchase, `/account-history-info?order_id=<n>`, and on a sale,
+`/buylist-account-history-info?order_id=<n>`, it sends the record's cards to
+BAN or saves them as CSV (sections 3 and 4). Every page is drawn on the
+server; none has a Content-Security-Policy or a Cross-Origin-Opener-Policy,
+so Send to BAN goes by message.
 
 ## 2. The pages
 
+- **The history** is a table in `.col-md-9` headed Order Date | Type |
+  Record # | Description | Status | Total, newest first, 30 records a page,
+  `?page=<n>`. Type is Purchase or Buylist, and the description links to the
+  record's page, `/account-history-info` or `/buylist-account-history-info`,
+  with the record number as `order_id`. A shipped purchase's status is
+  followed by `[Tracking #: <n>]`. The date is `Mar 02, 2026`. The page says
+  nothing of how many records there are. Its pager's next link carries
+  `title=" Next Page "`, which the page's own script moves to
+  `data-original-title`; the last page has none. The total is the purchase's
+  Total, or, for a sale, mostly but not always one of its two Total Store
+  Credits, so the history takes neither from the list.
 - **A purchase** is headed "Order Detail". Its lines are `dl`s, of which
   only Sales Record, Order Date and Status are read; the others are the
   account's (Customer Remarks, Customer Name, Email, Payment by, Rebate,
@@ -72,12 +85,45 @@ them. A copy Missing, or graded nothing, was not bought, and is left out and
 counted. A product whose grades are not its copies is left out. The file is
 `mintcard-sale-<n>.csv`.
 
+## 5. The order history
+
+A range and Download CSV, `core/walk.js`'s. The walk reads the history from
+its first page, a page every `PACE` (1.5 s), until a record is older than the
+range or a page has no next link, and opens each record in range in turn.
+The file is `mintcard-orders-<range>.csv`, one line a record, in the
+history's order:
+
+| Column | A purchase | A sale |
+|---|---|---|
+| Record Number | its Sales Record | its Sales Record |
+| Date | the history's date | the history's date |
+| Type | `Purchase` | `Buylist` |
+| Status | its page's, without the tracking | its page's |
+| Copies | the Sub Total's | the copies graded or still to grade |
+| Subtotal | Sub Total | graded Sub Total |
+| Discount | its coupons | |
+| Shipping | its shipping or pickup | |
+| Total | Total | graded Total |
+| Store Credit | what it earned, where its page says | graded Total Store Credit |
+| Offer | | the offer's Sub Total |
+
+A purchase's amounts are given only where its lines come to its Sub Total,
+in copies and amount, and Sub Total less discount plus shipping is its
+Total; a sale's where its lines' offers come to its offer Sub Total, its
+copies' grades come to its graded Sub Total within half a cent a copy (the
+page rounds each copy's price), and its Total and bonus come to its Total
+Store Credit. Otherwise the line has no amounts and the panel names it. A
+cancelled or refunded purchase came to nothing: no copies, all zeros. A sale
+with a copy still Unverified has only its offer. A page that is not the
+record's own is counted and left out.
+
 ## Measured
 
-Every record of the account, read by this code: 446 purchase lines and 145
-sale lines, none left out unreadable and none without a price; 24 carry a
-name or an edition the page cut, 36 copies were not yet graded, 27 missing
-and 6 not taken.
+Every record of the account, read by this code: all 103 add up, and every
+purchase's Total is the history's. 446 purchase lines and 145 sale lines,
+none left out unreadable and none without a price; 24 carry a name or an
+edition the page cut, 36 copies were not yet graded, 27 missing and 6 not
+taken.
 
 Through mtgban-website's `internal/docparse`, with the 2026-12-03 datastore,
 every sale line is `ok`; of the purchase lines 434 are `ok`, 7 `miss` and 5

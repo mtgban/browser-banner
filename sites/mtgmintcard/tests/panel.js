@@ -1,7 +1,7 @@
 // Stands MTGMintCard's content script up the way the browser does: one
 // window at a page of the store, the manifest's scripts in order, evaluated
-// in that window. The records are served from the fixtures; everything else
-// that leaves the page is recorded.
+// in that window. The history's pages and the records are served from the
+// fixtures; everything else that leaves the page is recorded.
 
 import { Window } from "happy-dom";
 import { readFileSync } from "fs";
@@ -9,6 +9,7 @@ import { clock } from "../../../tests/clock.js";
 import { siteManifest } from "../../../tests/manifest.js";
 
 export const SITE = "https://www.mtgmintcard.com";
+export const LIST = "/account-order-history";
 export const ORDER = "/account-history-info";
 export const SALE = "/buylist-account-history-info";
 
@@ -25,8 +26,8 @@ function parse(html) {
   return new window.DOMParser().parseFromString(html, "text/html");
 }
 
-// The fixture each record is, by its number; every other is order-plain or
-// sale-graded as its path says, renumbered.
+// The fixture each record of the first page is, by its number; every other
+// is order-plain or sale-graded as its path says, renumbered.
 export const RECORDS = {
   700001: "order-plain.html",
   700002: "order-coupon.html",
@@ -54,16 +55,32 @@ export function record(path, id, change) {
   });
 }
 
-// mount opens path, a purchase unless said. records are the records' pages
-// by path and id, record() otherwise; here the page in front, where it is
-// not one of those; answer(url), when given, answers instead where it
-// answers at all.
-export function mount({ path = ORDER + "?order_id=700001", records = {}, here, answer, blockPopups } = {}) {
+// dated sets each record's date on a page of the history to days ago, as
+// the history prints it.
+export const dated = (days) => (doc) => {
+  [...doc.querySelectorAll("table tr")].slice(1).forEach((tr, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - days[i]);
+    const month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()];
+    tr.cells[0].textContent = month + " " + String(d.getDate()).padStart(2, "0") + ", " + d.getFullYear();
+  });
+};
+
+export const PAGES = [page("list-first.html"), page("list-last.html")];
+
+// mount opens path, a purchase unless said. pages are the history's, by its
+// page parameter; records the records' pages by path and id, record()
+// otherwise; here the page in front, where it is not one of those;
+// answer(url), when given, answers instead where it answers at all.
+export function mount({ path = ORDER + "?order_id=700001", pages = PAGES, records = {}, here, answer, blockPopups } = {}) {
   const window = new Window({ url: SITE + path });
   const time = clock(window);
   const asked = [];
   function serve(url) {
     const u = new URL(url, SITE);
+    if (u.pathname === LIST) {
+      return pages[Number(u.searchParams.get("page") || 1) - 1] ?? "<p>No orders</p>";
+    }
     const id = u.searchParams.get("order_id");
     return records[u.pathname + "?" + id] ?? record(u.pathname, id);
   }

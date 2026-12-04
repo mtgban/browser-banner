@@ -1,7 +1,7 @@
 // MTGMintCard's pages read into plain records.
 
 import { test, expect, describe } from "bun:test";
-import { mount, page, text } from "./panel.js";
+import { mount, page, text, SALE } from "./panel.js";
 
 const it = mount({ here: "" });
 const { MMCB } = it;
@@ -38,6 +38,46 @@ describe("dates and money", () => {
     expect(MMCB.money("17.98")).toBe(null);
     expect(MMCB.money("$-17.98")).toBe(null);
     expect(MMCB.money("")).toBe(null);
+  });
+});
+
+describe("the history's page", () => {
+  test("lists purchases and sales together, newest first", () => {
+    const read = MMCB.readList(doc("list-first.html"));
+    expect(read.unreadable).toBe(0);
+    expect(read.count).toBe(null);
+    expect(read.orders.map((o) => o.type[0] + o.id).join(" ")).toBe("P700001 P700002 B700003 B700004 B700005 B700006 P700007 B700008 P700009 P700010");
+    expect(read.orders[0]).toEqual({ id: "700001", type: "Purchase", date: { year: 2026, month: 11, day: 26 } });
+  });
+
+  test("counts a record whose link, number, type or date does not read", () => {
+    const d = doc("list-first.html", (x) => {
+      const r = rows(x);
+      r[1].cells[3].querySelector("a").setAttribute("href", "/account-history-info?order_id=700099");
+      r[2].cells[3].querySelector("a").setAttribute("href", SALE + "?order_id=700002");
+      r[3].cells[1].textContent = "Trade";
+      r[4].cells[2].textContent = "7000a4";
+      r[5].cells[0].textContent = "Feb 30, 2026";
+    });
+    const read = MMCB.readList(d);
+    expect(read.unreadable).toBe(5);
+    expect(read.orders.map((o) => o.id)).toEqual(["700006", "700007", "700008", "700009", "700010"]);
+  });
+
+  test("refuses a page with no history on it", () => {
+    expect(() => MMCB.readList(it.doc("<p>Please log in</p>"))).toThrow(MMCB.NO_LIST);
+    expect(() => MMCB.readList(doc("list-first.html", (x) => (rows(x)[0].cells[5].textContent = "Amount")))).toThrow(MMCB.NO_LIST);
+  });
+
+  test("names the next page, by its link's title before or after the page's script", () => {
+    expect(MMCB.nextURL(doc("list-first.html"))).toBe("/account-order-history?page=2");
+    expect(MMCB.nextURL(doc("list-last.html"))).toBe("");
+    const raw = doc("list-first.html", (x) => {
+      const next = x.querySelector('[data-original-title=" Next Page "]');
+      next.removeAttribute("data-original-title");
+      next.setAttribute("title", " Next Page ");
+    });
+    expect(MMCB.nextURL(raw)).toBe("/account-order-history?page=2");
   });
 });
 
