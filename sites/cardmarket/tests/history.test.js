@@ -141,6 +141,14 @@ describe("reading a purchase list", () => {
     expect(lines[0]).toBe("Order ID,Order Status,Date,Seller,Quantity,Amount,Currency");
     expect(lines[3]).toBe("2000003,Arrived,30.09.2026 12:02,Seller3,48,1204.50,EUR");
   });
+
+  test("does not let a seller's name run as a formula", () => {
+    const { MKM: mkm } = MKM();
+    const w = new Window({ url: LIST });
+    w.document.body.innerHTML = text("purchases.html").replace("<span>Seller3</span>", "<span>=Seller3</span>");
+    const lines = mkm.historyCSV(mkm.readOrders(w.document).orders, "Arrived").split("\r\n");
+    expect(lines[3]).toBe("2000003,Arrived,30.09.2026 12:02,'=Seller3,48,1204.50,EUR");
+  });
 });
 
 describe("the purchase list's panel", () => {

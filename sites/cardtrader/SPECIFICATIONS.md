@@ -73,7 +73,10 @@ One line per order, newest first: `Order` (its code), `Date`
 `Shipping`, `Fees` and `Total` in `Currency`, the one paid in, and `Total
 USD` where CardTrader's own total is in dollars. An order whose amounts are
 in two currencies, or whose subtotal and shipping are not its total, has
-its amounts left empty and is named on the panel.
+its amounts left empty and is named on the panel. A seller's name that
+opens with `=`, `+`, `-`, `@`, a tab or a CR is written with a leading `'`,
+so a spreadsheet does not run it as a formula; a seller names their own
+account.
 
 ## 4. The order shown
 

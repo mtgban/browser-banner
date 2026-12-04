@@ -74,7 +74,7 @@ globalThis.MPB = globalThis.MPB || {};
   var COLUMNS = [
     ["Order Number", function (r) { return r.number; }],
     ["Order Date", function (r) { return r.dateText; }],
-    ["Sellers", function (r) { return r.sellers; }],
+    ["Sellers", function (r) { return BAN.csvText(r.sellers); }],
     ["Packages", function (r) { return r.packages; }],
     ["Items", function (r) { return r.items; }],
     ["Subtotal", function (r) { return BAN.decimal(r.subtotal); }],

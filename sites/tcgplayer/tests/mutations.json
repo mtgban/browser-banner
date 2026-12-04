@@ -162,7 +162,7 @@
   },
   {
     "guard": "spreadsheet free text is not a formula",
-    "file": "src/csv.js",
+    "file": "../../core/csv.js",
     "find": "return /^[=+\\-@\\t\\r]/.test(value) ? \"'\" + value : value;",
     "replace": "return value;",
     "expectFailing": "a seller's name is not run as a formula"

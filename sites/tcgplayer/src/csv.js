@@ -9,9 +9,7 @@ globalThis.TCGB = globalThis.TCGB || {};
 
   // text keeps a spreadsheet from running free text as a formula: a seller
   // names their own store, and "=HYPERLINK(...)" is a name like any other.
-  function text(value) {
-    return /^[=+\-@\t\r]/.test(value) ? "'" + value : value;
-  }
+  var text = BAN.csvText;
 
   // table writes the columns' names and one line per row, quoted by
   // core/csv.js, every row ended by LF.
