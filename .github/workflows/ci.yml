@@ -45,3 +45,32 @@ jobs:
 
       - name: bun run mutate
         run: bun run mutate sites/${{ matrix.site }}
+
+  # The extension packed as a browser loads it, and linted as Firefox's
+  # store lints it; the folder is kept as the run's artifact, ready for
+  # Load unpacked.
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: bun install
+        run: bun install --frozen-lockfile
+
+      - name: pack
+        id: pack
+        run: |
+          bun scripts/pack.mjs
+          echo "name=banner-$(jq -r .version manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: web-ext lint
+        run: bunx web-ext lint --source-dir "dist/${{ steps.pack.outputs.name }}" --no-config-discovery
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: dist/${{ steps.pack.outputs.name }}/

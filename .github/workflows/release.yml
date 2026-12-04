@@ -1,0 +1,92 @@
+name: release
+
+# A tag v<version> on master builds the extension from that commit, tests and
+# lints it, and publishes it as a GitHub release with the zip attached. Run by
+# hand with a tag, it releases that tag, or tags master's tip when there is
+# no such tag yet; with none, it publishes master's tip as a prerelease tagged
+# dev-<version>-<short sha>, unsigned. A tag that is not the manifest's
+# version, or not on master, fails before anything is published.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "v<version>: an existing tag, or a new one for master's tip. Empty for a dev prerelease"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      ASKED: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+      AMO_SIGN: ${{ secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: the tag's commit, on master
+        run: |
+          if [ -n "$ASKED" ] && git rev-parse -q --verify "refs/tags/$ASKED" >/dev/null; then
+            sha=$(git rev-parse "refs/tags/$ASKED^{commit}")
+          else
+            sha=$(git rev-parse origin/master)
+          fi
+          git merge-base --is-ancestor "$sha" origin/master
+          git checkout -q --detach "$sha"
+          version=$(jq -r .version manifest.json)
+          if [ -n "$ASKED" ]; then
+            echo "TAG=$ASKED" >> "$GITHUB_ENV"
+          else
+            echo "TAG=dev-$version-${sha::7}" >> "$GITHUB_ENV"
+            echo "DEV=true" >> "$GITHUB_ENV"
+          fi
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: bun install
+        run: bun install --frozen-lockfile
+
+      - name: bun test
+        run: bun run test
+
+      - name: pack
+        # A dev build has no version tag to check.
+        run: |
+          if [ "$DEV" = true ]; then
+            bun scripts/pack.mjs
+          else
+            bun scripts/pack.mjs "$TAG"
+          fi
+
+      - name: web-ext lint
+        run: bunx web-ext lint --source-dir "dist/banner-$VERSION" --no-config-discovery
+
+      # Firefox keeps an add-on across restarts only once Mozilla has signed
+      # it. Unlisted is signed and not listed on addons.mozilla.org. This
+      # runs once the repository has both AMO secrets, which only it is given.
+      - name: sign for Firefox
+        if: env.AMO_SIGN == 'true' && env.DEV != 'true'
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: >-
+          bunx web-ext sign --channel unlisted --no-config-discovery
+          --source-dir "dist/banner-$VERSION" --artifacts-dir dist
+          --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
+
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          gh release create "$TAG" dist/*.zip dist/*.xpi --target "$SHA" --title "BANner $TAG" --generate-notes ${DEV:+--prerelease}

@@ -29,8 +29,12 @@ that made the first three stores' extensions one, with its reasons.
 
 ## Installing it
 
-One unpacked folder, this repository's root, works in Chrome, Firefox and
-Safari.
+One unpacked folder works in Chrome, Firefox and Safari: this repository's
+root, or a release's zip unpacked. Each
+[release](https://github.com/mtgban/browser-banner/releases) is built from a
+`v<version>` tag on master, and every CI run keeps the same folder as its
+`banner-<version>` artifact. `bun scripts/pack.mjs` builds it locally, into
+`dist/`.
 
 **Chrome** - `chrome://extensions`, turn on Developer mode, *Load unpacked*,
 and pick this folder.
@@ -64,3 +68,29 @@ bun run mutate
 
 The last breaks each guard a site lists in `tests/mutations.json` and
 checks a test notices.
+
+## Releasing
+
+Set the new version in `manifest.json` and `package.json` (a test holds them
+equal) and merge that. Then tag master and push the tag:
+
+```
+git tag v0.3.0 origin/master
+git push origin v0.3.0
+```
+
+`.github/workflows/release.yml` tests and lints that commit, packs it, and
+publishes a GitHub release with `banner-<version>.zip`. It can also be run
+from the Actions tab with a tag: one already pushed is released as above,
+and a new one is made on master's tip. Run with no tag, it publishes
+master's tip as a prerelease tagged `dev-<version>-<short sha>`, which is
+not signed for Firefox, since Mozilla signs each version once. A tag that
+is not the manifest's version, or not on master, publishes nothing.
+
+Firefox keeps an add-on across restarts only once Mozilla has signed it.
+With the repository secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`, an API key
+from addons.mozilla.org's Developer Hub, the release also signs the build
+as an unlisted add-on and attaches the `.xpi`. Mozilla asks a new add-on to
+declare in its manifest what data it collects, as
+`browser_specific_settings.gecko.data_collection_permissions`; the manifest
+does not declare it yet.
