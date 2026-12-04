@@ -11,7 +11,7 @@ on the stores' pages, each with its own panel.
 | Card Kingdom | [`sites/cardkingdom`](sites/cardkingdom) | the sell and buy carts, order and selling history, and both invoices |
 | TCGplayer | [`sites/tcgplayer`](sites/tcgplayer) | the order history, an order to send, and the cart |
 | ManaPool | [`sites/manapool`](sites/manapool) | the order history, an order or a package to send, and the cart by seller |
-| Star City Games | [`sites/starcitygames`](sites/starcitygames) | the order history, and an order to send |
+| Star City Games | [`sites/starcitygames`](sites/starcitygames) | the order history, and an order to send; the sell requests, and a request to send |
 | Hareruya | [`sites/hareruya`](sites/hareruya) | the order history, and an order to send |
 | CardTrader | [`sites/cardtrader`](sites/cardtrader) | the Done orders, the order shown to send, your items, and the cart |
 | Journey's End Games | [`sites/journeysend`](sites/journeysend) | the order history, an order to send, and the cart |

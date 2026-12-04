@@ -266,6 +266,30 @@
     },
     {
       "matches": [
+        "https://sellyourcards.starcitygames.com/*"
+      ],
+      "js": [
+        "core/net.js",
+        "core/csv.js",
+        "core/money.js",
+        "core/ranges.js",
+        "core/ui.js",
+        "sites/starcitygames/src/ui.js",
+        "sites/starcitygames/src/read.js",
+        "sites/starcitygames/src/order.js",
+        "sites/starcitygames/src/sellread.js",
+        "sites/starcitygames/src/sell.js",
+        "core/handoff.js",
+        "sites/starcitygames/src/handoff.js",
+        "sites/starcitygames/src/sellpage.js"
+      ],
+      "css": [
+        "core/panel.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
         "https://www.hareruyamtg.com/en/mypage/shopping_history*"
       ],
       "js": [

@@ -12,8 +12,10 @@ every store shares (the "SCG BANner" heading, a mark, a drawn tooltip, one
 row of controls). On the order list, `?action=order_status`, it saves the
 orders as CSV, one line per order (section 3). On an order,
 `?action=view_order&order_id=<id>`, it sends the order's cards to BAN or
-saves them as CSV (section 4). It is the buying side alone; the buylist is
-another site.
+saves them as CSV (section 4). And on Sell Your Cards,
+`https://sellyourcards.starcitygames.com/*`, the store's buylist, it saves
+the sell requests as CSV, one line per request, and sends one request's
+cards to BAN or saves them as CSV (sections 6 and 7).
 
 ## 2. The pages
 
@@ -137,9 +139,91 @@ order. The heading counts pages, then orders, as they are read. What a
 finished read has to say is on the tooltip. While Send to BAN waits for its
 tab, CSV still saves, and Send to BAN again closes that tab and opens another.
 
+## 6. Sell Your Cards
+
+What is here was read on 2026-12-04, off a signed-in account's 88 requests,
+January 2023 to November 2026, 1,864 lines, one request at a time.
+
+Sell Your Cards is one script's app: it moves between its pages without
+loading them, so the content script runs on every page of the host, looks at
+the address every 500 ms, and puts up or takes down the panel to match. Its
+pages carry no CSP and no `Cross-Origin-Opener-Policy`. Everything they draw
+comes from a JSON API on the same origin, asked with the page's session:
+
+- `GET /api/user/requests` is every request, newest first, in one answer:
+  `id`, `request_placed` ("11/15/2026", month first), `status` and
+  `status_id` (Paid 7, Cancelled 8, Paid at Event 10, and others the account
+  had none of), `submitted_buy_price_total`, `delivery_method` (mail, store,
+  event) and a few dates.
+- `GET /api/user/request/<id>` is `{ data, error: false }`. Of `data` only
+  these are read: `id`, `buy_price_offer`, `delivery_method`,
+  `payment_totals.payment_total`, `payments` (each with its `trade_bonus`),
+  `named_items_snapshot` and `bulk_items_snapshot`. The rest is the
+  account's: name, email, phone, address. It is never read, and
+  `tests/repo.test.js` keeps it out of the fixtures.
+- Signed out, both answer 401, which the panel says as "Sign in".
+
+Amounts are strings of dollars with two to four decimals, "27.4500" or
+"262.000"; past the cents they are zeros on every one of the 88, and an
+amount with anything else there is not read. A snapshot line has `name`,
+`subtitle`, `set_name`, `sku`, `quantity`, `buy_price` (what was offered for
+a copy) and the grade as `option_name` "condition" with `option_value` NM
+(1,260 lines), PL (476) or HP (128). Every line was a Magic single, in EN,
+IT or JA, finish letter N, F or A. A promo's kind is in `subtitle`, "(Player
+Rewards)", never in `name`; an Un-card's variant is in `name`, "Sly Spy
+(Destroy Creature Facing Right)", as on an order. Three lines, all in one
+paid request, are 0 copies at $0.0000: a card the store took at no price.
+Such a line is no card, and is skipped without being counted.
+
+Bulk lots, `bulk_items_snapshot`, are a count and a price per card with no
+card named. A price per copy is written to a tenth of a cent where it needs
+one: two lines are $0.005, and are counted as unreadable. The named lines
+and the bulk lots, at those prices, come to what was paid on 71 of the 88
+requests, the 8 cancelled among them, and never to more. On the other 17
+they come to less: 16 paid before the store kept `items`, the lines as
+finally bought, and one paid at an event in 2025; one of them, paid $44.00,
+names nothing. So a request's cards can be short of what it sold, and the
+panel says by how much. What was paid differs from the offer on 4 requests
+paid at an event, where the store graded the cards again and the snapshot is
+what it paid for. 32 requests were paid in credit, with its bonus in
+`payments`; the other 56, the older ones, have no `payments` at all.
+`items` is absent on those 56 and has no SKU on some lines bought at an
+event, so it is not read.
+
+Older requests than January 2023 are on the store's previous site, the
+Request Archive (`old.starcitygames.com`), which is not read.
+
+## 7. Sell Your Cards' panel
+
+On `/requests`, a range picker (the last 30, 90 or 120 days, every year, or
+one year back to 2023) and Download CSV. The list is asked once; each request
+in range is then asked for, `PACE` apart, and the heading says which of how
+many. One line per request: Request Number, Date Submitted, Status,
+Delivery, Cards (copies named), Bulk (copies in bulk lots), Submitted, Offer,
+Paid and Credit Bonus. Paid and Credit Bonus are empty unless the status is
+Paid or Paid at Event. The file is `scg-sales-<range>.csv`. A request whose
+date, amounts or lines do not read is left out and counted, and when none in
+range reads, the panel fails rather than saying there are none. Escape, or
+leaving the page, stops the read and saves nothing.
+
+On `/requests/<id>`, Send to BAN and CSV. The request is asked for on the
+click, and its named lines are read as an order's are (section 4): Name,
+Set (`set_name`, or the SKU's code where there is none), Number, Finish,
+Condition, Language, Quantity, Price, SKU, with Played as SP and Heavily
+Played as HP, and a promo's set and number from its SKU. Price is
+`buy_price`, what the store offered for a copy. Bulk lots, other games,
+products that are not singles and lines that do not read are left out and
+counted. Where a paid request's lines and bulk lots come to other than what
+was paid, the panel says what they come to of it. The file is
+`scg-sale-<id>.csv`.
+
 ## Not yet
 
 - **The cart.** No saved page of it yet.
 - **Other games.** No saved order with one yet.
 - **Other totals.** A gift certificate, a handling charge or a wrapping is
   not a known label until a saved order shows how it reads.
+- **Sell Your Cards' Request Archive**, the requests before 2023, on
+  `old.starcitygames.com`, and the Sell List, the request not yet placed.
+- **A saved request in `tests/saved.test.js`.** The API's answers carry the
+  account, and were cut in the browser for the fixtures.

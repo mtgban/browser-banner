@@ -1,0 +1,25 @@
+{
+ "data": {
+  "delivery_method": "mail",
+  "buy_price_offer": "14.160",
+  "trade_price_offer": "14.160",
+  "submitted_buy_price_total": "14.160",
+  "submitted_trade_price_total": "14.160",
+  "requests_status_id": 7,
+  "id": 1000001,
+  "payment_totals": {
+   "payment_total": "14.16",
+   "credit_bonus": "0.00"
+  },
+  "named_items_snapshot": [],
+  "bulk_items_snapshot": [
+   {
+    "bulk_category_id": 2,
+    "quantity": 177,
+    "buy_price": "0.080",
+    "trade_price": "0.080"
+   }
+  ]
+ },
+ "error": false
+}
