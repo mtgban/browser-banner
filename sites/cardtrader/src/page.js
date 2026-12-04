@@ -67,23 +67,7 @@
     load.textContent = full[shown] ? CTB.REFRESH : CTB.LOAD;
   }
 
-  var now = new Date().getFullYear();
-  var choices = RECENT.map(function (days) {
-    return ["days:" + days, days + " days"];
-  });
-  choices.push(["all", "All years"]);
-  for (var y = now; y >= FIRST_YEAR; y--) {
-    choices.push([String(y), String(y)]);
-  }
-  var picker = BAN.rangePicker(choices, String(now));
-
-  function chosen() {
-    var days = /^days:(\d+)$/.exec(picker.value);
-    if (days) {
-      return { year: null, days: Number(days[1]) };
-    }
-    return { year: picker.value === "all" ? null : Number(picker.value), days: null };
-  }
+  var picker = BAN.rangeSelect(RECENT, FIRST_YEAR);
 
   function stop() {
     run = null;
@@ -171,7 +155,7 @@
     }
     var token = {};
     run = token;
-    var c = chosen();
+    var c = BAN.rangeOf(picker);
     var today = BAN.today();
     var since = c.days ? BAN.ymd(BAN.daysBefore(today, c.days)) : c.year === null ? "" : c.year + "-01-01";
     panel.clear();

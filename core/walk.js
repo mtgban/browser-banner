@@ -15,10 +15,6 @@ globalThis.BAN = globalThis.BAN || {};
 (function (BAN) {
   "use strict";
 
-  function day(date) {
-    return date.year * 10000 + date.month * 100 + date.day;
-  }
-
   // walk makes the panel and answers { panel, cancel }. o says what is the
   // store's own:
   //
@@ -40,26 +36,8 @@ globalThis.BAN = globalThis.BAN || {};
     var panel = o.panel;
     var run = null;
 
-    var now = new Date().getFullYear();
-    var choices = o.recent.map(function (days) {
-      return ["days:" + days, days + " days"];
-    });
-    choices.push(["all", "All years"]);
-    for (var y = now; y >= o.firstYear; y--) {
-      choices.push([String(y), String(y)]);
-    }
-    var picker = BAN.rangePicker(choices, String(now));
+    var picker = BAN.rangeSelect(o.recent, o.firstYear);
     panel.actions.appendChild(picker);
-
-    // chosen is the picker's choice, { year, days }: a year, or both null
-    // for every year, or a number of recent days.
-    function chosen() {
-      var days = /^days:(\d+)$/.exec(picker.value);
-      if (days) {
-        return { year: null, days: Number(days[1]) };
-      }
-      return { year: picker.value === "all" ? null : Number(picker.value), days: null };
-    }
 
     // reader asks for pages, PACE before each after the first, and answers
     // with null once the run is over.
@@ -97,9 +75,9 @@ globalThis.BAN = globalThis.BAN || {};
           seen[order.id] = true;
           added++;
           read++;
-          if (c.days ? day(order.date) < day(since) : c.year !== null && order.date.year < c.year) {
+          if (BAN.before(order.date, c, since)) {
             past = true;
-          } else if (c.year === null || order.date.year === c.year) {
+          } else if (BAN.inRange(order.date, c, since)) {
             orders.push(order);
           }
         });
@@ -189,7 +167,7 @@ globalThis.BAN = globalThis.BAN || {};
       }
       var token = {};
       run = token;
-      var c = chosen();
+      var c = BAN.rangeOf(picker);
       var today = BAN.today();
       var since = c.days ? BAN.daysBefore(today, c.days) : null;
       var get = reader(token);

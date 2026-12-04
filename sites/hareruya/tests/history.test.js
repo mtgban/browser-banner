@@ -61,11 +61,13 @@ describe("the history", () => {
   });
 
   test("recent days are counted back from today", async () => {
-    const it = mount({ pages: listPages(10, [0, 5, 29, 30, 31, 60, 200, 300, 400, 500]) });
+    const it = mount({ pages: listPages(4, [0, 5, 29, 30, 31, 60, 200, 300, 400, 500]) });
     it.choose("days:30");
     it.go();
     await it.done();
     expect(opened(it)).toEqual(["1000001", "1000002", "1000003", "1000004"]);
+    // The walk stops at the page holding the first older order.
+    expect(listed(it)).toEqual([LIST + "?pageSize=100&page=1", LIST + "?pageSize=100&page=2"]);
     expect((await it.file()).name).toMatch(/^hareruya-orders-last-30-days-\d{4}-\d{2}-\d{2}\.csv$/);
   });
 

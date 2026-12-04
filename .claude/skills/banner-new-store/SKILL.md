@@ -228,8 +228,10 @@ Rules that bite:
   game (Game Nerdz's `/lightning-bolt-beta` is a Sorcery card). Read the
   field that says the game (a SKU prefix, a product line, a breadcrumb)
   before anything reads a title.
-- History: `BAN.rangePicker` and `BAN.rangeFile("<stem>", choice, today)`
-  from `core/ranges.js`, one line per order. Walks are one page at a time,
+- History: `BAN.rangeSelect(RECENT, FIRST_YEAR)`, read back with
+  `BAN.rangeOf`, an order's date held to it with `BAN.before` and
+  `BAN.inRange`, and `BAN.rangeFile("<stem>", choice, today)`, all from
+  `core/ranges.js`, one line per order. Walks are one page at a time,
   `PACE` apart. A store whose order list is pages of orders, each opened for
   its line, builds its history panel with `BAN.walk` from `core/walk.js`,
   counted (the list says how many orders it holds) or paged (it does not),

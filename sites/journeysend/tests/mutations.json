@@ -240,15 +240,15 @@
   {
     "guard": "a history walk stops at an older order",
     "file": "src/historypanel.js",
-    "find": "if (older) {\n              return { rows: rows, undated: undated };\n            }",
+    "find": "if (BAN.before(r.date, c, since)) {\n              return { rows: rows, undated: undated };\n            }",
     "replace": "",
     "expectFailing": "stops at the first order older than the last days asked for"
   },
   {
     "guard": "a year keeps only its own orders",
-    "file": "src/historypanel.js",
-    "find": "if (c.year === null || r.date.year === c.year) {",
-    "replace": "if (true) {",
+    "file": "../../core/ranges.js",
+    "find": "return range.year === null || date.year === range.year;",
+    "replace": "return true;",
     "expectFailing": "keeps a year's orders, skipping newer ones and stopping at older ones"
   },
   {
