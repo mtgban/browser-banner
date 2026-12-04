@@ -21,6 +21,7 @@ upload. There is no build step: the repository's root is the extension.
 | CardTrader | `www.cardtrader.com` | CT | `CTB` | [`sites/cardtrader`](sites/cardtrader/SPECIFICATIONS.md) |
 | Journey's End Games | `account.journeysendgames.com`, `journeysendgames.com` | JE | `JEB` | [`sites/journeysend`](sites/journeysend/SPECIFICATIONS.md) |
 | Game Nerdz | `www.gamenerdz.com` | GN | `GNB` | [`sites/gamenerdz`](sites/gamenerdz/SPECIFICATIONS.md) |
+| MVP Sports and Games | `go.mvpsportsandgames.com` | MVP | `MVPB` | [`sites/mvp`](sites/mvp/SPECIFICATIONS.md) |
 
 | | Order history | One order | Carts and lists |
 |---|---|---|---|
@@ -33,6 +34,7 @@ upload. There is no build step: the repository's root is the extension.
 | CardTrader | Done orders | the order shown, on any tab: *Load ids*, CSV, Send to BAN | your items and the cart: *Load ids*, CSV, Send to BAN |
 | Journey's End Games | orders, each opened in turn | its Magic singles: CSV, Send to BAN | the cart: CSV, Send to BAN |
 | Game Nerdz | orders, each opened in turn | its Magic singles: CSV, Send to BAN | the cart: CSV, Send to BAN |
+| MVP Sports and Games | orders | its Magic sealed products: CSV, Send to BAN | |
 
 ## 2. What it asks for
 
@@ -99,8 +101,9 @@ A history is one line per order, and its file is `<stem>-<year>.csv`,
 `<stem>-all.csv`, or `<stem>-last-<n>-days-<yyyy-mm-dd>.csv`, dated since the
 same range holds other orders tomorrow. The stems are
 `cm-purchases-<status>`, `ck-purchases` and `ck-sales`, `tcg-orders`,
-`mp-orders`, `scg-orders` and `scg-sales`, `hareruya-orders`, `cardtrader-orders`,
-`journeysend-orders` and `gamenerdz-orders`.
+`mp-orders`, `scg-orders` and `scg-sales`, `hareruya-orders`,
+`cardtrader-orders`, `journeysend-orders`, `gamenerdz-orders` and
+`mvp-orders`.
 
 A walk that misses a page, or sees the list change so that it cannot vouch
 for it, writes nothing. Whether one order that cannot be read is left out and
@@ -141,7 +144,7 @@ It takes a list only from the sites in mtgban-website's `handoff_origins`,
 so a store's origin has to be listed there for its Send to BAN to work.
 
 Each game has its own deployment (`core/handoff.js`, `HOSTS`); Magic's is
-`mtgban.com`. Cardmarket sends every game it and BAN share; the other eight
+`mtgban.com`. Cardmarket sends every game it and BAN share; the other nine
 send Magic alone.
 
 **By message**, every store but ManaPool. The click opens the tab, with

@@ -16,6 +16,7 @@ on the stores' pages, each with its own panel.
 | CardTrader | [`sites/cardtrader`](sites/cardtrader) | the Done orders, the order shown to send, your items, and the cart |
 | Journey's End Games | [`sites/journeysend`](sites/journeysend) | the order history, an order to send, and the cart |
 | Game Nerdz | [`sites/gamenerdz`](sites/gamenerdz) | the order history, an order to send, and the cart |
+| MVP Sports and Games | [`sites/mvp`](sites/mvp) | the order history, and an order's Magic sealed products to send |
 
 Each store's own README says what it does there; its SPECIFICATIONS.md
 says what is known about the store's markup.
