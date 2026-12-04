@@ -34,6 +34,9 @@ test.skipIf(!paths.length)("every saved page reads", () => {
       expect(read.unreadable).toBe(0);
       continue;
     }
+    const cards = M.cartLines(doc);
+    console.log("cart", cards.lines.length, "lines", JSON.stringify(cards.left), cards.cut, "cut");
+    expect(cards.left.unreadable).toBe(0);
   }
 });
 

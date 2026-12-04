@@ -23,11 +23,12 @@ describe("the manifest", () => {
     expect(named.filter((name) => !existsSync(new URL(name, root)))).toEqual([]);
   });
 
-  test("runs on the history, a purchase and a sale alone", () => {
+  test("runs on the history, a purchase, a sale and the cart alone", () => {
     expect(manifest.content_scripts.flatMap((cs) => cs.matches)).toEqual([
       "https://www.mtgmintcard.com/account-order-history*",
       "https://www.mtgmintcard.com/account-history-info*",
       "https://www.mtgmintcard.com/buylist-account-history-info*",
+      "https://www.mtgmintcard.com/shopping-cart*",
     ]);
   });
 });

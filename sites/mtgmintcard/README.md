@@ -1,6 +1,6 @@
 # BANner for MTGMintCard
 
-**MMC BANner** is BANner's panel on MTGMintCard's account pages.
+**MMC BANner** is BANner's panel on MTGMintCard's account pages and cart.
 
 - **On your order history** (`www.mtgmintcard.com/account-order-history`),
   which lists purchases and buylist sales together, you pick a year, every
@@ -17,6 +17,7 @@
 - **On a buylist sale** it does the same with what the store paid for each
   copy as it graded it. A copy the store found missing, or took for nothing,
   is left out; a copy not yet graded goes at the offer, with no condition.
+- **On the cart** it does the same with the cart's cards and prices.
 
 It reads the pages with the session your browser already has, so it needs no
 permission. Send to BAN works once mtgban lists `https://www.mtgmintcard.com`

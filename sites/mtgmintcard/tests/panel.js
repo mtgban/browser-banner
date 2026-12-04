@@ -12,6 +12,7 @@ export const SITE = "https://www.mtgmintcard.com";
 export const LIST = "/account-order-history";
 export const ORDER = "/account-history-info";
 export const SALE = "/buylist-account-history-info";
+export const CART = "/shopping-cart";
 
 export function text(name) {
   return readFileSync(new URL("./fixtures/" + name, import.meta.url), "utf8");
@@ -19,6 +20,16 @@ export function text(name) {
 
 function source(name) {
   return readFileSync(new URL("../" + name, import.meta.url), "utf8");
+}
+
+// chosen puts each list on doc at the option its page marks selected, as a
+// browser does; happy-dom 21 puts it at the second option instead.
+export function chosen(doc) {
+  for (const select of doc.querySelectorAll("select")) {
+    const option = select.querySelector("option[selected]");
+    if (option) select.value = option.value;
+  }
+  return doc;
 }
 
 function parse(html) {
@@ -85,6 +96,7 @@ export function mount({ path = ORDER + "?order_id=700001", pages = PAGES, record
     return records[u.pathname + "?" + id] ?? record(u.pathname, id);
   }
   window.document.body.innerHTML = here !== undefined ? here : serve(path);
+  chosen(window.document);
   window.fetch = (url, options) => {
     asked.push(String(url).replace(SITE, ""));
     const own = answer && answer(String(url), options);
@@ -130,7 +142,7 @@ export function mount({ path = ORDER + "?order_id=700001", pages = PAGES, record
     asked,
     saved,
     tabs,
-    doc: (html) => new window.DOMParser().parseFromString(html, "text/html"),
+    doc: (html) => chosen(new window.DOMParser().parseFromString(html, "text/html")),
     ready: (i = 0) =>
       window.dispatchEvent(new window.MessageEvent("message", { data: { type: "mtgban-handoff-ready" }, origin: "https://mtgban.com", source: tabs[i] })),
     send: () => at(".ban-send").click(),

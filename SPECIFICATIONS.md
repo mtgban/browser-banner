@@ -36,7 +36,7 @@ upload. There is no build step: the repository's root is the extension.
 | Journey's End Games | orders, each opened in turn | its Magic singles: CSV, Send to BAN | the cart: CSV, Send to BAN |
 | Game Nerdz | orders, each opened in turn | its Magic singles: CSV, Send to BAN | the cart: CSV, Send to BAN |
 | MVP Sports and Games | orders | its Magic sealed products: CSV, Send to BAN | |
-| MTGMintCard | purchases and buylist sales in one list, each opened | a purchase or a sale: CSV, Send to BAN | |
+| MTGMintCard | purchases and buylist sales in one list, each opened | a purchase or a sale: CSV, Send to BAN | the cart: CSV, Send to BAN |
 
 ## 2. What it asks for
 

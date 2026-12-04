@@ -1,5 +1,6 @@
 // Cuts a fixture from one of MTGMintCard's pages, given as a parsed
-// document: a page of the order history, a purchase or a buylist sale. What the scripts read stays, renumbered and redated; the account's
+// document: a page of the order history, a purchase, a buylist sale, or the
+// cart. What the scripts read stays, renumbered and redated; the account's
 // name, email, addresses, remarks, payment and tracking go. Plain script,
 // so a page can run it as it is.
 
@@ -82,5 +83,15 @@ globalThis.CUT = (function () {
     return tidy('<div class="col-md-9">\n' + parts.join("\n") + "\n</div>\n");
   }
 
-  return { list: list, record: record, id: id, date: date };
+  // cart keeps the cart's table, its buttons' scripts gone.
+  function cart(doc) {
+    var table = doc.getElementById("ShoppingCartDetail");
+    table.querySelectorAll("[onclick], [onchange]").forEach(function (el) {
+      el.removeAttribute("onclick");
+      el.removeAttribute("onchange");
+    });
+    return tidy('<div class="col-md-9">\n' + table.outerHTML.replace(/></g, ">\n<") + "\n</div>\n");
+  }
+
+  return { list: list, record: record, cart: cart, id: id, date: date };
 })();

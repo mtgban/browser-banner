@@ -1,21 +1,22 @@
-// The panels on a purchase and a sale: Send to BAN and CSV of the cards,
-// read from the page.
+// The panels on a purchase, a sale and the cart: Send to BAN and CSV of the
+// cards, read from the page.
 
 import { test, expect, describe } from "bun:test";
-import { mount, page, record, ORDER, SALE, LIST } from "./panel.js";
+import { mount, page, record, ORDER, SALE, CART, LIST } from "./panel.js";
 
 const HEADER = "Name,Set,Variant,Finish,Condition,Language,Quantity,Price,Product ID,Title";
 const lines = async (it) => (await it.file()).text.trim().split("\n");
 const cell = (x, text) => [...x.querySelectorAll("td")].find((td) => td.textContent.trim() === text);
 
 function at(path, name, change, more = {}) {
-  return mount({ path: path + "?order_id=" + (name === "order-plain.html" ? "700001" : "700004"), here: page(name, change), ...more });
+  return mount({ path: path + (path === CART ? "" : "?order_id=" + (name === "order-plain.html" ? "700001" : "700004")), here: page(name, change), ...more });
 }
 
 describe("the panels", () => {
-  test("show on a purchase, a sale and the history, and nowhere else", () => {
+  test("show on a purchase, a sale, the cart and the history, and nowhere else", () => {
     expect(mount({ path: ORDER + "?order_id=700001" }).shown()).toBe(true);
     expect(mount({ path: SALE + "?order_id=700004" }).shown()).toBe(true);
+    expect(mount({ path: CART, here: page("cart.html") }).shown()).toBe(true);
     expect(mount({ path: LIST }).shown()).toBe(true);
     expect(mount({ path: "/account", here: "" }).shown()).toBe(false);
     expect(mount({ path: "/account-history", here: "" }).shown()).toBe(false);
@@ -156,6 +157,56 @@ describe("a sale's cards", () => {
     it.csv();
     expect(it.failed()).toBe(true);
     expect(it.tip()).toMatch(/^No cards the store bought in this sale; left out: \d+ copies the store found missing$/);
+  });
+});
+
+describe("the cart's cards", () => {
+  test("are one line a row, the grade the name carries, the quantity as chosen", async () => {
+    const it = mount({ path: CART, here: page("cart.html") });
+    it.csv();
+    const got = await lines(it);
+    expect((await it.file()).name).toMatch(/^mintcard-cart-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(got).toEqual([
+      HEADER,
+      "Aladdin,Arabian Nights,,Nonfoil,SP,English,3,54.99,845762,Aladdin (SP)",
+      '"Lathiel, the Bounteous Dawn",March of the Machine: Multiverse Legends,Halo Foil,Foil,SP,English,1,18.99,901718,"Lathiel, the Bounteous Dawn (Halo Foil) (SP)"',
+    ]);
+    expect(it.tip()).toMatch(/^Saved mintcard-cart-[\d-]+\.csv$/);
+  });
+
+  test("read no grade as NM, Played as MP, and a cut name as no condition", async () => {
+    const it = mount({
+      path: CART,
+      here: page("cart.html", (x) => {
+        const names = x.querySelectorAll("input[type=hidden]");
+        names[0].setAttribute("value", "Aladdin");
+        names[1].setAttribute("value", "Lathiel, the Bounteous Dawn (Halo Foil) (Played)");
+      }),
+    });
+    it.csv();
+    const got = await lines(it);
+    expect(got[1]).toStartWith("Aladdin,Arabian Nights,,Nonfoil,NM,");
+    expect(got[2]).toStartWith('"Lathiel, the Bounteous Dawn",March of the Machine: Multiverse Legends,Halo Foil,Foil,MP,');
+    const cut = mount({ path: CART, here: page("cart.html", (x) => x.querySelector("input[type=hidden]").setAttribute("value", "Aladdin (Some Very Long Treatment Name That Runs) (Extended Art) (S")) });
+    cut.csv();
+    expect((await lines(cut))[1]).toStartWith("Aladdin,Arabian Nights,Some Very Long Treatment Name That Runs Extended Art,Nonfoil,,");
+    expect(cut.tip()).toEndWith("; 1 line whose name or set the page cut short");
+  });
+
+  test("refuse a cart that does not come to its Sub Total", async () => {
+    const it = mount({ path: CART, here: page("cart.html", (x) => (cell(x, "4").textContent = "5")) });
+    it.csv();
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toBe(it.MMCB.UNEVEN);
+    const priced = mount({ path: CART, here: page("cart.html", (x) => (cell(x, "$18.99").textContent = "$18.98")) });
+    priced.csv();
+    expect(priced.tip()).toBe(it.MMCB.UNEVEN);
+  });
+
+  test("a page with no cart says so", () => {
+    const it = mount({ path: CART, here: "<p>Your cart is empty</p>" });
+    it.csv();
+    expect(it.tip()).toBe(it.MMCB.NO_CART);
   });
 });
 
