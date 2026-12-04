@@ -56,7 +56,7 @@ is asked from the range's first day, in the browser's time, and the lines
 are kept to the range again on arrival. It pages 100 at a time, waiting
 `PACE` before each request after the first, until an answer comes back
 short. Then each order in range has its page's data asked for, newest
-first, `PACE` before each, the heading counting them ("order 3 of 12"). The
+first, `PACE` before each, the heading counting them ("order 3/12"). The
 file is `mp-orders-<range>.csv`. A refused answer saves nothing and says
 why; a 401, or a page's data sending the visitor to sign in, says to sign
 in. Escape stops the read.

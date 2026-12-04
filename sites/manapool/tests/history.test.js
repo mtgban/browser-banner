@@ -239,11 +239,11 @@ describe("the order history's panel", () => {
     it.go();
     await it.settle(60);
     expect(it.asked.length).toBe(1);
-    expect(it.heading()).toBe("MP BANner - order 1 of 6");
+    expect(it.heading()).toBe("MP BANner - order 1/6");
     await it.settle(1000);
     expect(it.asked.length).toBe(2);
     expect(it.asked[1]).toBe(dataURL(ordersAged()[5]));
-    expect(it.heading()).toBe("MP BANner - order 2 of 6");
+    expect(it.heading()).toBe("MP BANner - order 2/6");
     await it.settle(500);
     expect(it.asked.length).toBe(2);
     it.escape();

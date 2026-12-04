@@ -245,7 +245,7 @@ describe("All years", () => {
     p.choose("All years");
     p.button("Download CSV").click();
     await p.settle();
-    expect(p.word()).toBe("2025: page 2 of 2");
+    expect(p.word()).toBe("2025: page 2/2");
     release();
     await p.idle();
   });
@@ -510,7 +510,7 @@ describe("Send to BAN", () => {
     p.button("Download CSV").click();
     await p.settle();
     const during = p.word();
-    expect(during).toBe("page 2 of 3");
+    expect(during).toBe("page 2/3");
     p.ready();
     expect(p.tabs[0].posted.length).toBe(1);
     expect(p.word()).toBe(during);

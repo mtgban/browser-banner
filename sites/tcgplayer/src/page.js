@@ -376,7 +376,7 @@ globalThis.TCGB = globalThis.TCGB || {};
       panel.busy(true);
       TCGB.walkRange(chosen, {
         step: function (n, of, range) {
-          panel.word((chosen === TCGB.ALL ? range + ": " : "") + "page " + n + (of ? " of " + of : ""));
+          panel.word((chosen === TCGB.ALL ? range + ": " : "") + "page " + n + (of ? "/" + of : ""));
         },
         stopped: function () {
           return stopped;
