@@ -5,10 +5,13 @@
 // payment methods and a product's own notes go.
 // Plain script, so a page can run it as it is.
 
-globalThis.CTCUT = (function () {
+globalThis.CUT = (function () {
   "use strict";
 
   var SELLERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  // DATES are made up, newest first, two to a year, and one more in 2026.
+  var DATES = ["2026-11-05", "2026-10-05", "2026-05-21", "2025-12-30", "2025-03-11", "2024-11-02", "2024-01-15", "2023-07-20", "2023-02-01", "2019-06-30", "2018-03-28", "2018-01-02"];
 
   function id(n) {
     return 1000001 + n;
@@ -153,5 +156,5 @@ globalThis.CTCUT = (function () {
     };
   }
 
-  return { id: id, code: code, order: order, list: list, inventory: inventory, expansions: expansions, cart: cart };
+  return { DATES: DATES, id: id, code: code, order: order, list: list, inventory: inventory, expansions: expansions, cart: cart };
 })();

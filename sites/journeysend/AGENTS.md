@@ -24,12 +24,13 @@ pressed until it goes), beside the catalogue's answer for its products,
 every line reads and has a price. Without the variable it skips.
 
 **Saved pages are not committable as they are.** An order's page carries the
-account's name, email, postal address, phone number, payment and tracking.
-The fixtures are cut by `scripts/cut-fixtures.mjs`, which runs
-`scripts/cut.js`, never by editing a saved page down; `tests/repo.test.js`
-scans every fixture for what a cut must never keep. The account pages'
-Content-Security-Policy refuses a request to anywhere but Shopify's own, so
-a page is saved through a window it opens, not by posting it.
+account's name, email, postal address, phone number, payment and tracking. The
+fixtures are cut by `scripts/cut-fixtures.mjs`, which runs `scripts/cut.js`,
+never by editing a saved page down; `tests/repo.test.js` scans every fixture
+for what a cut must never keep. `tests/cut.test.js` cuts the fixtures again
+and expects them back. The account pages' Content-Security-Policy refuses a
+request to anywhere but Shopify's own, so a page is saved through a window it
+opens, not by posting it.
 
 ## Layout
 

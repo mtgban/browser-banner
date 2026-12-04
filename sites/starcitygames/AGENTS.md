@@ -26,9 +26,10 @@ variable it skips.
 
 **Saved pages are not committable as they are.** One carries the account's
 name, email, phone, postal addresses and a storefront token, all in the JSON
-the page boots with. The fixtures are cut by `scripts/cut-fixtures.mjs`, never
-by editing a saved page down; `tests/repo.test.js` scans every fixture for
-what a cut must never keep.
+the page boots with. The fixtures are cut by `scripts/cut-fixtures.mjs`, which
+runs `scripts/cut.js`, never by editing a saved page down;
+`tests/repo.test.js` scans every fixture for what a cut must never keep.
+`tests/cut.test.js` cuts the fixtures again and expects them back.
 
 ## Layout
 
@@ -40,7 +41,8 @@ src/history.js   an order to its line, and the history CSV
 src/order.js     an order's cards, from their SKUs, and their CSV
 src/handoff.js   core/handoff.js's sender, Magic only, SCG's words
 src/page.js      content script: the list's panel (core/walk.js), an order's panel
-scripts/cut-fixtures.mjs  cuts tests/fixtures/ from saved pages, locally only
+scripts/cut.js            cuts a fixture from the parsed list or an order's text
+scripts/cut-fixtures.mjs  runs it on saved pages, locally only
 tests/panel.js   stands the script up in a window; pages from the fixtures
 tests/mutations.json  each guard, the text that breaks it, the test that fails
 tests/           bun + happy-dom, no browser

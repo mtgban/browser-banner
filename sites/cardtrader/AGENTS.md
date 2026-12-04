@@ -28,8 +28,9 @@ the variable it skips.
 **Saved responses are not committable as they are.** An order carries the
 account's and the seller's names, addresses, phone, tracking and chat. The
 fixtures are cut by `scripts/cut-fixtures.mjs`, which runs `scripts/cut.js`,
-never by editing a response down; `tests/repo.test.js` scans every fixture
-for what a cut must never keep.
+never by editing a response down; `tests/repo.test.js` scans every fixture for
+what a cut must never keep. `tests/cut.test.js` cuts the fixtures again and
+expects them back.
 
 ## Layout
 

@@ -6,7 +6,7 @@
 // and total. The account's contact, address, payment and delivery go, with
 // every picture and style. Plain script, so a page can run it as it is.
 
-globalThis.JECUT = (function () {
+globalThis.CUT = (function () {
   "use strict";
 
   // KEEP are the attributes the scripts read.

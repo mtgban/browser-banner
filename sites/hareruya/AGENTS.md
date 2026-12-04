@@ -24,8 +24,9 @@ an order's lines add up to its own totals. Without the variable it skips.
 account's name, postal address, phone number, payment and delivery. The
 fixtures are cut by `scripts/cut-fixtures.mjs`, which runs `scripts/cut.js`,
 never by editing a saved page down; `tests/repo.test.js` scans every fixture
-for what a cut must never keep. `cut.js` is a plain script, so a signed-in
-page can run it on what it fetches, and save what it cuts.
+for what a cut must never keep. `tests/cut.test.js` cuts the fixtures again
+and expects them back. `cut.js` is a plain script, so a signed-in page can run
+it on what it fetches, and save what it cuts.
 
 ## Layout
 
