@@ -74,11 +74,12 @@ can be `content_scripts` entries as they are; keep them that way.
 
 A guard (a refusal, a strict shape, a check that keeps a walk honest) lands
 with an entry in its site's `tests/mutations.json`: the text that breaks it
-and the name of the test that must then fail. The run fails if that test
-does not fail, if no test file names it, or if the text no longer appears
-exactly once. A site that gains a `mutations.json` goes into the `mutate`
-job's list in `.github/workflows/ci.yml`; `tests/repo.test.js` checks it is
-there.
+and the name of the test that must then fail. The run fails if that test does
+not fail, if no test file names it, or if the text no longer appears exactly
+once. `bun run test` checks the last two already, in `tests/repo.test.js`, so
+an edit to a guarded line shows at once. A site that gains a `mutations.json`
+goes into the `mutate` job's list in `.github/workflows/ci.yml`;
+`tests/repo.test.js` checks it is there.
 
 ## Traps
 
