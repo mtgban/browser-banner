@@ -22,6 +22,7 @@ upload. There is no build step: the repository's root is the extension.
 | Journey's End Games | `account.journeysendgames.com`, `journeysendgames.com` | JE | `JEB` | [`sites/journeysend`](sites/journeysend/SPECIFICATIONS.md) |
 | Game Nerdz | `www.gamenerdz.com` | GN | `GNB` | [`sites/gamenerdz`](sites/gamenerdz/SPECIFICATIONS.md) |
 | MVP Sports and Games | `go.mvpsportsandgames.com` | MVP | `MVPB` | [`sites/mvp`](sites/mvp/SPECIFICATIONS.md) |
+| MTGMintCard | `www.mtgmintcard.com` | MMC | `MMCB` | [`sites/mtgmintcard`](sites/mtgmintcard/SPECIFICATIONS.md) |
 
 | | Order history | One order | Carts and lists |
 |---|---|---|---|
@@ -35,6 +36,7 @@ upload. There is no build step: the repository's root is the extension.
 | Journey's End Games | orders, each opened in turn | its Magic singles: CSV, Send to BAN | the cart: CSV, Send to BAN |
 | Game Nerdz | orders, each opened in turn | its Magic singles: CSV, Send to BAN | the cart: CSV, Send to BAN |
 | MVP Sports and Games | orders | its Magic sealed products: CSV, Send to BAN | |
+| MTGMintCard | | a purchase or a sale: CSV, Send to BAN | |
 
 ## 2. What it asks for
 
@@ -144,7 +146,7 @@ It takes a list only from the sites in mtgban-website's `handoff_origins`,
 so a store's origin has to be listed there for its Send to BAN to work.
 
 Each game has its own deployment (`core/handoff.js`, `HOSTS`); Magic's is
-`mtgban.com`. Cardmarket sends every game it and BAN share; the other nine
+`mtgban.com`. Cardmarket sends every game it and BAN share; the other ten
 send Magic alone.
 
 **By message**, every store but ManaPool. The click opens the tab, with
