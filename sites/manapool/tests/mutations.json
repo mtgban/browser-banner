@@ -64,28 +64,28 @@
   },
   {
     "guard": "the history runs newest first",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "return b.placed - a.placed;",
     "replace": "return a.placed - b.placed;",
     "expectFailing": "All years reads every order, one page of the API at a time, newest first"
   },
   {
     "guard": "an order not whole is counted",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "              unreadable++;\n",
     "replace": "",
     "expectFailing": "an order not whole is left out and counted"
   },
   {
     "guard": "a refused read says why",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "          panel.fail(err && err.message ? err.message : String(err));\n",
     "replace": "",
     "expectFailing": "a visitor ManaPool has not signed in is told to sign in"
   },
   {
     "guard": "the history's file is named for its range",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "BAN.rangeFile(\"mp-orders\", c, today)",
     "replace": "\"mp-orders.csv\"",
     "expectFailing": "All years reads every order, one page of the API at a time, newest first"
@@ -106,7 +106,7 @@
   },
   {
     "guard": "leaving mid-read saves nothing",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "      leave: function () {\n        stop();\n        panel.root.remove();\n      },",
     "replace": "      leave: function () {\n        panel.root.remove();\n      },",
     "expectFailing": "leaving mid-read stops it, and nothing is saved"
@@ -190,56 +190,56 @@
   },
   {
     "guard": "Remove seller takes that seller's items alone",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "take(now ? now.items : [], \"removing\"",
     "replace": "take(MPB.sellers(document).reduce(function (a, s) { return a.concat(s.items); }, []), \"removing\"",
     "expectFailing": "Remove seller takes out that seller's items alone, through ManaPool's own list, and sets nothing aside"
   },
   {
     "guard": "Only this seller sets aside the others alone",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "return s.slug !== seller.slug;",
     "replace": "return true;",
     "expectFailing": "Only this seller sets every other seller's items aside, each with its listing and seller"
   },
   {
     "guard": "Only this seller keeps what it sets aside",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "stash.items.push({ entry: gone[0], seller: { slug: owner.slug, name: owner.name }, item: MPB.itemOf(li) });",
     "replace": "",
     "expectFailing": "Only this seller sets every other seller's items aside, each with its listing and seller"
   },
   {
     "guard": "Put back names what sold out",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "panel.mark(missing.length ? \"failed\" : \"done\");",
     "replace": "panel.mark(\"done\");",
     "expectFailing": "Put back names a listing that sold out meanwhile, and its seller"
   },
   {
     "guard": "Put back empties the stash",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "        MPB.keepStash({ items: [] });\n",
     "replace": "",
     "expectFailing": "Put back returns the set-aside listings to the cart, from their own sellers"
   },
   {
     "guard": "Clear asks before it forgets",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "if (!n || !window.confirm(",
     "replace": "if (!n || false && !window.confirm(",
     "expectFailing": "Clear keeps the stash when the question is turned down"
   },
   {
     "guard": "Clear forgets the stash",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "      MPB.keepStash({ items: [] });\n      panel.clear();",
     "replace": "      panel.clear();",
     "expectFailing": "Clear forgets what is in stash once asked, and leaves the cart alone"
   },
   {
     "guard": "Clear is off when Put back is",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "      forget.disabled = back.disabled;\n",
     "replace": "",
     "expectFailing": "Clear is off with nothing in stash, and while a run goes"
@@ -260,7 +260,7 @@
   },
   {
     "guard": "the seller buttons are drawn once",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "if (seller.header.querySelector(\".ban-seller\")) {\n          return;\n        }",
     "replace": "",
     "expectFailing": "puts Remove seller and Only this seller at the right of each seller's row, and back after a redraw"
@@ -274,28 +274,28 @@
   },
   {
     "guard": "leaving the cart takes the seller buttons",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "Array.prototype.forEach.call(document.querySelectorAll(\".ban-seller, .ban-item, .ban-ship\"), function (row) {\n          row.remove();\n        });",
     "replace": "",
     "expectFailing": "leaving the cart takes the panel and the seller buttons away"
   },
   {
     "guard": "Remove seller reads the items as they are now",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "      var now = MPB.sellers(document).filter(function (s) {\n        return s.slug === seller.slug;\n      })[0];\n      take(now ? now.items : []",
     "replace": "      var now = null;\n      take(seller.items",
     "expectFailing": "Remove seller takes the items ManaPool shows now, after a redraw of them"
   },
   {
     "guard": "Put back waits for the sync before it reports",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "        return cart && !cart.changes.some(function (c) {\n          return written.indexOf(c[0]) >= 0;\n        }) ? cart : null;",
     "replace": "        return cart;",
     "expectFailing": "Put back waits for ManaPool to sync, and keeps what was set aside until it does"
   },
   {
     "guard": "an unsynced Put back keeps the stash",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "        if (!cart) {\n          idle();\n          panel.fail(",
     "replace": "        if (!cart) {\n          MPB.keepStash({ items: [] });\n          idle();\n          panel.fail(",
     "expectFailing": "Put back waits for ManaPool to sync, and keeps what was set aside until it does"
@@ -379,35 +379,35 @@
   },
   {
     "guard": "an order is read once",
-    "file": "src/page.js",
+    "file": "src/orderpage.js",
     "find": "got = got || get()",
     "replace": "got = get()",
     "expectFailing": "CSV reads the order once and saves its cards, named for its number"
   },
   {
     "guard": "an order's file is named for its number",
-    "file": "src/page.js",
+    "file": "src/orderpage.js",
     "find": "\"mp-\" + what + \"-\" + r.number + \".csv\"",
     "replace": "\"mp-order.csv\"",
     "expectFailing": "CSV reads the order once and saves its cards, named for its number"
   },
   {
     "guard": "Send to BAN sends what CSV saves",
-    "file": "src/page.js",
+    "file": "src/orderpage.js",
     "find": "MPB.sendLink({ csv: MPB.orderCSV(r.lines.lines),",
     "replace": "MPB.sendLink({ csv: \"\",",
     "expectFailing": "Send to BAN opens mtgban's upload with the CSV's rows in the link, which says where it is from"
   },
   {
     "guard": "an order with nothing to send sends nothing",
-    "file": "src/page.js",
+    "file": "src/orderpage.js",
     "find": "          if (!r.lines.lines.length) {\n            panel.fail(\"No cards to send\"",
     "replace": "          if (false) {\n            panel.fail(\"No cards to send\"",
     "expectFailing": "an order with no cards to send opens nothing and says so"
   },
   {
     "guard": "what an order left out is said",
-    "file": "src/page.js",
+    "file": "src/orderpage.js",
     "find": "out.push(plural(l.away, \"card\", \"cards\") + \" replaced by another order\");",
     "replace": "",
     "expectFailing": "CSV reads the order once and saves its cards, named for its number"
@@ -421,35 +421,35 @@
   },
   {
     "guard": "an order's failed read says why",
-    "file": "src/page.js",
+    "file": "src/orderpage.js",
     "find": "      return function (err) {\n        if (run !== token) {\n          return;\n        }\n        run = null;\n        panel.busy(false);\n        panel.fail(err && err.message ? err.message : String(err));",
     "replace": "      return function (err) {\n        if (run !== token) {\n          return;\n        }\n        run = null;\n        panel.busy(false);",
     "expectFailing": "a visitor not signed in is told to sign in"
   },
   {
     "guard": "a read stopped by Escape sends nothing",
-    "file": "src/page.js",
+    "file": "src/orderpage.js",
     "find": "          if (run !== token) {\n            return;\n          }\n          run = null;\n          panel.busy(false);\n          panel.word(plural(cards(r), \"card\", \"cards\"));\n          if (!r.lines.lines.length) {\n            panel.fail(\"No cards to send\"",
     "replace": "          run = null;\n          panel.busy(false);\n          panel.word(plural(cards(r), \"card\", \"cards\"));\n          if (!r.lines.lines.length) {\n            panel.fail(\"No cards to send\"",
     "expectFailing": "Escape while the order is read sends nothing"
   },
   {
     "guard": "orders that cannot be read are not said to be none",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "if (unreadable && unreadable === orders.length) {",
     "replace": "if (false) {",
     "expectFailing": "a history with no order it can read fails, and does not say it has none"
   },
   {
     "guard": "an unreadable order alone does not fail an empty range",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "if (unreadable && unreadable === orders.length) {",
     "replace": "if (!rows.length && unreadable) {",
     "expectFailing": "an order it cannot read outside an empty range is said, not a failure"
   },
   {
     "guard": "a tab is opened only while the click lets it",
-    "file": "src/page.js",
+    "file": "src/orderpage.js",
     "find": "if (!MPB.mayOpen(clicked)) {",
     "replace": "if (false) {",
     "expectFailing": "a read that outlasts the click opens nothing, and the next click sends"
@@ -582,14 +582,14 @@
   },
   {
     "guard": "each order page waits the pace",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "return MPB.after(MPB.PACE)",
     "replace": "return MPB.after(0)",
     "expectFailing": "counts the order pages as it reads them, and waits the pace before each"
   },
   {
     "guard": "Escape stops the order pages being read",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "return run === token ? MPB.getCharges(rows[i].id) : null;",
     "replace": "return MPB.getCharges(rows[i].id);",
     "expectFailing": "Escape while the order pages are read stops it, and nothing is saved"
@@ -603,7 +603,7 @@
   },
   {
     "guard": "an unreadable order page is counted",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "            if (!charges) {\n              counts.unread++;",
     "replace": "            if (!charges) {\n              return null;",
     "expectFailing": "an order page that does not read leaves its charges empty and is counted"
@@ -624,70 +624,70 @@
   },
   {
     "guard": "an item's Remove is heard from any copy of its button",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "    document.addEventListener(\"click\", clicked);\n",
     "replace": "",
     "expectFailing": "an item's Remove takes out that item alone, through ManaPool's own list, and sets nothing aside"
   },
   {
     "guard": "an item's Remove sits on its own line above Save for later",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "save.parentElement.parentElement.insertBefore(line, save.parentElement);",
     "replace": "li.appendChild(line);",
     "expectFailing": "puts Remove on a line of its own above each item's Save for later, and back after a redraw"
   },
   {
     "guard": "an item gets one Remove however often the page redraws",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "if (!save || li.querySelector(\".ban-item\")) {",
     "replace": "if (!save) {",
     "expectFailing": "puts Remove on a line of its own above each item's Save for later, and back after a redraw"
   },
   {
     "guard": "an item's Remove names the seller it is under",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "return s.items.indexOf(li) >= 0;",
     "replace": "return true;",
     "expectFailing": "an item's Remove works on an item ManaPool redrew by copying it, and names its own seller"
   },
   {
     "guard": "leaving the cart stops hearing an item's Remove",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "        document.removeEventListener(\"click\", clicked);\n",
     "replace": "",
     "expectFailing": "coming back to the cart, an item's Remove takes it out once"
   },
   {
     "guard": "leaving the cart takes every item's Remove away",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "querySelectorAll(\".ban-seller, .ban-item, .ban-ship\")",
     "replace": "querySelectorAll(\".ban-seller, .ban-ship\")",
     "expectFailing": "leaving the cart takes the panel and the seller buttons away"
   },
   {
     "guard": "only the Tracked option gets the reminder",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "if (spans[i].textContent.trim() === \"Tracked\") {",
     "replace": "if (true) {",
     "expectFailing": "reminds that Tracked is picked for 15 or more cards, after its note or, where it is the only option, its price"
   },
   {
     "guard": "the reminder goes in the option's last cell",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "(label.lastElementChild || label).appendChild(note);",
     "replace": "label.appendChild(note);",
     "expectFailing": "reminds that Tracked is picked for 15 or more cards, after its note or, where it is the only option, its price"
   },
   {
     "guard": "an option gets one reminder however often the page redraws",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "if (label.querySelector(\".ban-ship\") || !tracked(label)) {",
     "replace": "if (!tracked(label)) {",
     "expectFailing": "reminds that Tracked is picked for 15 or more cards, after its note or, where it is the only option, its price"
   },
   {
     "guard": "leaving the cart takes the reminders away",
-    "file": "src/page.js",
+    "file": "src/cartpage.js",
     "find": "querySelectorAll(\".ban-seller, .ban-item, .ban-ship\")",
     "replace": "querySelectorAll(\".ban-seller, .ban-item\")",
     "expectFailing": "leaving the cart takes the panel and the seller buttons away"
@@ -729,28 +729,28 @@
   },
   {
     "guard": "a kept listing is used again",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "var orders = keptList(from);",
     "replace": "var orders = null;",
     "expectFailing": "is kept: Download CSV again asks nothing and saves the same file"
   },
   {
     "guard": "a kept listing covers only ranges inside it",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "since <= from.getTime()",
     "replace": "since >= from.getTime()",
     "expectFailing": "a range further back is listed again, from its own first day"
   },
   {
     "guard": "an order's kept charges are used again",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "var have = kept.charges[rows[i].id];",
     "replace": "var have = null;",
     "expectFailing": "only the orders not yet charged have their pages asked"
   },
   {
     "guard": "an order's charges are kept once read",
-    "file": "src/page.js",
+    "file": "src/historypage.js",
     "find": "kept.charges[rows[i].id] = charges;",
     "replace": "",
     "expectFailing": "an order page that did not read is asked again, and its charges kept once read"

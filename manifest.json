@@ -228,6 +228,9 @@
         "core/handoff.js",
         "sites/manapool/src/handoff.js",
         "sites/manapool/src/cart.js",
+        "sites/manapool/src/historypage.js",
+        "sites/manapool/src/cartpage.js",
+        "sites/manapool/src/orderpage.js",
         "sites/manapool/src/page.js"
       ],
       "css": [
