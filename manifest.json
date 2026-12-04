@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "BANner",
   "version": "0.2.0",
-  "description": "Get a card store's lists to BAN: Cardmarket, Card Kingdom, TCGplayer, ManaPool, Star City Games, Hareruya, CardTrader, Journey's End Games and Game Nerdz.",
+  "description": "Get a card store's lists to BAN: Cardmarket, Card Kingdom, TCGplayer, ManaPool, Star City Games, Hareruya, CardTrader, Journey's End Games, Game Nerdz and MVP Sports and Games.",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -496,6 +496,32 @@
         "sites/gamenerdz/src/handoff.js",
         "sites/gamenerdz/src/listpanel.js",
         "sites/gamenerdz/src/cartpanel.js"
+      ],
+      "css": [
+        "core/panel.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://go.mvpsportsandgames.com/MyOrders*",
+        "https://go.mvpsportsandgames.com/OrderDetails/*"
+      ],
+      "js": [
+        "core/net.js",
+        "core/csv.js",
+        "core/money.js",
+        "core/ranges.js",
+        "core/ui.js",
+        "sites/mvp/src/ui.js",
+        "sites/mvp/src/read.js",
+        "sites/mvp/src/sealed.js",
+        "sites/mvp/src/history.js",
+        "core/handoff.js",
+        "sites/mvp/src/handoff.js",
+        "sites/mvp/src/historypanel.js",
+        "sites/mvp/src/orderpanel.js",
+        "sites/mvp/src/page.js"
       ],
       "css": [
         "core/panel.css"

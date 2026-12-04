@@ -1,0 +1,177 @@
+[
+  {
+    "guard": "an answer that is not a list is refused",
+    "file": "src/read.js",
+    "find": "if (!answer || !Array.isArray(answer.DataList) || typeof answer.OrginalCount !== \"number\" || typeof answer.PagesCount !== \"number\") {",
+    "replace": "if (!answer) {",
+    "expectFailing": "an answer that is no list says to sign in"
+  },
+  {
+    "guard": "an answer that is not JSON says to sign in",
+    "file": "src/read.js",
+    "find": "if (err && err.name === \"SyntaxError\") {",
+    "replace": "if (false) {",
+    "expectFailing": "an answer that is no list says to sign in"
+  },
+  {
+    "guard": "a list whose count changes between pages is refused",
+    "file": "src/read.js",
+    "find": "} else if (answer.OrginalCount !== count) {",
+    "replace": "} else if (false) {",
+    "expectFailing": "a list that changes between pages"
+  },
+  {
+    "guard": "a list naming an order twice is refused",
+    "file": "src/read.js",
+    "find": "if (typeof id !== \"string\" || seen[id]) {",
+    "replace": "if (typeof id !== \"string\") {",
+    "expectFailing": "a list that changes between pages"
+  },
+  {
+    "guard": "an order with no number is refused",
+    "file": "src/read.js",
+    "find": "if (typeof id !== \"string\" || seen[id]) {",
+    "replace": "if (seen[id]) {",
+    "expectFailing": "a list that changes between pages"
+  },
+  {
+    "guard": "a list short of its count is refused",
+    "file": "src/read.js",
+    "find": "if (orders.length !== count) {",
+    "replace": "if (false) {",
+    "expectFailing": "a list that changes between pages"
+  },
+  {
+    "guard": "each page after the first waits PACE",
+    "file": "src/read.js",
+    "find": "(n > 1 ? MVPB.after(MVPB.PACE) : Promise.resolve())",
+    "replace": "Promise.resolve()",
+    "expectFailing": "waits PACE before each page after the first"
+  },
+  {
+    "guard": "a stopped read asks for no more pages",
+    "file": "src/read.js",
+    "find": "return alive() ? listPage(n) : null;",
+    "replace": "return listPage(n);",
+    "expectFailing": "Escape stops the read"
+  },
+  {
+    "guard": "a list date is that shape and nothing more",
+    "file": "src/read.js",
+    "find": "/^\\/Date\\((\\d+)\\)\\/$/",
+    "replace": "/\\/Date\\((\\d+)\\)\\//",
+    "expectFailing": "refuses any other shape"
+  },
+  {
+    "guard": "a list amount is dollars and at most two places of cents",
+    "file": "src/read.js",
+    "find": "/^(\\d+)(?:\\.(\\d{1,2}))?$/",
+    "replace": "/^(\\d+)(?:\\.(\\d+))?/",
+    "expectFailing": "refuses what is not plain dollars and cents"
+  },
+  {
+    "guard": "a page of another order is refused",
+    "file": "src/read.js",
+    "find": "if (!table || !number || number[1] !== id) {",
+    "replace": "if (!table || !number) {",
+    "expectFailing": "refuses a page with no order, or another order"
+  },
+  {
+    "guard": "a line must come to its count times its price",
+    "file": "src/read.js",
+    "find": "if (cost === null || cost !== ordered * price) {",
+    "replace": "if (cost === null) {",
+    "expectFailing": "a line whose total is not its count times its price does not read"
+  },
+  {
+    "guard": "a line with no title does not read",
+    "file": "src/read.js",
+    "find": "if (!sku || !q || price === null || !title) {",
+    "replace": "if (!sku || !q || price === null) {",
+    "expectFailing": "a line with no SKU, count, price or title does not read"
+  },
+  {
+    "guard": "only a shipment at no price is passed over",
+    "file": "src/sealed.js",
+    "find": "if (SHIPMENT.test(l.sku) && l.price === 0) {",
+    "replace": "if (SHIPMENT.test(l.sku)) {",
+    "expectFailing": "leaves out the products of other games, and a priced shipment"
+  },
+  {
+    "guard": "a single is left out",
+    "file": "src/sealed.js",
+    "find": "if (SINGLE.test(l.sku)) {",
+    "replace": "if (false) {",
+    "expectFailing": "leaves out singles, which name no set"
+  },
+  {
+    "guard": "another game's product is left out",
+    "file": "src/sealed.js",
+    "find": "if (!SEALED.test(l.sku)) {",
+    "replace": "if (false) {",
+    "expectFailing": "leaves out the products of other games, and a priced shipment"
+  },
+  {
+    "guard": "a title that names nothing is unreadable",
+    "file": "src/sealed.js",
+    "find": "if (!name) {",
+    "replace": "if (false) {",
+    "expectFailing": "counts a line that does not read, or names nothing, as unreadable"
+  },
+  {
+    "guard": "the total is compared only on an order read whole",
+    "file": "src/sealed.js",
+    "find": "var whole = !left.unreadable && order.total !== null && order.count === count;",
+    "replace": "var whole = true;",
+    "expectFailing": "says nothing of the total where the order does not read whole"
+  },
+  {
+    "guard": "a listed order with no status does not read",
+    "file": "src/history.js",
+    "find": "!date || !status ||",
+    "replace": "!date ||",
+    "expectFailing": "an order with no number, status or amount due does not read"
+  },
+  {
+    "guard": "a listed order's number is letters and digits",
+    "file": "src/history.js",
+    "find": "!/^[A-Z0-9]+$/.test(entry.Id)",
+    "replace": "!entry.Id",
+    "expectFailing": "an order with no number, status or amount due does not read"
+  },
+  {
+    "guard": "every order unreadable fails",
+    "file": "src/historypanel.js",
+    "find": "if (unreadable && unreadable === entries.length) {",
+    "replace": "if (false) {",
+    "expectFailing": "every order unreadable fails rather than saying there are none"
+  },
+  {
+    "guard": "an order with no Magic sealed product saves nothing",
+    "file": "src/orderpanel.js",
+    "find": "if (!r.lines.length) {",
+    "replace": "if (false) {",
+    "expectFailing": "an order with no Magic sealed product saves nothing"
+  },
+  {
+    "guard": "a send stopped or taken over says nothing",
+    "file": "src/orderpanel.js",
+    "find": "if (sent !== token) {\n          return;\n        }",
+    "replace": "",
+    "expectFailing": "Escape stops waiting for the upload page"
+  },
+  {
+    "guard": "the history shows on My Orders alone",
+    "file": "src/page.js",
+    "find": "/^\\/MyOrders\\/?$/i",
+    "replace": "/^\\/MyOrders/i",
+    "expectFailing": "shows on My Orders, with the year picked"
+  },
+  {
+    "guard": "an order's panel shows on its page alone",
+    "file": "src/page.js",
+    "find": "/^\\/OrderDetails\\/([A-Z0-9]+)\\/?$/i",
+    "replace": "/^\\/OrderDetails\\/([A-Z0-9]+)/i",
+    "expectFailing": "shows on an order's page alone"
+  }
+]
