@@ -187,6 +187,39 @@ test("CI runs the guards of every site that has them, and no others", () => {
   expect(ran).toEqual(guarded);
 });
 
+// bun run mutate refuses an entry whose text is no longer in its file once,
+// or whose test no file names, but only after a long run. These are the same
+// checks, made here, so a guarded line edited without its entry fails at once.
+test("every guard's entry still finds its text once, and names a test", () => {
+  const wrong = sites
+    .filter((site) => existsSync(new URL("sites/" + site + "/tests/mutations.json", root)))
+    .flatMap((site) => {
+      const dir = "sites/" + site + "/";
+      const tests = readdirSync(new URL(dir + "tests/", root))
+        .filter((name) => name.endsWith(".test.js"))
+        .map((name) => read(dir + "tests/" + name));
+      return JSON.parse(read(dir + "tests/mutations.json")).flatMap((m) => {
+        const where = site + ": " + m.guard + ": ";
+        if (["guard", "file", "find", "replace", "expectFailing"].some((key) => typeof m[key] !== "string")) {
+          return [where + "an entry needs guard, file, find, replace and expectFailing"];
+        }
+        const file = new URL(m.file, new URL(dir, root));
+        if (!existsSync(file)) {
+          return [where + "no " + m.file];
+        }
+        const found = readFileSync(file, "utf8").split(m.find).length - 1;
+        if (found !== 1) {
+          return [where + "found " + found + " times in " + m.file];
+        }
+        if (!tests.some((text) => text.includes(m.expectFailing))) {
+          return [where + 'no test file names "' + m.expectFailing + '"'];
+        }
+        return [];
+      });
+    });
+  expect(wrong).toEqual([]);
+});
+
 // A wait by the real clock ends early on a slow machine, and the check after
 // it passes or fails for nothing. tests/clock.js is the clock a page gets.
 // The files listed set a real timer to check what comes before it, or to fail
