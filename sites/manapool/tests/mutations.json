@@ -726,5 +726,33 @@
     "find": "return BAN.csvText(r.sellers);",
     "replace": "return r.sellers;",
     "expectFailing": "does not let a seller's name run as a formula"
+  },
+  {
+    "guard": "a kept listing is used again",
+    "file": "src/page.js",
+    "find": "var orders = keptList(from);",
+    "replace": "var orders = null;",
+    "expectFailing": "is kept: Download CSV again asks nothing and saves the same file"
+  },
+  {
+    "guard": "a kept listing covers only ranges inside it",
+    "file": "src/page.js",
+    "find": "since <= from.getTime()",
+    "replace": "since >= from.getTime()",
+    "expectFailing": "a range further back is listed again, from its own first day"
+  },
+  {
+    "guard": "an order's kept charges are used again",
+    "file": "src/page.js",
+    "find": "var have = kept.charges[rows[i].id];",
+    "replace": "var have = null;",
+    "expectFailing": "only the orders not yet charged have their pages asked"
+  },
+  {
+    "guard": "an order's charges are kept once read",
+    "file": "src/page.js",
+    "find": "kept.charges[rows[i].id] = charges;",
+    "replace": "",
+    "expectFailing": "an order page that did not read is asked again, and its charges kept once read"
   }
 ]

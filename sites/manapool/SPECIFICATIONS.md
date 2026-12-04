@@ -61,6 +61,15 @@ file is `mp-orders-<range>.csv`. A refused answer saves nothing and says
 why; a 401, or a page's data sending the visitor to sign in, says to sign
 in. Escape stops the read.
 
+What is read is kept until the page loads again, leaving the order history
+and coming back included: each listing, and the charges of each order whose
+page read whole. Download CSV again, for the same range or one inside a
+range already listed, asks nothing. A range further back is listed again,
+and only the orders not yet charged have their pages asked for; an order
+whose page did not read is asked again. A listing stopped before its last
+page keeps nothing; one already read is kept, with the charges read before
+the stop.
+
 Run in a signed-in account's own ManaPool page, 25 orders to a request, the
 reader took 61 orders in three requests 1.4 seconds apart, all whole, every
 order number once and every total its subtotal, shipping and tax; 14 were
