@@ -728,7 +728,7 @@ describe("Update all", () => {
     it.all().querySelector("button").click();
     await it.settle();
     expect(it.written.length).toBe(1);
-    expect(it.word()).toBe("updating 1 of 2");
+    expect(it.word()).toBe("updating 1/2");
     expect(it.update(224590).disabled).toBe(true);
     expect(it.leaving()).toBe(true);
     release();

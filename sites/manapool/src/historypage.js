@@ -89,7 +89,7 @@ globalThis.MPB = globalThis.MPB || {};
           apply(rows[i], have);
           return next(i + 1);
         }
-        panel.word("order " + (i + 1) + " of " + rows.length);
+        panel.word("order " + (i + 1) + "/" + rows.length);
         return MPB.after(MPB.PACE)
           .then(function () {
             return run === token ? MPB.getCharges(rows[i].id) : null;

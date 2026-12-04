@@ -504,7 +504,7 @@
     }
     var line = lines[i];
     var box = document.querySelector('.ban-line[data-line="' + line.lineID + '"]');
-    panel.word("updating " + (i + 1) + " of " + lines.length);
+    panel.word("updating " + (i + 1) + "/" + lines.length);
     CKB.after(i ? CKB.PACE : 0)
       .then(function () {
         if (run.stopped) {
