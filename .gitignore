@@ -5,3 +5,4 @@ node_modules/
 saved-pages/
 *.har
 *.saved.html
+dist/
