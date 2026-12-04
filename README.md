@@ -18,6 +18,7 @@ on the stores' pages, each with its own panel.
 | Game Nerdz | [`sites/gamenerdz`](sites/gamenerdz) | the order history, an order to send, and the cart |
 | MVP Sports and Games | [`sites/mvp`](sites/mvp) | the order history, and an order's Magic sealed products to send |
 | MTGMintCard | [`sites/mtgmintcard`](sites/mtgmintcard) | the history of purchases and buylist sales, either to send, and the cart |
+| ABU Games | [`sites/abugames`](sites/abugames) | the order and buylist histories |
 
 Each store's own README says what it does there; its SPECIFICATIONS.md
 says what is known about the store's markup.

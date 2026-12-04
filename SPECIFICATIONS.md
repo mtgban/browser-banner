@@ -23,6 +23,7 @@ upload. There is no build step: the repository's root is the extension.
 | Game Nerdz | `www.gamenerdz.com` | GN | `GNB` | [`sites/gamenerdz`](sites/gamenerdz/SPECIFICATIONS.md) |
 | MVP Sports and Games | `go.mvpsportsandgames.com` | MVP | `MVPB` | [`sites/mvp`](sites/mvp/SPECIFICATIONS.md) |
 | MTGMintCard | `www.mtgmintcard.com` | MMC | `MMCB` | [`sites/mtgmintcard`](sites/mtgmintcard/SPECIFICATIONS.md) |
+| ABU Games | `abugames.com` | ABU | `ABUB` | [`sites/abugames`](sites/abugames/SPECIFICATIONS.md) |
 
 | | Order history | One order | Carts and lists |
 |---|---|---|---|
@@ -37,6 +38,7 @@ upload. There is no build step: the repository's root is the extension.
 | Game Nerdz | orders, each opened in turn | its Magic singles: CSV, Send to BAN | the cart: CSV, Send to BAN |
 | MVP Sports and Games | orders | its Magic sealed products: CSV, Send to BAN | |
 | MTGMintCard | purchases and buylist sales in one list, each opened | a purchase or a sale: CSV, Send to BAN | the cart: CSV, Send to BAN |
+| ABU Games | orders and buylist orders, each list page by page | | |
 
 ## 2. What it asks for
 
@@ -105,7 +107,7 @@ same range holds other orders tomorrow. The stems are
 `cm-purchases-<status>`, `ck-purchases` and `ck-sales`, `tcg-orders`,
 `mp-orders`, `scg-orders` and `scg-sales`, `hareruya-orders`,
 `cardtrader-orders`, `journeysend-orders`, `gamenerdz-orders`,
-`mvp-orders` and `mintcard-orders`.
+`mvp-orders`, `mintcard-orders`, and `abu-orders` and `abu-buylist`.
 
 A walk that misses a page, or sees the list change so that it cannot vouch
 for it, writes nothing. Whether one order that cannot be read is left out and
@@ -147,8 +149,8 @@ It takes a list only from the sites in mtgban-website's `handoff_origins`,
 so a store's origin has to be listed there for its Send to BAN to work.
 
 Each game has its own deployment (`core/handoff.js`, `HOSTS`); Magic's is
-`mtgban.com`. Cardmarket sends every game it and BAN share; the other ten
-send Magic alone.
+`mtgban.com`. Cardmarket sends every game it and BAN share; ABU Games, whose
+lists show no cards, sends nothing; the other ten send Magic alone.
 
 **By message**, every store but ManaPool. The click opens the tab, with
 nothing asynchronous in front of it. The page says it is listening, and the
