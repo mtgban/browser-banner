@@ -30,8 +30,9 @@ account's name, the address it was shipped and billed to, the payment method
 and each line's own id; the order list, the account's store credit. The
 fixtures are cut by `scripts/cut-fixtures.mjs`, which runs `scripts/cut.js`,
 never by editing a saved page down; `tests/repo.test.js` scans every fixture
-for what a cut must never keep. The catalogue's answers are public, and are
-cut to the four fields read.
+for what a cut must never keep. `tests/cut.test.js` cuts the fixtures again
+and expects them back. The catalogue's answers are public, and are cut to the
+four fields read.
 
 ## Layout
 

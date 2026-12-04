@@ -7,18 +7,17 @@
 // /products/export and /expansions, and a saved cart page, /cart/edit.
 // scripts/cut.js says what each keeps.
 
-import { readFileSync, writeFileSync } from "fs";
+import { readFileSync } from "fs";
+import { cutter } from "../../../scripts/cut.mjs";
 
 const [listPath, orderPath, productsPath, expansionsPath, cartPath] = process.argv.slice(2);
-const into = new URL("../tests/fixtures/", import.meta.url);
-eval(readFileSync(new URL("./cut.js", import.meta.url), "utf8"));
-const cut = globalThis.CTCUT;
+const { cut, write } = cutter("cardtrader");
+const json = (value) => JSON.stringify(value, null, 1) + "\n";
 
-// DATES are made up, newest first, two to a year, and one more in 2026.
-const DATES = ["2026-11-05", "2026-10-05", "2026-05-21", "2025-12-30", "2025-03-11", "2024-11-02", "2024-01-15", "2023-07-20", "2023-02-01", "2019-06-30", "2018-03-28", "2018-01-02"];
+const DATES = cut.DATES;
 
 const page = JSON.parse(readFileSync(listPath, "utf8"));
-writeFileSync(new URL("list.json", into), JSON.stringify(cut.list(page, DATES), null, 1) + "\n");
+write("list.json", json(cut.list(page, DATES)));
 
 // The order's items, one of each kind the scripts tell apart.
 const order = JSON.parse(readFileSync(orderPath, "utf8"));
@@ -44,7 +43,7 @@ for (const kind of kinds) {
   if (found) picks.push(found);
   else console.error("no item of kind", kinds.indexOf(kind));
 }
-writeFileSync(new URL("order.json", into), JSON.stringify(cut.order(order, 0, DATES[0], picks), null, 1) + "\n");
+write("order.json", json(cut.order(order, 0, DATES[0], picks)));
 
 // The inventory's products, one of each kind the scripts tell apart.
 if (productsPath && expansionsPath) {
@@ -70,10 +69,10 @@ if (productsPath && expansionsPath) {
     else console.error("no product of kind", sorts.indexOf(sort));
   }
   const inventory = cut.inventory(chosen);
-  writeFileSync(new URL("inventory.json", into), JSON.stringify(inventory, null, 1) + "\n");
+  write("inventory.json", json(inventory));
   const all = JSON.parse(readFileSync(expansionsPath, "utf8"));
   const sets = cartPath ? cartProps().subcarts.flatMap((s) => s.cart_items.map((i) => i.expansion_translated_name)) : [];
-  writeFileSync(new URL("expansions.json", into), JSON.stringify(cut.expansions(all, inventory, sets), null, 1) + "\n");
+  write("expansions.json", json(cut.expansions(all, inventory, sets)));
 }
 
 // The cart page's props, as the app's element carries them, cut.
@@ -85,5 +84,5 @@ function cartProps() {
 }
 
 if (cartPath) {
-  writeFileSync(new URL("cart.json", into), JSON.stringify(cut.cart(cartProps()), null, 1) + "\n");
+  write("cart.json", json(cut.cart(cartProps())));
 }

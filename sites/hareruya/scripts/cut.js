@@ -3,7 +3,7 @@
 // redated; the account's name, addresses, payment and delivery go. Plain
 // script, so a page can run it as it is.
 
-globalThis.HACUT = (function () {
+globalThis.CUT = (function () {
   "use strict";
 
   // Made-up dates, newest first, as the English pages print them.
@@ -23,6 +23,18 @@ globalThis.HACUT = (function () {
     return String(9000001 + n).padStart(8, "0");
   }
 
+  // img keeps of a saved page's picture its file's name, which says an
+  // order's status.
+  function img(tag) {
+    var m = /\ssrc="[^"?]*\/([^"/?]+)/.exec(tag);
+    return m ? '<img data-src="' + m[1] + '">' : "<img>";
+  }
+
+  // file is a picture's file's name, from a page or a saved one.
+  function file(el) {
+    return (el.getAttribute("data-src") || el.getAttribute("src") || "").split("/").pop();
+  }
+
   // list keeps the list and its count, every order renumbered and redated.
   function list(doc) {
     var ul = doc.querySelector("ul.ec-orderHistory__list");
@@ -37,8 +49,12 @@ globalThis.HACUT = (function () {
       });
       entry.querySelector(".ec-orderHistory__list__item__id a").textContent = number(n);
       entry.querySelector(".ec-orderHistory__list__item__date .ec-orderHistory__list__item__content__rightSideInSp").textContent = DATES[n % DATES.length];
-      entry.querySelectorAll("img[src]").forEach(function (img) {
-        img.setAttribute("src", "/en/assets/img/sys_en/" + img.getAttribute("src").split("/").pop().replace(/_\w{4}\.gif$/, ".gif"));
+      entry.querySelectorAll("img").forEach(function (pic) {
+        var name = file(pic);
+        pic.removeAttribute("data-src");
+        if (name) {
+          pic.setAttribute("src", "/en/assets/img/sys_en/" + name.replace(/_\w{4}\.gif$/, ".gif"));
+        }
       });
       n++;
     });
@@ -58,8 +74,8 @@ globalThis.HACUT = (function () {
         td.textContent = DATES[n % DATES.length];
       }
     });
-    var img = doc.querySelector(".processimage_ img");
-    var status = img ? img.getAttribute("src").split("/").pop() : "";
+    var pic = doc.querySelector(".processimage_ img");
+    var status = pic ? file(pic) : "";
     var parts = [
       head.outerHTML,
       '<div class="rightfloat_ processimage_"><img src="/en/assets/img/sys_en/' + status + '"></div>',
@@ -69,5 +85,5 @@ globalThis.HACUT = (function () {
     return tidy('<div id="main_middle">\n' + parts.join("\n") + "\n</div>\n");
   }
 
-  return { list: list, order: order, id: id, number: number };
+  return { list: list, order: order, id: id, number: number, img: img };
 })();

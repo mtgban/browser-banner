@@ -165,13 +165,15 @@ the scratchpad and are deleted when done.
   `.json` name. Under COOP `same-origin` the popup has no opener and this
   fails: use the plain route.
 - **Fixtures** are cut, never hand-edited down:
-  `sites/<store>/scripts/cut.js` is a plain script exposing
-  `globalThis.<XX>CUT` (keep only what the scripts read, renumber ids into a
+  `sites/<store>/scripts/cut.js` is a plain script setting
+  `globalThis.CUT` (keep only what the scripts read, renumber ids into a
   made-up range, redate, drop every token and the account), and
-  `scripts/cut-fixtures.mjs` runs it on the saved pages in happy-dom.
-  Strip `<script>`, `<link>`, `<img>`, `src` and `url()` before a saved page
-  meets happy-dom, and give the window no store URL, or it fetches from the
-  store.
+  `scripts/cut-fixtures.mjs` runs it on the saved pages through the root's
+  `scripts/cut.mjs`: `cutter("<store>")` gives the cut, `page(path)`, a
+  saved page with nothing left that could reach the store, and `write`.
+  A picture becomes a bare `<img>` unless `CUT.img(tag)` says what it keeps.
+  `tests/cut.test.js` runs the cut again on the fixtures and expects them
+  back.
 - `sites/<store>/tests/repo.test.js` scans every fixture: emails, the
   account sections' labels, ids outside the made-up range. Add a rule for
   each kind of account data this store's page carries.

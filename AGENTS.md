@@ -49,6 +49,7 @@ core/panel.css   how the panel looks, and the range picker in it
 core/handoff.js  rows to mtgban's upload, by message or in a link
 sites/<store>/   one store: its source, docs, tests and fixtures
 scripts/mutate.mjs  breaks each guard and checks a test notices
+scripts/cut.mjs  a saved page made safe, a store's cut.js run on it, the fixtures
 .claude/skills/banner-new-store/  adding a store: the steps, and their helpers
 tests/           the repository's own tests, and the manifest they share
 ```
@@ -88,7 +89,8 @@ reloading too. A `manifest.json` change needs the extension reloaded.
 **A saved page in happy-dom can reach the store.** Given the store's URL, the
 window resolves the page's own stylesheets, scripts and images against it and
 fetches them. Strip `<script>`, `<link>`, `<img>`, `src` and `url()` first,
-give the window no URL, and turn its file loading off.
+give the window no URL, and turn its file loading off. `scripts/cut.mjs` does
+all of that; a store's `scripts/cut-fixtures.mjs` goes through it.
 
 **Never hand `expect` a DOM node, or an object holding one.** A failing
 `toEqual` or `toBe` makes bun print the whole happy-dom window; the run climbs

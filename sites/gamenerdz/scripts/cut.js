@@ -2,7 +2,7 @@
 // the order renumbered into a made-up range, and nothing of the account
 // (the shipping address, the order's own line ids, the payment).
 
-globalThis.GNCUT = (function () {
+globalThis.CUT = (function () {
   "use strict";
 
   // id is the made-up number of the nth order cut, from 0.
@@ -29,6 +29,12 @@ globalThis.GNCUT = (function () {
       }
     }
     return "";
+  }
+
+  // img keeps of a saved page's picture the product it shows, as a path.
+  function img(tag) {
+    var m = /\/products\/(\d+)\//.exec(tag);
+    return m ? '<img data-src="/products/' + m[1] + '/1/card.png">' : "<img>";
   }
 
   function pairs(dl, keep) {
@@ -99,5 +105,5 @@ globalThis.GNCUT = (function () {
       "</section></div></div>\n";
   }
 
-  return { id: id, order: order, catalogue: catalogue, list: list };
+  return { id: id, order: order, catalogue: catalogue, list: list, img: img };
 })();
