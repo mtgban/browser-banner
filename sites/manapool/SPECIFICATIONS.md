@@ -45,7 +45,10 @@ gives them, and Fees, Total, Refunded and Net from the order's page
 (section 3.1), all in dollars. Newest first. An order missing any of the
 API's, or with a suborder missing its seller's name or its item count, is
 left out and counted. When no order could be read at all, the panel fails
-and says how many, rather than that there are none.
+and says how many, rather than that there are none. When the first seller's
+name opens with `=`, `+`, `-`, `@`, a tab or a CR, the column is written
+with a leading `'`, so a spreadsheet does not run it as a formula; a seller
+names their own account.
 
 The range is the other stores': the last 30, 90 or 120 days, every year, or
 one year back to 2024, when ManaPool's first orders were placed. The API

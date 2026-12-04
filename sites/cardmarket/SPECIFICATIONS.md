@@ -932,15 +932,18 @@ The panel offers a range, as Card Kingdom's and TCGplayer's histories do
 *Download CSV*. The walk starts from the first page, waits the offers' pace
 before each one it fetches (section 6.3), and ends at the last page or at
 the page holding the first order older than the range. The file is one line
-per order: Order ID, Order Status (the tab, NotArrived written "Not arrived"
-as its button says it), Date as the page prints it, Seller, Quantity, Amount
-with a decimal point, and Currency. The amount is not converted: today's
-rate is not the one the order was paid at. An order is written once: one
-that arrives during the walk pushes the rest down, and the order it pushes
-onto the next page is read again. A row that cannot be read whole is left
-out and counted. When no order could be read at all, the panel fails and
-says how many, rather than that there are none. A refused page saves nothing
-and says why, and Escape stops the walk with nothing saved. The file is
+per order: Order ID, Order Status (the tab, NotArrived written "Not
+arrived" as its button says it), Date as the page prints it, Seller,
+Quantity, Amount with a decimal point, and Currency. The amount is not
+converted: today's rate is not the one the order was paid at. A seller's
+name that opens with `=`, `+`, `-`, `@`, a tab or a CR is written with a
+leading `'`, so a spreadsheet does not run it as a formula; a seller names
+their own account. An order is written once: one that arrives during the
+walk pushes the rest down, and the order it pushes onto the next page is
+read again. A row that cannot be read whole is left out and counted. When
+no order could be read at all, the panel fails and says how many, rather
+than that there are none. A refused page saves nothing and says why, and
+Escape stops the walk with nothing saved. The file is
 `cm-purchases-<tab>-<range>.csv`, named as the other stores' are.
 
 Two saved list pages, 60 orders from 2021 to 2026, read whole, their totals

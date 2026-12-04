@@ -50,6 +50,13 @@ describe("an order's line", () => {
     expect(lines[2]).toMatch(/,4\.73,1\.25,0\.39,,,,$/);
   });
 
+  test("does not let a seller's name run as a formula", () => {
+    const o = ordersAged()[1];
+    const named = { ...o, order_seller_details: o.order_seller_details.map((s, i) => (i ? s : { ...s, seller_username: "@Seller" })) };
+    const line = it.window.MPB.historyCSV([row(named)]).split("\n")[1];
+    expect(line.split(",")[2]).toStartWith("'@Seller");
+  });
+
   test("leaves refunded and net empty when a refund is not stated", () => {
     const r = it.window.MPB.charged(row(ordersAged()[3]), { fees: 26, total: 772, refunded: null, unstated: true });
     expect([r.fees, r.total, r.refunded, r.net]).toEqual([26, 772, null, null]);

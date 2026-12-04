@@ -551,5 +551,12 @@
     "find": "              unlisted[l.set] = true;",
     "replace": "",
     "expectFailing": "Load ids says which lines' sets the API does not list"
+  },
+  {
+    "guard": "a seller's name is not a formula in the history file",
+    "file": "src/history.js",
+    "find": "return BAN.csvText(r.seller);",
+    "replace": "return r.seller;",
+    "expectFailing": "does not let a seller's name run as a formula"
   }
 ]

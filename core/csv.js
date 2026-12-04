@@ -17,6 +17,13 @@ globalThis.BAN = globalThis.BAN || {};
     return text;
   };
 
+  // csvText keeps a spreadsheet from running free text as a formula: text
+  // that opens with =, +, -, @, a tab or a CR gets a leading '. Only for a
+  // file meant for a spreadsheet; mtgban reads its files as written.
+  BAN.csvText = function (value) {
+    return /^[=+\-@\t\r]/.test(value) ? "'" + value : value;
+  };
+
   // csv writes lines, each an array of values, every one ended by eol: LF
   // as Go writes it, or CRLF where a reader asks for that.
   BAN.csv = function (lines, eol) {

@@ -62,7 +62,7 @@ globalThis.CTB = globalThis.CTB || {};
   var COLUMNS = [
     ["Order", function (r) { return r.code; }],
     ["Date", function (r) { return r.date; }],
-    ["Seller", function (r) { return r.seller; }],
+    ["Seller", function (r) { return BAN.csvText(r.seller); }],
     ["State", function (r) { return r.state; }],
     ["Cards", function (r) { return r.cards; }],
     ["Subtotal", function (r) { return amount(r, "subtotal"); }],

@@ -68,7 +68,11 @@ globalThis.MKM = globalThis.MKM || {};
     for (var i = 0; i < orders.length; i++) {
       var o = orders[i];
       lines.push(COLUMNS.map(function (c) {
-        return c[1] === "status" ? status : o[c[1]];
+        if (c[1] === "status") {
+          return status;
+        }
+        // A seller names their own account; the file is for a spreadsheet.
+        return c[1] === "seller" ? BAN.csvText(o.seller) : o[c[1]];
       }));
     }
     return BAN.csv(lines, "\r\n");

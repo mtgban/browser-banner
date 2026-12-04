@@ -719,5 +719,12 @@
     "find": "  pointer-events: none !important;\n",
     "replace": "",
     "expectFailing": "an item's Remove answers ManaPool's list unseen, until the list is gone, and a list opened after shows"
+  },
+  {
+    "guard": "a seller's name is not a formula in the history file",
+    "file": "src/history.js",
+    "find": "return BAN.csvText(r.sellers);",
+    "replace": "return r.sellers;",
+    "expectFailing": "does not let a seller's name run as a formula"
   }
 ]

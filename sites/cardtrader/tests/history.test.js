@@ -33,6 +33,17 @@ describe("the history", () => {
     expect(rows[1]).toBe("20261105test00,2026-11-05,Seller A,done,551,1277.23,21.00,0.00,1298.23,EUR,1354.41");
   });
 
+  test("does not let a seller's name run as a formula", async () => {
+    const orders = structuredClone(ORDERS);
+    orders[0].other_user.username = "+Seller A";
+    const it = mount({ orders });
+    it.choose("2026");
+    it.history();
+    await it.done();
+    const rows = (await it.file()).text.trim().split("\n");
+    expect(rows[1]).toStartWith("20261105test00,2026-11-05,'+Seller A,done,");
+  });
+
   test("keeps only the year chosen, CardTrader sending every later order too", async () => {
     const it = mount();
     it.choose("2024");

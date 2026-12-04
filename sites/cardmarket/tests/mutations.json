@@ -625,8 +625,8 @@
   {
     "guard": "each order carries the list's status",
     "file": "src/history.js",
-    "find": "return c[1] === \"status\" ? status : o[c[1]];",
-    "replace": "return o[c[1]];",
+    "find": "if (c[1] === \"status\") {\n          return status;",
+    "replace": "if (c[1] === \"status\") {\n          return o.status;",
     "expectFailing": "writes one line per order under the list's status"
   },
   {
@@ -719,5 +719,12 @@
     "find": "fetch(FEED, { cache: \"no-cache\", ",
     "replace": "fetch(FEED, { ",
     "expectFailing": "has the browser check its copy, which it would keep a week"
+  },
+  {
+    "guard": "a seller's name is not a formula in the purchases file",
+    "file": "src/history.js",
+    "find": "return c[1] === \"seller\" ? BAN.csvText(o.seller) : o[c[1]];",
+    "replace": "return o[c[1]];",
+    "expectFailing": "does not let a seller's name run as a formula"
   }
 ]
