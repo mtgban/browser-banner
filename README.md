@@ -84,8 +84,9 @@ publishes a GitHub release with `banner-<version>.zip`. It can also be run
 from the Actions tab with a tag: one already pushed is released as above,
 and a new one is made on master's tip. Run with no tag, it publishes
 master's tip as a prerelease tagged `dev-<version>-<short sha>`, which is
-not signed for Firefox, since Mozilla signs each version once. A tag that
-is not the manifest's version, or not on master, publishes nothing.
+not signed for Firefox or sent to the Chrome Web Store, since each takes a
+version once. A tag that is not the manifest's version, or not on master,
+publishes nothing.
 
 Firefox keeps an add-on across restarts only once Mozilla has signed it.
 With the repository secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`, an API
@@ -96,3 +97,15 @@ mtgban the rows read from the store's page and that page's address, so
 `browser_specific_settings.gecko.data_collection_permissions` requires
 `websiteContent` and `browsingActivity`. Firefox asks for that consent at
 install from version 140, the oldest BANner supports (142 on Android).
+
+Chrome keeps an extension installed from outside its Web Store only in
+Developer mode. With the repository secrets `CWS_SERVICE_ACCOUNT` (the JSON
+key of a Google Cloud service account), `CWS_PUBLISHER_ID` and
+`CWS_ITEM_ID`, the release also uploads the zip to the Chrome Web Store and
+submits it for review, after the GitHub release is out.
+`scripts/webstore.mjs` does it through the store's v2 API, which cannot make
+an item: the first version is uploaded by hand in the Developer Dashboard,
+with its store listing and privacy tabs filled in and its visibility set to
+unlisted, which every later upload keeps. The service account is added under
+the dashboard's Account section, and the publisher ID is under Publisher,
+Settings. A dev build is not sent, since the store takes each version once.

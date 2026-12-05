@@ -2,10 +2,11 @@ name: release
 
 # A tag v<version> on master builds the extension from that commit, tests and
 # lints it, and publishes it as a GitHub release with the zip attached. Run by
-# hand with a tag, it releases that tag, or tags master's tip when there is
-# no such tag yet; with none, it publishes master's tip as a prerelease tagged
-# dev-<version>-<short sha>, unsigned. A tag that is not the manifest's
-# version, or not on master, fails before anything is published.
+# hand with a tag, it releases that tag, or tags master's tip when there is no
+# such tag yet; with none, it publishes master's tip as a prerelease tagged
+# dev-<version>-<short sha>, unsigned and not sent to the Chrome Web Store. A
+# tag that is not the manifest's version, or not on master, fails before
+# anything is published.
 on:
   push:
     tags: ["v*"]
@@ -25,6 +26,7 @@ jobs:
     env:
       ASKED: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
       AMO_SIGN: ${{ secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != '' }}
+      CWS_UPLOAD: ${{ secrets.CWS_SERVICE_ACCOUNT != '' && secrets.CWS_PUBLISHER_ID != '' && secrets.CWS_ITEM_ID != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -90,3 +92,16 @@ jobs:
         run: |
           shopt -s nullglob
           gh release create "$TAG" dist/*.zip dist/*.xpi --target "$SHA" --title "BANner $TAG" --generate-notes ${DEV:+--prerelease}
+
+      # Chrome keeps an extension installed from outside its store only in
+      # Developer mode. The store item keeps the visibility its dashboard
+      # gives it, unlisted. This runs once the repository has the three CWS
+      # secrets, which only it is given; a dev build reuses the manifest's
+      # version, which the store refuses.
+      - name: submit to the Chrome Web Store
+        if: env.CWS_UPLOAD == 'true' && env.DEV != 'true'
+        env:
+          CWS_SERVICE_ACCOUNT: ${{ secrets.CWS_SERVICE_ACCOUNT }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_ITEM_ID: ${{ secrets.CWS_ITEM_ID }}
+        run: bun scripts/webstore.mjs "dist/banner-$VERSION.zip"
