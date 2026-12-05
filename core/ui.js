@@ -24,17 +24,32 @@ globalThis.BAN = globalThis.BAN || {};
   // capitals, and answers with what changes it. Nothing is on the page until
   // the caller appends root.
   BAN.panel = function (store) {
+    // el is a new element of the class given, with attrs set in order, and
+    // text, if any, as its only child.
+    function el(tag, className, attrs, text) {
+      var made = document.createElement(tag);
+      made.className = className;
+      for (var name in attrs) {
+        made.setAttribute(name, attrs[name]);
+      }
+      if (text) {
+        made.textContent = text;
+      }
+      return made;
+    }
+
     var root = document.createElement("div");
     root.id = "ban-panel";
-    root.innerHTML =
-      '<div class="ban-label" tabindex="0" aria-describedby="ban-tip">' +
-      store + ' BAN<i class="ban-ner">ner</i><span class="ban-sep" hidden> - </span>' +
-      '<span class="ban-spin" aria-hidden="true"></span>' +
-      '<b class="ban-word"></b>' +
-      '<span class="ban-mark" aria-hidden="true" hidden></span>' +
-      "</div>" +
-      '<span class="ban-tip" id="ban-tip" role="tooltip"></span>' +
-      '<div class="ban-actions"></div>';
+    var label = el("div", "ban-label", { tabindex: "0", "aria-describedby": "ban-tip" });
+    label.appendChild(document.createTextNode(store + " BAN"));
+    label.appendChild(el("i", "ban-ner", {}, "ner"));
+    label.appendChild(el("span", "ban-sep", { hidden: "" }, " - "));
+    label.appendChild(el("span", "ban-spin", { "aria-hidden": "true" }));
+    label.appendChild(el("b", "ban-word", {}));
+    label.appendChild(el("span", "ban-mark", { "aria-hidden": "true", hidden: "" }));
+    root.appendChild(label);
+    root.appendChild(el("span", "ban-tip", { id: "ban-tip", role: "tooltip" }));
+    root.appendChild(el("div", "ban-actions", {}));
 
     var hinted = "";
     var recapped = "";
@@ -44,7 +59,6 @@ globalThis.BAN = globalThis.BAN || {};
       return root.querySelector(selector);
     }
 
-    var label = at(".ban-label");
     label.addEventListener("click", function () {
       if (jumper) {
         jumper();

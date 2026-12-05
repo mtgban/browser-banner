@@ -579,9 +579,16 @@
     }
     all = document.createElement("div");
     all.className = "cart-button-padding ban-all";
-    all.innerHTML = '<div class="btn-group-justified"><div class="btn-group">' +
-      '<button type="button" class="btn btn-default ban-update-all"></button></div></div>';
-    var control = all.querySelector("button");
+    var justified = document.createElement("div");
+    justified.className = "btn-group-justified";
+    var group = document.createElement("div");
+    group.className = "btn-group";
+    var control = document.createElement("button");
+    control.type = "button";
+    control.className = "btn btn-default ban-update-all";
+    group.appendChild(control);
+    justified.appendChild(group);
+    all.appendChild(justified);
     if (!n) {
       // Greyed rather than disabled, so its tooltip shows on hover and focus.
       control.textContent = "Update prices";
