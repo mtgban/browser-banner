@@ -74,3 +74,50 @@ jobs:
         with:
           name: ${{ steps.pack.outputs.name }}
           path: dist/${{ steps.pack.outputs.name }}/
+
+  # The packed extension wrapped in a Safari app, as Xcode's converter makes
+  # one, and built ad hoc signed: a manifest key Safari does not support fails
+  # the job, where the converter only warns. The app is kept as the run's
+  # artifact, for Safari's Allow Unsigned Extensions.
+  safari:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: bun install
+        run: bun install --frozen-lockfile
+
+      - name: pack
+        id: pack
+        run: |
+          bun scripts/pack.mjs
+          echo "name=banner-$(jq -r .version manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: convert
+        run: |
+          xcrun safari-web-extension-converter "dist/${{ steps.pack.outputs.name }}" \
+            --project-location safari --app-name BANner --bundle-identifier com.mtgban.banner \
+            --macos-only --copy-resources --no-open --no-prompt 2> converter.log || { cat converter.log; exit 1; }
+          cat converter.log
+          ! grep -q Warning converter.log
+
+      - name: build
+        run: >-
+          xcodebuild -project safari/BANner/BANner.xcodeproj -scheme BANner
+          -configuration Release -derivedDataPath safari/build
+          ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO
+          CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
+
+      # ditto keeps the app's signature and bundle layout, which a plain zip
+      # of the folder does not.
+      - name: zip the app
+        run: ditto -c -k --keepParent safari/build/Build/Products/Release/BANner.app "dist/${{ steps.pack.outputs.name }}-safari.zip"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.pack.outputs.name }}-safari
+          path: dist/${{ steps.pack.outputs.name }}-safari.zip

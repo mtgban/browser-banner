@@ -58,6 +58,16 @@ Run the generated project once, then enable the extension in Safari's
 settings. For an unsigned build, Safari's Develop menu has to have *Allow
 Unsigned Extensions* turned on, which Safari resets when it quits.
 
+Without Xcode, each CI run on GitHub keeps the built app as its
+`banner-<version>-safari` artifact. It is signed ad hoc, not by Apple, so
+macOS holds a downloaded copy back until it is let through:
+
+```
+xattr -dr com.apple.quarantine BANner.app
+```
+
+Then open it once and carry on as above.
+
 ## Testing
 
 ```
