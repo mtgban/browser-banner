@@ -201,8 +201,9 @@ checked on live is in its own specification.
 
 ## 9. Not verified
 
-- **Safari.** The extension is written to run there and has never been built
-  for it.
+- **Safari.** CI converts the packed extension with Xcode's converter, which
+  finds no manifest key Safari lacks, and builds the app. It has not been run
+  in Safari.
 - **The link handoff on the live sites.** It was run in Firefox with the
   extension's scripts and mtgban's, on stand-in pages with ManaPool's header,
   and not in Chrome or in a signed-in account.
