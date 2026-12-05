@@ -52,6 +52,7 @@ sites/<store>/   one store: its source, docs, tests and fixtures
 scripts/mutate.mjs  breaks each guard and checks a test notices
 scripts/cut.mjs  a saved page made safe, a store's cut.js run on it, the fixtures
 scripts/pack.mjs  the manifest and what it loads, in dist/ and zipped
+scripts/webstore.mjs  a release's zip to the Chrome Web Store, for review
 .claude/skills/banner-new-store/  adding a store: the steps, and their helpers
 tests/           the repository's own tests, and the manifest they share
 ```
