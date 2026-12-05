@@ -128,6 +128,14 @@ describe("the sites", () => {
     expect(sources.filter((path) => /\b(chrome|browser)\.\w/.test(read(path)))).toEqual([]);
   });
 
+  test("write no markup into a page", () => {
+    // Elements are made one by one and text set as text: markup built from
+    // a string is what Firefox's review flags, and what a store's own text
+    // could one day reach.
+    const sources = [...files("core"), ...sites.flatMap((site) => files("sites/" + site + "/src"))].filter((path) => path.endsWith(".js"));
+    expect(sources.filter((path) => /\.(innerHTML|outerHTML)\s*\+?=(?!=)|\binsertAdjacentHTML\(|\bdocument\.write\(/.test(read(path)))).toEqual([]);
+  });
+
   test("core binds nothing of a store's, and keeps to BAN", () => {
     // A factory every store binds onto its own global: core touching
     // a store's global would be state one store's tests could leave behind
