@@ -48,7 +48,7 @@ export function mount({ path = "/settings/orders", orders = ordersAged(), order,
     asked.push(String(url));
     if (answer) return answer(String(url));
     const u = new URL(String(url), SITE);
-    const data = /^\/settings\/orders\/([0-9a-f-]{36})\/__data\.json$/.exec(u.pathname);
+    const data = /^\/settings\/orders\/(?:suborder\/)?([0-9a-f-]{36})\/__data\.json$/.exec(u.pathname);
     if (data) {
       const got = pages[data[1]];
       const refused = got === undefined || got === null || typeof got === "number";

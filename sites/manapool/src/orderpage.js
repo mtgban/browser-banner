@@ -166,16 +166,21 @@ globalThis.MPB = globalThis.MPB || {};
   };
 
   // packagePanel is one package's panel, by its suborder's id: its cards
-  // are those the order it is part of lists under it.
+  // are those the order it is part of lists under it, or, for a replacement
+  // sent on its own, those its page lists (MPB.getReplacement).
   MPB.packagePanel = function (id) {
     return cardsPanel("package", function () {
       var whole = MPB.orderLinked(document);
-      if (!whole) {
-        return Promise.reject(new Error("This page does not say which order the package is part of"));
+      if (whole) {
+        return MPB.getOrder(whole).then(function (o) {
+          return MPB.packageOf(o, id, MPB.packageNumber(document));
+        });
       }
-      return MPB.getOrder(whole).then(function (o) {
-        return MPB.packageOf(o, id, MPB.packageNumber(document));
-      });
+      var replaced = MPB.replaced(document, id);
+      if (replaced) {
+        return MPB.getReplacement(id, replaced);
+      }
+      return Promise.reject(new Error("This page does not say which order the package is part of"));
     });
   };
 })(globalThis.MPB);

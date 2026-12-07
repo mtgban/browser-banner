@@ -40,11 +40,10 @@ globalThis.MPB = globalThis.MPB || {};
       .catch(net.timedOut);
   };
 
-  // getCharges reads one order's fees and refunds from the data its page
-  // loads (MPB.chargesOf), by the order's id: null when that data does not
-  // read whole.
-  MPB.getCharges = function (id) {
-    return fetch("/settings/orders/" + id + "/__data.json", {
+  // getPage reads the data the page at path loads, by read(text), which
+  // answers "signed out" for a body that sends the visitor to sign in.
+  MPB.getPage = function (path, read) {
+    return fetch(path + "/__data.json", {
       credentials: "same-origin",
       signal: net.deadline(),
     })
@@ -58,13 +57,20 @@ globalThis.MPB = globalThis.MPB || {};
         return response.text();
       })
       .then(function (text) {
-        var charges = MPB.chargesOf(text);
-        if (charges === "signed out") {
+        var got = read(text);
+        if (got === "signed out") {
           throw new Error(MPB.SIGNED_OUT);
         }
-        return charges;
+        return got;
       })
       .catch(net.timedOut);
+  };
+
+  // getCharges reads one order's fees and refunds from the data its page
+  // loads (MPB.chargesOf), by the order's id: null when that data does not
+  // read whole.
+  MPB.getCharges = function (id) {
+    return MPB.getPage("/settings/orders/" + id, MPB.chargesOf);
   };
 
   // listOrders answers with every order placed at or after since, an ISO

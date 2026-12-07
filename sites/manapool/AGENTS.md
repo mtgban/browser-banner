@@ -37,6 +37,8 @@ src/api.js       the buyer API: one answer, and every order, PACE apart
 src/charges.js   an order's fees and refunds, from its page's own data
 src/history.js   an order to its line, its sellers' suborders folded in
 src/order.js     an order's detail to one line per card received, and its CSV
+src/replacement.js  a replacement sent on its own: its page's cards, priced
+                 by the items it replaces
 src/handoff.js   the link to mtgban's upload that carries an order's cards
 src/cart.js      the cart: sellers, an item taken out, listings put back
 src/cart.css     the seller buttons, each item's Remove, the Tracked reminder,

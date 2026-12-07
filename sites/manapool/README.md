@@ -14,7 +14,8 @@
   them as CSV. Refunded cards, replacements that came as their own order,
   and sealed products are left out, and the panel says how many.
 - **On a package** (`manapool.com/settings/orders/suborder/<id>`) it does
-  the same for that seller's cards alone.
+  the same for that seller's cards alone, and for a replacement a seller
+  sent on its own, its cards at what was paid for those they replace.
 - **In your cart** each seller gets two buttons in its row. *Remove
   seller* takes all of that seller's cards out. *Only this seller* sets
   every other seller's cards aside, so you can check out from that one

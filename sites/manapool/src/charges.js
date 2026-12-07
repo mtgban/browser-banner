@@ -17,9 +17,9 @@ globalThis.MPB = globalThis.MPB || {};
   // hydrate rebuilds the value at index i of a page's flattened data, as
   // SvelteKit writes it: every value in one array, each reference an index
   // into it, a negative index one of its constants, and a Map, a Date or a
-  // promise an array headed by its name. A promise is not followed: what it
-  // stands for comes in a later line, and nothing read here is one.
-  function hydrate(values) {
+  // promise an array headed by its name. A promise is what later(id) reads
+  // from the later line that resolves it, once something asks for it.
+  function hydrate(values, later) {
     var made = {};
     var CONSTANTS = { "-1": undefined, "-2": undefined, "-3": NaN, "-4": Infinity, "-5": -Infinity, "-6": -0 };
 
@@ -52,7 +52,7 @@ globalThis.MPB = globalThis.MPB || {};
           return map;
         }
         if (v[0] === "Promise") {
-          return (made[i] = null);
+          return (made[i] = later(at(v[1])));
         }
         throw new Error("an unknown kind of value, " + v[0]);
       }
@@ -75,13 +75,35 @@ globalThis.MPB = globalThis.MPB || {};
     return at;
   }
 
-  // pageOf finds the order page's own data in a body of its data: the
-  // first line's node whose top level has the order and its reports. A body
-  // that sends the visitor to sign in answers "signed out".
-  function pageOf(text) {
+  // later reads a promise of a body of page data from the line that
+  // resolves it, the chunk with its id.
+  function later(lines) {
+    return function (id) {
+      for (var i = 1; i < lines.length; i++) {
+        var chunk;
+        try {
+          chunk = JSON.parse(lines[i]);
+        } catch (e) {
+          continue;
+        }
+        if (chunk && chunk.type === "chunk" && chunk.id === id && Array.isArray(chunk.data)) {
+          return hydrate(chunk.data, later(lines))(0);
+        }
+      }
+      throw new Error("a promise its page does not resolve");
+    };
+  }
+
+  // pageNode finds a page's own node in a body of its data, the first line's
+  // node whose top level holds(top) answers true for, as { top, at }: at(i)
+  // is the node's value at i, and throws where it does not read. A body that
+  // sends the visitor to sign in answers "signed out"; one with no such node,
+  // null.
+  MPB.pageNode = function (text, holds) {
+    var lines = String(text).split("\n");
     var first;
     try {
-      first = JSON.parse(String(text).split("\n")[0]);
+      first = JSON.parse(lines[0]);
     } catch (e) {
       return null;
     }
@@ -92,20 +114,31 @@ globalThis.MPB = globalThis.MPB || {};
     for (var i = 0; i < nodes.length; i++) {
       var data = nodes[i] && Array.isArray(nodes[i].data) ? nodes[i].data : null;
       var top = data && data[0];
-      if (top && typeof top === "object" && !Array.isArray(top) && "order" in top && "orderReportsBySellerOrderId" in top) {
-        try {
-          var at = hydrate(data);
-          return {
-            order: at(top.order),
-            reports: at(top.orderReportsBySellerOrderId),
-            gathered: "gatheredOrderReports" in top ? at(top.gatheredOrderReports) : [],
-          };
-        } catch (e) {
-          return null;
-        }
+      if (top && typeof top === "object" && !Array.isArray(top) && holds(top)) {
+        return { top: top, at: hydrate(data, later(lines)) };
       }
     }
     return null;
+  };
+
+  // pageOf finds the order page's own data in a body of its data: the node
+  // that has the order and its reports.
+  function pageOf(text) {
+    var page = MPB.pageNode(text, function (top) {
+      return "order" in top && "orderReportsBySellerOrderId" in top;
+    });
+    if (page === null || page === "signed out") {
+      return page;
+    }
+    try {
+      return {
+        order: page.at(page.top.order),
+        reports: page.at(page.top.orderReportsBySellerOrderId),
+        gathered: "gatheredOrderReports" in page.top ? page.at(page.top.gatheredOrderReports) : [],
+      };
+    } catch (e) {
+      return null;
+    }
   }
 
   // chargesOf reads one order's charges from a body of its page's data into
