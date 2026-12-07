@@ -275,6 +275,35 @@ heading's ("Package #797863-2793044"). A page that links no order, or an
 order that does not list the package once, is said and nothing is saved. CSV
 saves `mp-package-<number>.csv`.
 
+A replacement a seller sends on its own has a package page too, headed
+"Replacement or Remedial Order #2897500", that links no order: its alert
+links the package it replaces ("This is a replacement or remediation for
+this sub-order"). The buyer API answers 404 for the order its page data
+names, and lists it only under the items it replaces: each such item's
+`replacement` has `same_package` false and `separate_shipments`, one entry
+per package it came in, with that package's `seller_order_id`, its
+`order_number` ("828681-2897500") and the `quantity` it sent. So the panel
+reads three things, PACE apart:
+
+- the replacement's own `/settings/orders/suborder/<id>/__data.json`: the
+  node with `order`, `orderItems` and `remediates`, whose `order.id` is the
+  page's and whose `remediates` is the package its alert links. Its
+  `orderItems` is a promise, resolved in the next line: each card with
+  `quantitySelected`, `quantityOverride` (null), `priceCents`, `productType`
+  and a `single` (`finish_id`, `condition_id`, `language_id`, and an `item`
+  with `scryfallId`, `name`, `number` and `set.code`);
+- the replaced package's page data, for its `order.buyerOrderId`;
+- that order from the API.
+
+A card is priced as what it replaces was paid, the item's `price_cents`
+with the buyer fee: on the one replacement read, the page says 99 cents for
+a card bought at 58. Where the items it replaces cost apart, a card takes
+the price of the one with its own Scryfall id, and is unreadable without
+one. The package is numbered as the order names it. A replacement whose
+cards do not add up to the quantities the order names, that the order does
+not name, or that has a report of its own, saves nothing; a card whose
+`quantityOverride` is set does not read.
+
 ManaPool sends `Cross-Origin-Opener-Policy: same-origin`, so a tab its pages
 open on another site has no opener and no message reaches either way: the
 handoff the other stores use cannot work here. Send to BAN reads the cards,

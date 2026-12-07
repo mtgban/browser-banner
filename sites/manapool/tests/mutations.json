@@ -562,8 +562,8 @@
   {
     "guard": "the page's node is found by what it holds",
     "file": "src/charges.js",
-    "find": "\"order\" in top && \"orderReportsBySellerOrderId\" in top",
-    "replace": "i === 3 && \"order\" in top",
+    "find": "!Array.isArray(top) && holds(top)",
+    "replace": "!Array.isArray(top) && i === 3 && holds(top)",
     "expectFailing": "find the page's node by what it holds, not where it sits, and need no later line"
   },
   {
@@ -597,7 +597,7 @@
   {
     "guard": "an order page signed out stops the read",
     "file": "src/api.js",
-    "find": "        if (charges === \"signed out\") {",
+    "find": "        if (got === \"signed out\") {",
     "replace": "        if (false) {",
     "expectFailing": "an order page that sends the visitor to sign in stops the read, and nothing is saved"
   },
@@ -754,5 +754,110 @@
     "find": "kept.charges[rows[i].id] = charges;",
     "replace": "",
     "expectFailing": "an order page that did not read is asked again, and its charges kept once read"
+  },
+  {
+    "guard": "a replacement is priced by what it replaces",
+    "file": "src/replacement.js",
+    "find": "price_cents: priceOf(named, card ? card.scryfallId : null),",
+    "replace": "price_cents: it && it.priceCents,",
+    "expectFailing": "sends the cards it sent, at what was paid for those they replace"
+  },
+  {
+    "guard": "a replacement's price follows its card where the prices part",
+    "file": "src/replacement.js",
+    "find": "return n.scryfall === scryfall;",
+    "replace": "return true;",
+    "expectFailing": "prices a card by the item of its own Scryfall id where the items it replaces cost apart"
+  },
+  {
+    "guard": "a replacement's cards add up to what it replaces",
+    "file": "src/replacement.js",
+    "find": "if (whole && sent !== wanted) {",
+    "replace": "if (false) {",
+    "expectFailing": "whose cards do not add up to what it replaces saves nothing"
+  },
+  {
+    "guard": "a replacement is the one its order names",
+    "file": "src/replacement.js",
+    "find": "if (s && s.seller_order_id === id) {",
+    "replace": "if (s) {",
+    "expectFailing": "that the order does not name saves nothing"
+  },
+  {
+    "guard": "a replacement's order lists the package it replaces",
+    "file": "src/replacement.js",
+    "find": "if (own.length !== 1) {",
+    "replace": "if (false) {",
+    "expectFailing": "that the order does not name saves nothing"
+  },
+  {
+    "guard": "a card ManaPool overrode does not read",
+    "file": "src/replacement.js",
+    "find": "it.quantityOverride == null ? it.quantitySelected : null",
+    "replace": "it.quantitySelected",
+    "expectFailing": "leaves out a sealed product and a card whose quantity ManaPool overrode"
+  },
+  {
+    "guard": "a replacement with a report of its own is not read",
+    "file": "src/replacement.js",
+    "find": "if (got.reports) {",
+    "replace": "if (false) {",
+    "expectFailing": "with a report of its own saves nothing, and asks for nothing more"
+  },
+  {
+    "guard": "a refunded replacement sent nothing",
+    "file": "src/replacement.js",
+    "find": "fulfillments: [{ status: page.status }],",
+    "replace": "fulfillments: [],",
+    "expectFailing": "a refunded replacement sent nothing"
+  },
+  {
+    "guard": "a package's page data is its own",
+    "file": "src/replacement.js",
+    "find": "return page.order && page.order.id === id ? page : null;",
+    "replace": "return page.order ? page : null;",
+    "expectFailing": "whose page is another package's, or replaces another, does not read"
+  },
+  {
+    "guard": "a replacement replaces the package its page links",
+    "file": "src/replacement.js",
+    "find": "page.at(page.top.remediates) !== replaced ||",
+    "replace": "false ||",
+    "expectFailing": "whose page is another package's, or replaces another, does not read"
+  },
+  {
+    "guard": "the replaced package's page waits the pace",
+    "file": "src/replacement.js",
+    "find": "        return MPB.after(MPB.PACE);",
+    "replace": "        return MPB.after(0);",
+    "expectFailing": "asks for each page PACE apart"
+  },
+  {
+    "guard": "the replaced order waits the pace",
+    "file": "src/replacement.js",
+    "find": "return MPB.after(MPB.PACE).then(function () {\n          return MPB.getOrder(whole);",
+    "replace": "return MPB.after(0).then(function () {\n          return MPB.getOrder(whole);",
+    "expectFailing": "asks for each page PACE apart"
+  },
+  {
+    "guard": "a replacement replaces the one package it links",
+    "file": "src/replacement.js",
+    "find": "return ids.length === 1 ? ids[0] : null;",
+    "replace": "return ids[0] || null;",
+    "expectFailing": "that links no package it replaces, or two, asks for nothing"
+  },
+  {
+    "guard": "a replacement's package is the one its alert links",
+    "file": "src/replacement.js",
+    "find": "'[role=\"alert\"] a[href]'",
+    "replace": "'a[href]'",
+    "expectFailing": "sends the cards it sent, at what was paid for those they replace"
+  },
+  {
+    "guard": "a page's promise is read from its own line",
+    "file": "src/charges.js",
+    "find": "return hydrate(chunk.data, later(lines))(0);",
+    "replace": "return [];",
+    "expectFailing": "sends the cards it sent, at what was paid for those they replace"
   }
 ]

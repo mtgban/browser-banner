@@ -199,11 +199,20 @@
        "refunded_cents": null,
        "same_package": false,
        "separate_shipment": {
+        "seller_order_id": "9a1f3c2e-4b5d-4e6f-8a7b-1c2d3e4f5a6b",
         "order_number": "1999-9001",
         "seller_username": "Seller Z",
-        "status": null
+        "status": "shipped"
        },
-       "separate_shipments": []
+       "separate_shipments": [
+        {
+         "seller_order_id": "9a1f3c2e-4b5d-4e6f-8a7b-1c2d3e4f5a6b",
+         "order_number": "1999-9001",
+         "seller_username": "Seller Z",
+         "status": "shipped",
+         "quantity": 1
+        }
+       ]
       }
      },
      {

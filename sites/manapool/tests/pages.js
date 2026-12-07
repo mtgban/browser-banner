@@ -73,3 +73,36 @@ export function pages(fix = (p) => p) {
   const all = JSON.parse(text("pages.json"));
   return Object.fromEntries(Object.entries(all).map(([id, page]) => [id, fix(page, id)]));
 }
+
+// packageBody is the body of one package's page data: the package's id,
+// the order it is part of, the package it replaces or null, the cards it
+// sent as the page lists them, its reports and its last fulfillment.
+export function packageBody({ id, buyerOrderId, remediates = null, items = [], reports = [], status = "shipped" }) {
+  const root = {
+    title: "Order - Mana Pool",
+    order: { id, buyerOrderId, sellerLabelNumber: 9001, subtotalCents: 0, fulfillments: [{ id: "f", status, createdAt: new Date("2026-12-01T10:00:00Z") }] },
+    orderItems: new Later(1),
+    orderReports: reports,
+    pendingReplacement: null,
+    payment: null,
+    remediates,
+    buyerOrderId,
+    buyerId: "b",
+  };
+  const first = { type: "data", nodes: [{ type: "skip" }, { type: "skip" }, null, { type: "data", data: flatten(root), uses: { params: ["id"] } }] };
+  const chunk = { type: "chunk", id: 1, data: flatten(items) };
+  return JSON.stringify(first) + "\n" + JSON.stringify(chunk) + "\n";
+}
+
+// pageItem is one card as a package's page lists it.
+export function pageItem({ name, set, number, scryfallId, finish = "NF", condition = "NM", language = "EN", quantity = 1, price = 100, override = null, type = "mtg_single" }) {
+  return {
+    id: "item-" + name,
+    productType: type,
+    quantitySelected: quantity,
+    quantityOverride: override,
+    priceCents: price,
+    single: type === "mtg_single" ? { id: "s", item: { id: "c", set: { code: set, name: set }, name, number, scryfallId }, type, finish_id: finish, language_id: language, condition_id: condition } : null,
+    sealed: type === "mtg_single" ? null : { id: "sealed" },
+  };
+}
