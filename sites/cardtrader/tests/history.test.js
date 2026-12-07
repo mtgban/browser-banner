@@ -85,7 +85,8 @@ describe("the history", () => {
   });
 
   test("reads recent days from their first", async () => {
-    const it = mount();
+    const recent = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+    const it = mount({ orders: ORDERS.map((o) => ({ ...o, created_at: recent + o.created_at.slice(10) })) });
     it.choose("days:30");
     it.history();
     await it.done();
