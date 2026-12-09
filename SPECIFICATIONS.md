@@ -40,7 +40,7 @@ upload. There is no build step: the repository's root is the extension.
 | MVP Sports and Games | orders | its Magic sealed products: CSV, Send to BAN | |
 | MTGMintCard | purchases and buylist sales in one list, each opened | a purchase or a sale: CSV, Send to BAN | the cart: CSV, Send to BAN |
 | ABU Games | orders and buylist orders, each list page by page | | |
-| 401 Games | the account page's orders, page by page | an order's cards, from its own buttons: CSV, Send to BAN | |
+| 401 Games | the account page's orders, page by page | an order's cards, from its own buttons: CSV, Send to BAN | the cart: CSV, Send to BAN |
 
 ## 2. What it asks for
 

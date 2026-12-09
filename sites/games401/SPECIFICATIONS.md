@@ -8,12 +8,13 @@ order list, its cart of 17 lines and 31 copies, the public answers for the
 
 ## 1. What it is
 
-A content script on `https://store.401games.ca/account*`, with
+A content script on `https://store.401games.ca/account*` and `/cart*`, with
 the panel every store shares (the "401 BANner" heading, a mark, a drawn
 tooltip, one row of controls). On the account page, `/account`, it saves the
 orders as CSV, one line per order (section 4), and gives each order the
 account page draws its own Send to BAN and CSV, for the order's Magic
-singles (section 3).
+singles (section 3). On the cart, `/cart`, it does the same for the cart
+(section 5).
 
 ## 2. The pages
 
@@ -62,7 +63,7 @@ On a click on an order's Send to BAN or CSV, the list is read from its first
 page to the order, which must read whole: every line read, as many copies
 as it counts, at the prices they list coming to its subtotal, and no amount
 under a label not known. Then each distinct product is asked for, then the
-day's rate (section 5).
+day's rate (section 6).
 
 **A product** is `/products/<handle>.js`, which the store answers anyone:
 its `title` (as it reads today, which can differ from the line's: the line
@@ -130,7 +131,19 @@ are none. Escape stops the read.
 
 On the order read: Subtotal $421.35, Shipping $3.22, Total $424.57.
 
-## 5. The exchange rate
+## 5. The cart
+
+Send to BAN and CSV, the cart read afresh on each click from Shopify's
+`/cart.js`: its `currency` (CAD; another refuses it),
+`cart_level_discount_applications`, and its `items`, each with its
+`handle`, `variant_id`, `product_title`, `variant_title`, `quantity` and
+`final_price` (a copy's price once its own discounts are taken, in cents).
+The rest (the cart's token among it) is not read. The lines go through
+section 3; a discount on the whole cart, which no line's price holds,
+leaves every price empty, and the panel says why. The file is
+`401games-cart-<yyyy-mm-dd>.csv`.
+
+## 6. The exchange rate
 
 mtgban's upload compares prices in US dollars. The rate is read from the
 feed go-mtgban reads,
@@ -139,10 +152,10 @@ feed go-mtgban reads,
 not answer leaves every price empty, never in Canadian dollars, and the
 panel says so.
 
-## 6. The panel
+## 7. The panel
 
 A range picker and Download CSV on the account page; Send to BAN and CSV on
-each order, in its own row of buttons, beside the store's.
+the cart, and on each order in its own row of buttons, beside the store's.
 One listener hears every order's buttons, so a card the page copies keeps
 working. The heading counts pages as a history reads them; what finished
 work has to say is on the tooltip. Escape stops a read.

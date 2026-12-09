@@ -24,8 +24,8 @@ describe("the manifest", () => {
     expect(named.filter((name) => !existsSync(new URL(name, root)))).toEqual([]);
   });
 
-  test("runs on 401 Games' account pages alone", () => {
-    expect(manifest.content_scripts.flatMap((cs) => cs.matches)).toEqual(["https://store.401games.ca/account*"]);
+  test("runs on 401 Games' account pages and cart alone", () => {
+    expect(manifest.content_scripts.flatMap((cs) => cs.matches)).toEqual(["https://store.401games.ca/account*", "https://store.401games.ca/cart*"]);
   });
 });
 
@@ -42,7 +42,7 @@ describe("the fixtures", () => {
     for (const name of files("tests/fixtures")) {
       const body = read(name);
       if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(body)) leaks.push(name + ": an email address");
-      if (/address|admin|customer|tracking|data-flits-order-(id|link|number)/i.test(body)) leaks.push(name + ": more of the account than is read");
+      if (/address|admin|customer|tracking|token|data-flits-order-(id|link|number)/i.test(body)) leaks.push(name + ": more of the account than is read");
       for (const m of body.matchAll(/401-(\d+)/g)) {
         if (!/^10000\d\d$/.test(m[1])) leaks.push(name + ": a real order number, " + m[1]);
       }

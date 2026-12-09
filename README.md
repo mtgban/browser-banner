@@ -19,7 +19,7 @@ on the stores' pages, each with its own panel.
 | MVP Sports and Games | [`sites/mvp`](sites/mvp) | the order history, and an order's Magic sealed products to send |
 | MTGMintCard | [`sites/mtgmintcard`](sites/mtgmintcard) | the history of purchases and buylist sales, either to send, and the cart |
 | ABU Games | [`sites/abugames`](sites/abugames) | the order and buylist histories |
-| 401 Games | [`sites/games401`](sites/games401) | the order history, and each order's cards to send or save |
+| 401 Games | [`sites/games401`](sites/games401) | the order history, each order's cards, either to send, and the cart |
 
 Each store's own README says what it does there; its SPECIFICATIONS.md
 says what is known about the store's markup.

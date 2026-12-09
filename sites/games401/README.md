@@ -12,6 +12,8 @@
   US dollars at the day's rate beside what it cost in Canadian dollars.
   Other products, one-off listings such as graded cards, and products the
   store no longer lists are left out, and the panel says how many.
+- **On the cart** (`store.401games.ca/cart`) it does the same for what is
+  in your cart, read afresh on each click.
 
 It reads the pages with the session your browser already has, so it needs no
 permission. Send to BAN works once mtgban lists `https://store.401games.ca`

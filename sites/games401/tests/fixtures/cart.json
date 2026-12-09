@@ -1,0 +1,160 @@
+{
+ "currency": "CAD",
+ "item_count": 31,
+ "cart_level_discount_applications": [],
+ "items": [
+  {
+   "handle": "ajani-unyielding-prerelease-promo-foil-paer",
+   "variant_id": 44673480523963,
+   "product_title": "Ajani Unyielding - Prerelease Promo (Foil) (PAER)",
+   "variant_title": "SP",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 1,
+   "final_price": 405
+  },
+  {
+   "handle": "dralnu-lich-lord-foil-tsp",
+   "variant_id": 1113505792015,
+   "product_title": "Dralnu, Lich Lord (Foil) (TSP)",
+   "variant_title": "SP",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 4,
+   "final_price": 68
+  },
+  {
+   "handle": "deadapult-foil-pls",
+   "variant_id": 29420690997323,
+   "product_title": "Deadapult (Foil) (PLS)",
+   "variant_title": "SP",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 4,
+   "final_price": 270
+  },
+  {
+   "handle": "yarok-the-desecrated-promo-pack-pm20",
+   "variant_id": 40153220743355,
+   "product_title": "Yarok, the Desecrated - Promo Pack (PM20)",
+   "variant_title": "SP",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 1,
+   "final_price": 180
+  },
+  {
+   "handle": "dwell-on-the-past-foil-tor",
+   "variant_id": 30121136357451,
+   "product_title": "Dwell on the Past (Foil) (TOR)",
+   "variant_title": "SP",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 3,
+   "final_price": 540
+  },
+  {
+   "handle": "flameblade-angel-prerelease-promo-psoi-foil",
+   "variant_id": 42798679916731,
+   "product_title": "Flameblade Angel - Prerelease Promo (Foil) (PSOI)",
+   "variant_title": "SP",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 1,
+   "final_price": 90
+  },
+  {
+   "handle": "davriel-rogue-shadowmage-japanese-alternate-art-foil-war",
+   "variant_id": 29996991152203,
+   "product_title": "Davriel, Rogue Shadowmage - Japanese Alternate Art (Foil) (WAR)",
+   "variant_title": "SP",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 4,
+   "final_price": 90
+  },
+  {
+   "handle": "void-rend-prerelease-promo-foil-psnc",
+   "variant_id": 42930881724603,
+   "product_title": "Void Rend - Prerelease Promo (Foil) (PSNC)",
+   "variant_title": "NM",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 1,
+   "final_price": 200
+  },
+  {
+   "handle": "grove-of-the-burnwillows-borderless-poster-galaxy-foil-eos",
+   "variant_id": 46779690746043,
+   "product_title": "Grove of the Burnwillows - Borderless Poster (Galaxy Foil) (EOS)",
+   "variant_title": "NM",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 1,
+   "final_price": 9200
+  },
+  {
+   "handle": "steel-leaf-champion-promo-pack-foil-pdom",
+   "variant_id": 39686670942395,
+   "product_title": "Steel Leaf Champion - Promo Pack (Foil) (PDOM)",
+   "variant_title": "NM",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 1,
+   "final_price": 250
+  },
+  {
+   "handle": "bog-imp-foil-7ed",
+   "variant_id": 31830859087947,
+   "product_title": "Bog Imp (Foil) (7ED)",
+   "variant_title": "SP",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 1,
+   "final_price": 90
+  },
+  {
+   "handle": "mudhole-foil-ody",
+   "variant_id": 30061052624971,
+   "product_title": "Mudhole (Foil) (ODY)",
+   "variant_title": "SP",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 1,
+   "final_price": 180
+  },
+  {
+   "handle": "troublesome-spirit-foil-pcy",
+   "variant_id": 29363189416011,
+   "product_title": "Troublesome Spirit (Foil) (PCY)",
+   "variant_title": "SP",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 1,
+   "final_price": 270
+  },
+  {
+   "handle": "lord-of-the-forsaken-prerelease-promo-pmid-foil",
+   "variant_id": 41918898471099,
+   "product_title": "Lord of the Forsaken - Prerelease Promo (Foil) (PMID)",
+   "variant_title": "NM",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 1,
+   "final_price": 100
+  },
+  {
+   "handle": "davriel-rogue-shadowmage-japanese-alternate-art-foil-war",
+   "variant_id": 29996991217739,
+   "product_title": "Davriel, Rogue Shadowmage - Japanese Alternate Art (Foil) (WAR)",
+   "variant_title": "NM",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 2,
+   "final_price": 100
+  },
+  {
+   "handle": "rattlechains-prerelease-promo-psoi-foil",
+   "variant_id": 42798683816123,
+   "product_title": "Rattlechains - Prerelease Promo (Foil) (PSOI)",
+   "variant_title": "MP",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 1,
+   "final_price": 150
+  },
+  {
+   "handle": "giant-tortoise-light-arn",
+   "variant_id": 12280215601227,
+   "product_title": "Giant Tortoise (light) (ARN)",
+   "variant_title": "SP",
+   "product_type": "Magic: The Gathering Singles",
+   "quantity": 3,
+   "final_price": 540
+  }
+ ]
+}
