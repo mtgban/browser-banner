@@ -1,0 +1,636 @@
+{
+ "ajani-unyielding-prerelease-promo-foil-paer": {
+  "id": 7856074260667,
+  "title": "Ajani Unyielding - Prerelease Promo (Foil) (PAER)",
+  "handle": "ajani-unyielding-prerelease-promo-foil-paer",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_126823"
+  ],
+  "variants": [
+   {
+    "id": 44673478951099,
+    "title": "NM",
+    "sku": "MTGF-F073-PREAER-127"
+   },
+   {
+    "id": 44673480523963,
+    "title": "SP",
+    "sku": "MTGF-F073-PREAER-127SP"
+   },
+   {
+    "id": 44673480556731,
+    "title": "MP",
+    "sku": "MTGF-F073-PREAER-127MP"
+   },
+   {
+    "id": 68501479096507,
+    "title": "HP",
+    "sku": "MTGF-F073-PREAER-127HP"
+   },
+   {
+    "id": 68501479129275,
+    "title": "DMG",
+    "sku": "MTGF-F073-PREAER-127DMG"
+   }
+  ]
+ },
+ "dralnu-lich-lord-foil-tsp": {
+  "id": 11830212815,
+  "title": "Dralnu, Lich Lord (Foil) (TSP)",
+  "handle": "dralnu-lich-lord-foil-tsp",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_14205"
+  ],
+  "variants": [
+   {
+    "id": 48068302159,
+    "title": "NM",
+    "sku": "MTGF-F040-TSP-237"
+   },
+   {
+    "id": 1113505792015,
+    "title": "SP",
+    "sku": "MTGF-F040-TSP-237SP"
+   },
+   {
+    "id": 1113523126287,
+    "title": "MP",
+    "sku": "MTGF-F040-TSP-237MP"
+   },
+   {
+    "id": 47764974076091,
+    "title": "HP",
+    "sku": "MTGF-F040-TSP-237HP"
+   },
+   {
+    "id": 47764974108859,
+    "title": "DMG",
+    "sku": "MTGF-F040-TSP-237DMG"
+   }
+  ]
+ },
+ "deadapult-foil-pls": {
+  "id": 3929559531595,
+  "title": "Deadapult (Foil) (PLS)",
+  "handle": "deadapult-foil-pls",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_7780"
+  ],
+  "variants": [
+   {
+    "id": 29420690964555,
+    "title": "NM",
+    "sku": "MTGF-F022-PLS-059"
+   },
+   {
+    "id": 29420690997323,
+    "title": "SP",
+    "sku": "MTGF-F022-PLS-059SP"
+   },
+   {
+    "id": 29420691030091,
+    "title": "MP",
+    "sku": "MTGF-F022-PLS-059MP"
+   },
+   {
+    "id": 47228842148027,
+    "title": "HP",
+    "sku": "MTGF-F022-PLS-059HP"
+   },
+   {
+    "id": 47228842180795,
+    "title": "DMG",
+    "sku": "MTGF-F022-PLS-059DMG"
+   }
+  ]
+ },
+ "yarok-the-desecrated-promo-pack-pm20": {
+  "id": 6806819831995,
+  "title": "Yarok, the Desecrated - Promo Pack (PM20)",
+  "handle": "yarok-the-desecrated-promo-pack-pm20",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_193478"
+  ],
+  "variants": [
+   {
+    "id": 40153220710587,
+    "title": "NM",
+    "sku": "MTGN-CS_020-PM20-220"
+   },
+   {
+    "id": 40153220743355,
+    "title": "SP",
+    "sku": "MTGN-CS_020-PM20-220SP"
+   },
+   {
+    "id": 40153220776123,
+    "title": "MP",
+    "sku": "MTGN-CS_020-PM20-220MP"
+   }
+  ]
+ },
+ "dwell-on-the-past-foil-tor": {
+  "id": 4014960705611,
+  "title": "Dwell on the Past (Foil) (TOR)",
+  "handle": "dwell-on-the-past-foil-tor",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_9765"
+  ],
+  "variants": [
+   {
+    "id": 30121136324683,
+    "title": "NM",
+    "sku": "MTGF-F025-TOR-124"
+   },
+   {
+    "id": 30121136357451,
+    "title": "SP",
+    "sku": "MTGF-F025-TOR-124SP"
+   },
+   {
+    "id": 30121136390219,
+    "title": "MP",
+    "sku": "MTGF-F025-TOR-124MP"
+   },
+   {
+    "id": 47232315949243,
+    "title": "HP",
+    "sku": "MTGF-F025-TOR-124HP"
+   },
+   {
+    "id": 47232316014779,
+    "title": "DMG",
+    "sku": "MTGF-F025-TOR-124DMG"
+   }
+  ]
+ },
+ "flameblade-angel-prerelease-promo-psoi-foil": {
+  "id": 7470502641851,
+  "title": "Flameblade Angel - Prerelease Promo (Foil) (PSOI)",
+  "handle": "flameblade-angel-prerelease-promo-psoi-foil",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_116874"
+  ],
+  "variants": [
+   {
+    "id": 42798635057339,
+    "title": "NM",
+    "sku": "MTGF-F070-PRESOI-157"
+   },
+   {
+    "id": 42798679916731,
+    "title": "SP",
+    "sku": "MTGF-F070-PRESOI-157SP"
+   },
+   {
+    "id": 42798679982267,
+    "title": "MP",
+    "sku": "MTGF-F070-PRESOI-157MP"
+   },
+   {
+    "id": 68501301887163,
+    "title": "HP",
+    "sku": "MTGF-F070-PRESOI-157HP"
+   },
+   {
+    "id": 68501301919931,
+    "title": "DMG",
+    "sku": "MTGF-F070-PRESOI-157DMG"
+   }
+  ]
+ },
+ "davriel-rogue-shadowmage-japanese-alternate-art-foil-war": {
+  "id": 3998777147467,
+  "title": "Davriel, Rogue Shadowmage - Japanese Alternate Art (Foil) (WAR)",
+  "handle": "davriel-rogue-shadowmage-japanese-alternate-art-foil-war",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_189006"
+  ],
+  "variants": [
+   {
+    "id": 29996991217739,
+    "title": "NM",
+    "sku": "MTGF-F081-WAR-083_ALT"
+   },
+   {
+    "id": 29996991152203,
+    "title": "SP",
+    "sku": "MTGF-F081-WAR-083_ALTSP"
+   },
+   {
+    "id": 29996991184971,
+    "title": "MP",
+    "sku": "MTGF-F081-WAR-083_ALTMP"
+   }
+  ]
+ },
+ "void-rend-prerelease-promo-foil-psnc": {
+  "id": 7527437303995,
+  "title": "Void Rend - Prerelease Promo (Foil) (PSNC)",
+  "handle": "void-rend-prerelease-promo-foil-psnc",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_269217"
+  ],
+  "variants": [
+   {
+    "id": 42930881724603,
+    "title": "NM",
+    "sku": "MTGF-F093-PRESNC-230"
+   },
+   {
+    "id": 43048994144443,
+    "title": "SP",
+    "sku": "MTGF-F093-PRESNC-230SP"
+   },
+   {
+    "id": 43048994209979,
+    "title": "MP",
+    "sku": "MTGF-F093-PRESNC-230MP"
+   }
+  ]
+ },
+ "grove-of-the-burnwillows-borderless-poster-galaxy-foil-eos": {
+  "id": 8117089796283,
+  "title": "Grove of the Burnwillows - Borderless Poster (Galaxy Foil) (EOS)",
+  "handle": "grove-of-the-burnwillows-borderless-poster-galaxy-foil-eos",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_643950"
+  ],
+  "variants": [
+   {
+    "id": 46779690746043,
+    "title": "NM",
+    "sku": "MTGF-FSEB_011-EOS-152"
+   },
+   {
+    "id": 46952652996795,
+    "title": "SP",
+    "sku": "MTGF-FSEB_011-EOS-152SP"
+   },
+   {
+    "id": 46952653324475,
+    "title": "MP",
+    "sku": "MTGF-FSEB_011-EOS-152MP"
+   }
+  ]
+ },
+ "steel-leaf-champion-promo-pack-foil-pdom": {
+  "id": 6632813723835,
+  "title": "Steel Leaf Champion - Promo Pack (Foil) (PDOM)",
+  "handle": "steel-leaf-champion-promo-pack-foil-pdom",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_193295"
+  ],
+  "variants": [
+   {
+    "id": 39686670942395,
+    "title": "NM",
+    "sku": "MTGF-F078-PDOM-182"
+   },
+   {
+    "id": 39966458020027,
+    "title": "SP",
+    "sku": "MTGF-F078-PDOM-182SP"
+   },
+   {
+    "id": 39966458347707,
+    "title": "MP",
+    "sku": "MTGF-F078-PDOM-182MP"
+   },
+   {
+    "id": 68501908390075,
+    "title": "HP",
+    "sku": "MTGF-F078-PDOM-182HP"
+   },
+   {
+    "id": 68501908422843,
+    "title": "DMG",
+    "sku": "MTGF-F078-PDOM-182DMG"
+   }
+  ]
+ },
+ "bog-imp-foil-7ed": {
+  "id": 11820895247,
+  "title": "Bog Imp (Foil) (7ED)",
+  "handle": "bog-imp-foil-7ed",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_2837"
+  ],
+  "variants": [
+   {
+    "id": 48028844495,
+    "title": "NM",
+    "sku": "MTGF-FCS_008-7ED-122"
+   },
+   {
+    "id": 31830859087947,
+    "title": "SP",
+    "sku": "MTGF-FCS_008-7ED-122SP"
+   },
+   {
+    "id": 31830859120715,
+    "title": "MP",
+    "sku": "MTGF-FCS_008-7ED-122MP"
+   },
+   {
+    "id": 47611794620603,
+    "title": "HP",
+    "sku": "MTGF-FCS_008-7ED-122HP"
+   },
+   {
+    "id": 47611794751675,
+    "title": "DMG",
+    "sku": "MTGF-FCS_008-7ED-122DMG"
+   }
+  ]
+ },
+ "mudhole-foil-ody": {
+  "id": 4007081902155,
+  "title": "Mudhole (Foil) (ODY)",
+  "handle": "mudhole-foil-ody",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_9483"
+  ],
+  "variants": [
+   {
+    "id": 30061052592203,
+    "title": "NM",
+    "sku": "MTGF-F024-ODY-208"
+   },
+   {
+    "id": 30061052624971,
+    "title": "SP",
+    "sku": "MTGF-F024-ODY-208SP"
+   },
+   {
+    "id": 30061052657739,
+    "title": "MP",
+    "sku": "MTGF-F024-ODY-208MP"
+   },
+   {
+    "id": 47232219381947,
+    "title": "HP",
+    "sku": "MTGF-F024-ODY-208HP"
+   },
+   {
+    "id": 47232219414715,
+    "title": "DMG",
+    "sku": "MTGF-F024-ODY-208DMG"
+   }
+  ]
+ },
+ "troublesome-spirit-foil-pcy": {
+  "id": 3921785880651,
+  "title": "Troublesome Spirit (Foil) (PCY)",
+  "handle": "troublesome-spirit-foil-pcy",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_7390"
+  ],
+  "variants": [
+   {
+    "id": 29363189383243,
+    "title": "NM",
+    "sku": "MTGF-F020-PCY-052"
+   },
+   {
+    "id": 29363189416011,
+    "title": "SP",
+    "sku": "MTGF-F020-PCY-052SP"
+   },
+   {
+    "id": 29363189448779,
+    "title": "MP",
+    "sku": "MTGF-F020-PCY-052MP"
+   },
+   {
+    "id": 46242218672315,
+    "title": "HP",
+    "sku": "MTGF-F020-PCY-052HP"
+   },
+   {
+    "id": 46242218705083,
+    "title": "DMG",
+    "sku": "MTGF-F020-PCY-052DMG"
+   }
+  ]
+ },
+ "lord-of-the-forsaken-prerelease-promo-pmid-foil": {
+  "id": 7181848510651,
+  "title": "Lord of the Forsaken - Prerelease Promo (Foil) (PMID)",
+  "handle": "lord-of-the-forsaken-prerelease-promo-pmid-foil",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_249474"
+  ],
+  "variants": [
+   {
+    "id": 41918898471099,
+    "title": "NM",
+    "sku": "MTGF-F090-PREMID-110"
+   },
+   {
+    "id": 42397152346299,
+    "title": "SP",
+    "sku": "MTGF-F090-PREMID-110SP"
+   },
+   {
+    "id": 42397152379067,
+    "title": "MP",
+    "sku": "MTGF-F090-PREMID-110MP"
+   }
+  ]
+ },
+ "rattlechains-prerelease-promo-psoi-foil": {
+  "id": 7470500872379,
+  "title": "Rattlechains - Prerelease Promo (Foil) (PSOI)",
+  "handle": "rattlechains-prerelease-promo-psoi-foil",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_116896"
+  ],
+  "variants": [
+   {
+    "id": 42798630305979,
+    "title": "NM",
+    "sku": "MTGF-F070-PRESOI-081"
+   },
+   {
+    "id": 42798683750587,
+    "title": "SP",
+    "sku": "MTGF-F070-PRESOI-081SP"
+   },
+   {
+    "id": 42798683816123,
+    "title": "MP",
+    "sku": "MTGF-F070-PRESOI-081MP"
+   },
+   {
+    "id": 68501300445371,
+    "title": "HP",
+    "sku": "MTGF-F070-PRESOI-081HP"
+   },
+   {
+    "id": 68501300478139,
+    "title": "DMG",
+    "sku": "MTGF-F070-PRESOI-081DMG"
+   }
+  ]
+ },
+ "giant-tortoise-light-arn": {
+  "id": 1335396892747,
+  "title": "Giant Tortoise (light) (ARN)",
+  "handle": "giant-tortoise-light-arn",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_18147"
+  ],
+  "variants": [
+   {
+    "id": 12280215568459,
+    "title": "NM",
+    "sku": "MTGN-001-ARN-015L"
+   },
+   {
+    "id": 12280215601227,
+    "title": "SP",
+    "sku": "MTGN-001-ARN-015LSP"
+   },
+   {
+    "id": 12280215633995,
+    "title": "MP",
+    "sku": "MTGN-001-ARN-015LMP"
+   },
+   {
+    "id": 43209016246459,
+    "title": "HP",
+    "sku": "MTGN-001-ARN-015LHP"
+   },
+   {
+    "id": 43209016279227,
+    "title": "DMG",
+    "sku": "MTGN-001-ARN-015LDMG"
+   }
+  ]
+ },
+ "tormods-crypt-timeshifted-foil-tsp": {
+  "id": 11830265871,
+  "title": "Tormod's Crypt - Timeshifted (Foil) (TSB)",
+  "handle": "tormods-crypt-timeshifted-foil-tsp",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_14656"
+  ],
+  "variants": [
+   {
+    "id": 48068480463,
+    "title": "NM",
+    "sku": "MTGF-F040-TSB-115"
+   },
+   {
+    "id": 1113507889167,
+    "title": "SP",
+    "sku": "MTGF-F040-TSB-115SP"
+   },
+   {
+    "id": 1113436880911,
+    "title": "MP",
+    "sku": "MTGF-F040-TSB-115MP"
+   },
+   {
+    "id": 47764986429627,
+    "title": "HP",
+    "sku": "MTGF-F040-TSB-115HP"
+   },
+   {
+    "id": 47764986462395,
+    "title": "DMG",
+    "sku": "MTGF-F040-TSB-115DMG"
+   }
+  ]
+ },
+ "tireless-tribe-foil-ody": {
+  "id": 4007048020043,
+  "title": "Tireless Tribe (Foil) (ODY)",
+  "handle": "tireless-tribe-foil-ody",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_9331"
+  ],
+  "variants": [
+   {
+    "id": 30060943736907,
+    "title": "NM",
+    "sku": "MTGF-F024-ODY-056"
+   },
+   {
+    "id": 30060943769675,
+    "title": "SP",
+    "sku": "MTGF-F024-ODY-056SP"
+   },
+   {
+    "id": 30060943802443,
+    "title": "MP",
+    "sku": "MTGF-F024-ODY-056MP"
+   },
+   {
+    "id": 47232118882491,
+    "title": "HP",
+    "sku": "MTGF-F024-ODY-056HP"
+   },
+   {
+    "id": 47232119210171,
+    "title": "DMG",
+    "sku": "MTGF-F024-ODY-056DMG"
+   }
+  ]
+ },
+ "armadillo-cloak-foil-inv": {
+  "id": 3928359469131,
+  "title": "Armadillo Cloak (Foil) (INV)",
+  "handle": "armadillo-cloak-foil-inv",
+  "type": "Magic: The Gathering Singles",
+  "tags": [
+   "TCG_7421"
+  ],
+  "variants": [
+   {
+    "id": 29411257155659,
+    "title": "NM",
+    "sku": "MTGF-F021-INV-229"
+   },
+   {
+    "id": 29411257188427,
+    "title": "SP",
+    "sku": "MTGF-F021-INV-229SP"
+   },
+   {
+    "id": 29411257221195,
+    "title": "MP",
+    "sku": "MTGF-F021-INV-229MP"
+   },
+   {
+    "id": 47228808036539,
+    "title": "HP",
+    "sku": "MTGF-F021-INV-229HP"
+   },
+   {
+    "id": 47228808069307,
+    "title": "DMG",
+    "sku": "MTGF-F021-INV-229DMG"
+   }
+  ]
+ }
+}

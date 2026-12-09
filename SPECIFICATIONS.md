@@ -24,6 +24,7 @@ upload. There is no build step: the repository's root is the extension.
 | MVP Sports and Games | `go.mvpsportsandgames.com` | MVP | `MVPB` | [`sites/mvp`](sites/mvp/SPECIFICATIONS.md) |
 | MTGMintCard | `www.mtgmintcard.com` | MMC | `MMCB` | [`sites/mtgmintcard`](sites/mtgmintcard/SPECIFICATIONS.md) |
 | ABU Games | `abugames.com` | ABU | `ABUB` | [`sites/abugames`](sites/abugames/SPECIFICATIONS.md) |
+| 401 Games | `store.401games.ca` | 401 | `G4B` | [`sites/games401`](sites/games401/SPECIFICATIONS.md) |
 
 | | Order history | One order | Carts and lists |
 |---|---|---|---|
@@ -39,6 +40,7 @@ upload. There is no build step: the repository's root is the extension.
 | MVP Sports and Games | orders | its Magic sealed products: CSV, Send to BAN | |
 | MTGMintCard | purchases and buylist sales in one list, each opened | a purchase or a sale: CSV, Send to BAN | the cart: CSV, Send to BAN |
 | ABU Games | orders and buylist orders, each list page by page | | |
+| 401 Games | the account page's orders, page by page | an order's cards, from its own buttons: CSV, Send to BAN | |
 
 ## 2. What it asks for
 
@@ -62,8 +64,8 @@ Storefront API (`journey-s-end-cafe.myshopify.com`) with no cookie and no
 token, Game Nerdz's order and cart, whose products are asked of StorePass
 (`store.storepass.com`), the catalogue the store's own product pages are drawn
 from, with no cookie and no token, and two public files read without it:
-Card Kingdom's price list and the exchange rates Cardmarket's and Hareruya's
-prices are converted by. Nothing is posted to mtgban from
+Card Kingdom's price list and the exchange rates Cardmarket's, Hareruya's and
+401 Games' prices are converted by. Nothing is posted to mtgban from
 here (section 7).
 Four things change something at a store, each on a click: *Update price* on
 Card Kingdom's sell cart, the order range TCGplayer keeps in its session, put
@@ -112,7 +114,8 @@ same range holds other orders tomorrow. The stems are
 `cm-purchases-<status>`, `ck-purchases` and `ck-sales`, `tcg-orders`,
 `mp-orders`, `scg-orders` and `scg-sales`, `hareruya-orders`,
 `cardtrader-orders`, `journeysend-orders`, `gamenerdz-orders`,
-`mvp-orders`, `mintcard-orders`, and `abu-orders` and `abu-buylist`.
+`mvp-orders`, `mintcard-orders`, `abu-orders` and `abu-buylist`, and
+`401games-orders`.
 
 A walk that misses a page, or sees the list change so that it cannot vouch
 for it, writes nothing. Whether one order that cannot be read is left out and
@@ -155,7 +158,7 @@ so a store's origin has to be listed there for its Send to BAN to work.
 
 Each game has its own deployment (`core/handoff.js`, `HOSTS`); Magic's is
 `mtgban.com`. Cardmarket sends every game it and BAN share; ABU Games, whose
-lists show no cards, sends nothing; the other ten send Magic alone.
+lists show no cards, sends nothing; the other eleven send Magic alone.
 
 **By message**, every store but ManaPool. The click opens the tab, with
 nothing asynchronous in front of it. The page says it is listening, and the
