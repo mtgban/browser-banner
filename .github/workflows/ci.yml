@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [cardmarket, cardkingdom, tcgplayer, manapool, starcitygames, hareruya, cardtrader, journeysend, gamenerdz, mvp, mtgmintcard, abugames]
+        site: [cardmarket, cardkingdom, tcgplayer, manapool, starcitygames, hareruya, cardtrader, journeysend, gamenerdz, mvp, mtgmintcard, abugames, games401]
     steps:
       - uses: actions/checkout@v7
 

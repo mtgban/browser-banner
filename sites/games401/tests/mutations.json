@@ -1,0 +1,177 @@
+[
+  {
+    "guard": "an order with no number in the store's shape is unreadable",
+    "file": "src/read.js",
+    "find": "!/^401-\\d+$/.test(number) || !date",
+    "replace": "!date",
+    "expectFailing": "counts an order whose number, date or count does not read"
+  },
+  {
+    "guard": "a date past its month is refused",
+    "file": "src/read.js",
+    "find": "Number(m[2]) > BAN.daysIn(Number(m[3]), month)",
+    "replace": "Number(m[2]) > 31",
+    "expectFailing": "is refused past its month, or written another way"
+  },
+  {
+    "guard": "a line whose count is not a positive number is unreadable",
+    "file": "src/read.js",
+    "find": "!/^[1-9]\\d*$/.test(count)",
+    "replace": "!/^\\d+$/.test(count)",
+    "expectFailing": "counts a line whose variant, product, count or price does not read"
+  },
+  {
+    "guard": "a line with no product link is unreadable",
+    "file": "src/read.js",
+    "find": "!/^\\d+$/.test(variant) || !handle || !title",
+    "replace": "!/^\\d+$/.test(variant) || !title",
+    "expectFailing": "counts a line whose variant, product, count or price does not read"
+  },
+  {
+    "guard": "an amount under a label not known, or twice, is not named",
+    "file": "src/read.js",
+    "find": "if (!key || amount === null || order[key] !== null) {",
+    "replace": "if (amount === null) {",
+    "expectFailing": "is not named where an amount carries a label it does not know, or one twice"
+  },
+  {
+    "guard": "the list's placeholder is no order",
+    "file": "src/read.js",
+    "find": ".flits-order-card:not(.flits-skeleton-order-card)",
+    "replace": ".flits-order-card",
+    "expectFailing": "leaves out the placeholder the account page draws while it loads"
+  },
+  {
+    "guard": "a page that is not the list is refused",
+    "file": "src/read.js",
+    "find": "if (!box) {\n      throw new Error(G4B.NO_LIST);\n    }",
+    "replace": "if (!box) {\n      return { orders: [], unreadable: 0 };\n    }",
+    "expectFailing": "is refused where it is not the list"
+  },
+  {
+    "guard": "a page answered from the sign-in page is a signed-out visitor",
+    "file": "src/read.js",
+    "find": "throw new Error(G4B.SIGNED_OUT);",
+    "replace": "",
+    "expectFailing": "says so where the store has signed the visitor out"
+  },
+  {
+    "guard": "an order's lines must count its items",
+    "file": "src/read.js",
+    "find": "order.named && copies === order.items &&",
+    "replace": "order.named &&",
+    "expectFailing": "does not read whole with a line missing or unread, a count or subtotal off, or an amount not named"
+  },
+  {
+    "guard": "an order's lines must come to its subtotal",
+    "file": "src/read.js",
+    "find": "order.subtotal !== null && G4B.listed(order) === order.subtotal",
+    "replace": "order.subtotal !== null",
+    "expectFailing": "does not read whole with a line missing or unread, a count or subtotal off, or an amount not named"
+  },
+  {
+    "guard": "an unread line refuses the order",
+    "file": "src/read.js",
+    "find": "return !order.unreadable && order.named",
+    "replace": "return order.named",
+    "expectFailing": "does not read whole with a line missing or unread, a count or subtotal off, or an amount not named"
+  },
+  {
+    "guard": "another product type is no single",
+    "file": "src/split.js",
+    "find": "if (record.type !== G4B.MAGIC) {\n      return { left: \"other\" };\n    }",
+    "replace": "",
+    "expectFailing": "is another game's product"
+  },
+  {
+    "guard": "a grade not known is unreadable",
+    "file": "src/split.js",
+    "find": "if (!grade || rest.slice",
+    "replace": "if (rest.slice",
+    "expectFailing": "is a variant the product does not hold, a grade not known, or a SKU whose suffix is not its grade"
+  },
+  {
+    "guard": "a SKU must close on its variant's grade",
+    "file": "src/split.js",
+    "find": "rest.slice(rest.length - suffix.length) !== suffix",
+    "replace": "false",
+    "expectFailing": "is a variant the product does not hold, a grade not known, or a SKU whose suffix is not its grade"
+  },
+  {
+    "guard": "a number in no known shape is unreadable",
+    "file": "src/split.js",
+    "find": "!/^[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*$/.test(number) || !name",
+    "replace": "!name",
+    "expectFailing": "is a variant the product does not hold, a grade not known, or a SKU whose suffix is not its grade"
+  },
+  {
+    "guard": "two TCG tags give no id",
+    "file": "src/split.js",
+    "find": "return ids.length === 1 ? ids[0].slice(4) : \"\";",
+    "replace": "return ids.length ? ids[0].slice(4) : \"\";",
+    "expectFailing": "has no TCGplayer id without one tag, or with two"
+  },
+  {
+    "guard": "an English language tag is no language",
+    "file": "src/split.js",
+    "find": "if (m && LANGUAGES.indexOf(m[1]) >= 0) {",
+    "replace": "if (m) {",
+    "expectFailing": "takes its language from a tag where the title names none"
+  },
+  {
+    "guard": "a rate that is not a positive number is none",
+    "file": "src/rates.js",
+    "find": "typeof quoted === \"number\" && isFinite(quoted) && quoted > 0 ? quoted : null",
+    "replace": "quoted",
+    "expectFailing": "takes the feed's rate only as a positive number"
+  },
+  {
+    "guard": "the history refuses a list that repeats an order",
+    "file": "src/accountpanel.js",
+    "find": "if (seen[order.number]) {\n              throw new Error(G4B.REPEATED);\n            }",
+    "replace": "",
+    "expectFailing": "saves nothing where the list repeats an order"
+  },
+  {
+    "guard": "the history refuses a list not newest first",
+    "file": "src/accountpanel.js",
+    "find": "if (last && day(order.date) > day(last)) {\n              throw new Error(G4B.NOT_NEWEST);\n            }",
+    "replace": "",
+    "expectFailing": "saves nothing where the list is not newest first"
+  },
+  {
+    "guard": "the history stops at the first order older than the range",
+    "file": "src/accountpanel.js",
+    "find": "if (BAN.before(order.date, c, since)) {\n          return true;\n        }",
+    "replace": "",
+    "expectFailing": "keeps the last days' orders and stops at the first older"
+  },
+  {
+    "guard": "an order whose amounts do not read is left out of the history",
+    "file": "src/history.js",
+    "find": "if (!order.named || order.subtotal === null",
+    "replace": "if (order.subtotal === null",
+    "expectFailing": "leaves out an order whose amounts do not read, and says how many"
+  },
+  {
+    "guard": "an order that does not read whole gives no cards",
+    "file": "src/accountpanel.js",
+    "find": "if (!G4B.whole(found)) {\n                throw new Error(G4B.SHORT);\n              }",
+    "replace": "",
+    "expectFailing": "is refused, saving nothing, where the lines do not come to the subtotal"
+  },
+  {
+    "guard": "the page's copies of its cards get no buttons",
+    "file": "src/accountpanel.js",
+    "find": " || card.closest(\".flits-hidden-divs\")",
+    "replace": "",
+    "expectFailing": "are not on the copies the account page keeps to draw from"
+  },
+  {
+    "guard": "a card's buttons are added once",
+    "file": "src/accountpanel.js",
+    "find": " || group.querySelector(\".ban-order\")",
+    "replace": "",
+    "expectFailing": "come back when the account page draws its orders again, once each"
+  }
+]
