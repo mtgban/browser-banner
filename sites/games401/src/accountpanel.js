@@ -1,4 +1,4 @@
-// The account page's panel (SPECIFICATIONS.md, sections 4 and 6): a range
+// The account page's panel (SPECIFICATIONS.md, sections 4 and 7): a range
 // and Download CSV for the order history, and on each order the account page
 // draws, Send to BAN and CSV for its cards. Both read the order list as the
 // server sends it, a page at a time, PACE apart, newest first.

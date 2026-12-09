@@ -126,6 +126,27 @@
     "expectFailing": "takes the feed's rate only as a positive number"
   },
   {
+    "guard": "a cart in another currency is refused",
+    "file": "src/cart.js",
+    "find": "if (cart.currency !== \"CAD\") {\n      throw new Error(G4B.NOT_CAD);\n    }",
+    "replace": "",
+    "expectFailing": "are refused in another currency"
+  },
+  {
+    "guard": "a cart line whose price is not whole cents is unreadable",
+    "file": "src/cart.js",
+    "find": "|| !count(i.final_price)",
+    "replace": "",
+    "expectFailing": "count a line without a product, variant, count or price"
+  },
+  {
+    "guard": "a cart that does not say it has no whole-cart discount is taken to have one",
+    "file": "src/cart.js",
+    "find": "!Array.isArray(whole) || whole.length > 0",
+    "replace": "Array.isArray(whole) && whole.length > 0",
+    "expectFailing": "is assumed where the cart does not say"
+  },
+  {
     "guard": "the history refuses a list that repeats an order",
     "file": "src/accountpanel.js",
     "find": "if (seen[order.number]) {\n              throw new Error(G4B.REPEATED);\n            }",
@@ -173,5 +194,12 @@
     "find": " || group.querySelector(\".ban-order\")",
     "replace": "",
     "expectFailing": "come back when the account page draws its orders again, once each"
+  },
+  {
+    "guard": "a whole-cart discount leaves the cart's prices empty",
+    "file": "src/cartpanel.js",
+    "find": "cart.discounted ? null : rate",
+    "replace": "rate",
+    "expectFailing": "leaves every price empty, and says why"
   }
 ]

@@ -1,6 +1,6 @@
-// The cards of an order (SPECIFICATIONS.md, section 3): one line per Magic
-// single, split from its product, priced in US dollars at the day's rate
-// beside what it cost in Canadian dollars.
+// The cards of an order or of the cart (SPECIFICATIONS.md, section 3): one
+// line per Magic single, split from its product, priced in US dollars at
+// the day's rate beside what it cost in Canadian dollars.
 
 globalThis.G4B = globalThis.G4B || {};
 

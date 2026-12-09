@@ -1,7 +1,7 @@
 // Cuts tests/fixtures/ from saved answers, locally only:
 //
 //   bun sites/games401/scripts/cut-fixtures.mjs list:<orders.html> \
-//     products:<a.json>,<b.json>,...
+//     products:<a.json>,<b.json>,... cart:<cart.json>
 //
 // A products file is one product's answer, or several by handle.
 // scripts/cut.js says what each keeps.
@@ -22,5 +22,7 @@ for (const arg of process.argv.slice(2)) {
       return got.variants ? [got] : Object.values(got);
     });
     write("products.json", cut.products(answers));
+  } else if (kind === "cart") {
+    write("cart.json", cut.cart(json(path)));
   }
 }

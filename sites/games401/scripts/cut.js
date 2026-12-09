@@ -2,7 +2,8 @@
 // order list page keeps each order's date, labels, lines and amounts, the
 // order renumbered into a made-up range, and nothing of the account (the
 // addresses, the store's own order and customer ids, the tracking link). A
-// product keeps its title, type, tags of an id or a language, and variants.
+// product keeps its title, type, tags of an id or a language, and variants;
+// the cart, its currency and lines.
 
 globalThis.CUT = (function () {
   "use strict";
@@ -92,6 +93,25 @@ globalThis.CUT = (function () {
     return JSON.stringify(out, null, 1) + "\n";
   }
 
+  // cart cuts the cart's answer.
+  function cart(c) {
+    return JSON.stringify({
+      currency: c.currency,
+      item_count: c.item_count,
+      cart_level_discount_applications: c.cart_level_discount_applications,
+      items: c.items.map(function (i) {
+        return {
+          handle: i.handle,
+          variant_id: i.variant_id,
+          product_title: i.product_title,
+          variant_title: i.variant_title,
+          product_type: i.product_type,
+          quantity: i.quantity,
+          final_price: i.final_price,
+        };
+      }),
+    }, null, 1) + "\n";
+  }
 
-  return { number: number, list: list, products: products };
+  return { number: number, list: list, products: products, cart: cart };
 })();

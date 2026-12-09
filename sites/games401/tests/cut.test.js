@@ -17,3 +17,7 @@ test("the order list, cut again, is the list", () => {
 test("the products, cut again, are the products", () => {
   expect(cut.products(Object.values(JSON.parse(text("products.json"))))).toBe(text("products.json"));
 });
+
+test("the cart, cut again, is the cart", () => {
+  expect(cut.cart(JSON.parse(text("cart.json")))).toBe(text("cart.json"));
+});

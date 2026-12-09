@@ -1,9 +1,9 @@
 // Stands 401 Games' content script up the way the browser does: one window
 // at a store page, the manifest's scripts in order, evaluated in that window.
 // On the account page the orders are drawn as the account page draws them,
-// from the list's first page. The list's pages, the products and the
-// exchange rate are served from the fixtures; everything else that leaves
-// the page is recorded.
+// from the list's first page. The list's pages, the products, the cart and
+// the exchange rate are served from the fixtures; everything else that
+// leaves the page is recorded.
 
 import { Window } from "happy-dom";
 import { readFileSync } from "fs";
@@ -24,6 +24,7 @@ function source(name) {
 
 export const ORDERS = text("orders-1.html");
 export const PRODUCTS = JSON.parse(text("products.json"));
+export const CART = JSON.parse(text("cart.json"));
 export const EMPTY = '<div class="flits-desktop-content">\n<div class="flits-order-list">\n</div>\n</div>\n';
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -70,10 +71,11 @@ function answer(status, body, url) {
 }
 
 // mount opens path. pages are the order list's pages in order, a page past
-// them empty; products the products by handle, one missing a 404; rate
-// Canadian dollars per US dollar, or null for a feed that fails. On the account page drawn is the list page whose orders
+// them empty; products the products by handle, one missing a 404; cart what
+// the cart endpoint answers; rate Canadian dollars per US dollar, or null for
+// a feed that fails. On the account page drawn is the list page whose orders
 // the page shows. answer(url), when given, answers instead where it answers.
-export function mount({ path = "/account", pages = [ORDERS, EMPTY], products = PRODUCTS, rate = 1.4, drawn = pages[0], answer: own, blockPopups } = {}) {
+export function mount({ path = "/account", pages = [ORDERS, EMPTY], products = PRODUCTS, cart = CART, rate = 1.4, drawn = pages[0], answer: own, blockPopups } = {}) {
   const window = new Window({ url: SITE + path, settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true } });
   const time = clock(window);
   const asked = [];
@@ -97,6 +99,9 @@ export function mount({ path = "/account", pages = [ORDERS, EMPTY], products = P
     const product = /^\/products\/([a-z0-9-]+)\.js$/.exec(u.pathname);
     if (product) {
       return products[product[1]] ? answer(200, products[product[1]], SITE + s) : answer(404, "", SITE + s);
+    }
+    if (u.pathname === "/cart.js") {
+      return answer(200, cart, SITE + s);
     }
     return answer(404, "", SITE + s);
   };

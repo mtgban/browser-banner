@@ -1,6 +1,6 @@
-// The products an order's lines are (SPECIFICATIONS.md, section 3): each
-// product's own data, /products/<handle>.js, which the store answers anyone,
-// asked one product at a time, PACE apart.
+// The products an order's or the cart's lines are (SPECIFICATIONS.md,
+// section 3): each product's own data, /products/<handle>.js, which the
+// store answers anyone, asked one product at a time, PACE apart.
 
 globalThis.G4B = globalThis.G4B || {};
 

@@ -1,6 +1,6 @@
-// What Send to BAN and CSV do, for an order (SPECIFICATIONS.md, section 6):
-// read the lines on the click, then save them or hand them to mtgban's
-// upload, the panel saying how it went.
+// What Send to BAN and CSV do, for an order or the cart (SPECIFICATIONS.md,
+// section 7): read the lines on the click, then save them or hand them to
+// mtgban's upload, the panel saying how it went.
 
 globalThis.G4B = globalThis.G4B || {};
 
@@ -38,7 +38,7 @@ globalThis.G4B = globalThis.G4B || {};
 
   // cardActions answers with what a panel's Send to BAN and CSV do, each
   // given o: read(alive), answering what G4B.cardLines does, or null once
-  // alive() is false; file(), the CSV's name; what, as "order"; and
+  // alive() is false; file(), the CSV's name; what, "order" or "cart"; and
   // none, said where no line is kept. One runs at a time.
   G4B.cardActions = function (panel) {
     var run = null;

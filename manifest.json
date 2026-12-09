@@ -612,7 +612,8 @@
     },
     {
       "matches": [
-        "https://store.401games.ca/account*"
+        "https://store.401games.ca/account*",
+        "https://store.401games.ca/cart*"
       ],
       "js": [
         "core/net.js",
@@ -627,10 +628,12 @@
         "sites/games401/src/split.js",
         "sites/games401/src/order.js",
         "sites/games401/src/history.js",
+        "sites/games401/src/cart.js",
         "core/handoff.js",
         "sites/games401/src/handoff.js",
         "sites/games401/src/listpanel.js",
         "sites/games401/src/accountpanel.js",
+        "sites/games401/src/cartpanel.js",
         "sites/games401/src/page.js"
       ],
       "css": [
