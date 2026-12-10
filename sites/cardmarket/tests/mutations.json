@@ -380,28 +380,28 @@
   {
     "guard": "rows are spent only once a tab takes them",
     "file": "src/content.js",
-    "find": "      use(panel);\n      handOff(panel, Promise.resolve(armed));",
-    "replace": "      var held = armed;\n      disarm(panel);\n      handOff(panel, Promise.resolve(held));",
+    "find": "      state.unused = false;\n      handOff(Promise.resolve(state.armed));",
+    "replace": "      var held = state.armed;\n      disarm();\n      handOff(Promise.resolve(held));",
     "expectFailing": "keeps the rows, and the pulse, in hand"
   },
   {
     "guard": "an abandoned read says nothing",
     "file": "src/content.js",
-    "find": "return mine !== generation;",
+    "find": "return mine !== state.generation;",
     "replace": "return false;",
     "expectFailing": "it stops a read and puts the panel back"
   },
   {
     "guard": "Escape does nothing with nothing to stop",
     "file": "src/content.js",
-    "find": "if (!panel.classList.contains(\"ban-busy\") && !armed) {",
+    "find": "if (!state.busy && !state.armed) {",
     "replace": "if (false) {",
     "expectFailing": "it is inert when there is nothing of ours to stop"
   },
   {
     "guard": "the page is held only while something would be lost",
     "file": "src/content.js",
-    "find": "if (unused || panel.classList.contains(\"ban-busy\")) {",
+    "find": "if (state.unused || state.busy) {",
     "replace": "if (true) {",
     "expectFailing": "but not once READY has used them"
   },
@@ -415,28 +415,28 @@
   {
     "guard": "a signed-out heading is not a control",
     "file": "src/content.js",
-    "find": "    if (!locked) {\n      ui.jump(",
+    "find": "    if (!state.locked) {\n      ui.jump(",
     "replace": "    if (true) {\n      ui.jump(",
     "expectFailing": "and the heading stops being a control"
   },
   {
     "guard": "a signed-out page opens on this page only",
     "file": "src/content.js",
-    "find": "scope = hereScope();",
-    "replace": "scope = 0;",
+    "find": "scope: locked ? hereScope() : 0,",
+    "replace": "scope: 0,",
     "expectFailing": "the whole list is not on offer"
   },
   {
     "guard": "the heading does not switch scope mid-read",
     "file": "src/content.js",
-    "find": "        if (panel.classList.contains(\"ban-busy\")) {\n          return;\n        }\n        scope = ",
-    "replace": "        if (false) {\n          return;\n        }\n        scope = ",
+    "find": "        if (state.busy) {\n          return;\n        }\n        state.scope = ",
+    "replace": "        if (false) {\n          return;\n        }\n        state.scope = ",
     "expectFailing": "and clicking it mid-read neither switches scope nor writes over the count"
   },
   {
     "guard": "a changed table drops the rows in hand",
     "file": "src/content.js",
-    "find": "if (tableState() === shown) {",
+    "find": "if (tableState() === state.shown) {",
     "replace": "if (true) {",
     "expectFailing": "rows in hand are dropped when the same-sized table changes under them"
   },
@@ -457,8 +457,8 @@
   {
     "guard": "a read never arms a send button that is not there",
     "file": "src/content.js",
-    "find": "if (send && sendable()) {",
-    "replace": "if (send) {",
+    "find": "return !!state.armed && sendable();",
+    "replace": "return !!state.armed;",
     "expectFailing": "and a read there never arms the button that is not on the panel"
   },
   {
@@ -471,14 +471,14 @@
   {
     "guard": "a hover pulses only a button with rows behind it",
     "file": "src/content.js",
-    "find": "if (panel.classList.contains(\"ban-armed\") && !calledBy) {",
-    "replace": "if (!calledBy) {",
+    "find": "if (ready() && !state.calledBy) {",
+    "replace": "if (!state.calledBy) {",
     "expectFailing": "and a hover does nothing to a button with nothing to send"
   },
   {
     "guard": "losing focus stops only a pulse the cursor started",
     "file": "src/content.js",
-    "find": "if (calledBy === \"hover\") {",
+    "find": "if (state.calledBy === \"hover\") {",
     "replace": "if (true) {",
     "expectFailing": "while a Send read's pulse outlasts the page losing focus"
   },

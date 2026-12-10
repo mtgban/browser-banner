@@ -59,7 +59,7 @@ describe("handing the rows over", () => {
     // seconds a click stays live, so the tab opens on that click and the
     // rows follow it.
     const sendToBan = body("sendToBan");
-    const branch = sendToBan.slice(sendToBan.indexOf("if (hereOnly())"));
+    const branch = sendToBan.slice(sendToBan.indexOf("if (SCOPES[state.scope].here)"));
     expect(branch.slice(0, branch.indexOf("\n    }"))).toContain("handOff(");
   });
 
@@ -67,15 +67,15 @@ describe("handing the rows over", () => {
     // Thirteen pages already outlives the click and a hundred takes
     // minutes, so this path arms the button instead of opening anything.
     const sendToBan = body("sendToBan");
-    const tail = sendToBan.slice(sendToBan.lastIndexOf("read(panel)"));
-    expect(tail).toContain("arm(panel,");
+    const tail = sendToBan.slice(sendToBan.lastIndexOf("read()"));
+    expect(tail).toContain("arm(done,");
     expect(tail).not.toContain("handOff(");
   });
 
   test("rows already in hand skip straight to the window", () => {
     const sendToBan = body("sendToBan");
-    expect(sendToBan.indexOf("if (armed)")).toBeLessThan(
-      sendToBan.indexOf("if (hereOnly())")
+    expect(sendToBan.indexOf("if (state.armed)")).toBeLessThan(
+      sendToBan.indexOf("if (SCOPES[state.scope].here)")
     );
   });
 
@@ -99,23 +99,25 @@ describe("rows in hand", () => {
     // Rows read before that no longer describe what is on offer.
     const install = body("install");
     expect(install).toContain("MutationObserver");
-    expect(install).toContain("disarm(panel)");
+    expect(install).toContain("disarm()");
   });
 
   test("they are dropped when the scope changes", () => {
     // Rows read for the whole list are not the rows being asked for once
     // the heading says this page, and the other way round.
     const build = body("build");
-    expect(build).toContain("scope = (scope + 1)");
-    expect(build).toContain("disarm(panel)");
+    expect(build).toContain("state.scope = (state.scope + 1)");
+    expect(build).toContain("disarm()");
   });
 
   test("they are spent only once they have landed", () => {
     // A tab that never answered is worth another click, not another
     // hundred pages.
     const handOff = body("handOff");
-    expect(handOff.indexOf("postMessage")).toBeLessThan(
-      handOff.indexOf("disarm(panel)")
+    const refused = handOff.indexOf("if (said) {");
+    expect(refused).toBeGreaterThan(-1);
+    expect(handOff.indexOf("disarm()")).toBeGreaterThan(
+      handOff.indexOf("return;", refused)
     );
   });
 });
@@ -134,7 +136,7 @@ describe("staying put while it reads", () => {
     // A beforeunload listener left attached keeps the page out of the
     // browser's back/forward cache for as long as the tab lives, which
     // would be this extension slowing down every Cardmarket page.
-    for (const name of ["install", "build", "handOff", "sendToBan", "busy", "arm", "disarm"]) {
+    for (const name of ["install", "build", "handOff", "sendToBan", "busy", "arm", "disarm", "render"]) {
       expect(body(name)).not.toContain("beforeunload");
     }
   });
@@ -145,9 +147,9 @@ describe("stopping", () => {
     // A read stopped part way is not a shorter export. Keeping its rows
     // would be offering a fraction of a collection as the collection.
     const stop = body("stopReading");
-    expect(stop).toContain("generation++");
-    expect(stop).toContain("busy(panel, false)");
-    expect(stop).toContain("disarm(panel)");
+    expect(stop).toContain("state.generation++");
+    expect(stop).toContain("state.busy = false");
+    expect(stop).toContain("disarm()");
   });
 
   test("it is inert unless there is something of ours to stop", () => {
@@ -155,8 +157,8 @@ describe("stopping", () => {
     // else's page does not get to swallow it.
     const install = body("install");
     const handler = install.slice(install.indexOf('event.key !== "Escape"'));
-    expect(handler).toContain("ban-busy");
-    expect(handler).toContain("armed");
+    expect(handler).toContain("state.busy");
+    expect(handler).toContain("state.armed");
     expect(handler).not.toContain("preventDefault");
   });
 
@@ -164,8 +166,8 @@ describe("stopping", () => {
     // The stopped read resolves after the next one has started, and
     // busy(false) from the old one would strand the new one.
     const read = body("read");
-    expect(read).toContain("mine !== generation");
-    expect(read.indexOf("stale()")).toBeLessThan(read.indexOf("busy(panel, false)"));
+    expect(read).toContain("mine !== state.generation");
+    expect(read.indexOf("stale()")).toBeLessThan(read.indexOf("busy(false)"));
   });
 });
 
@@ -184,8 +186,9 @@ describe("the panel does not move", () => {
     // Giving it a line of its own means keeping that line empty the rest
     // of the time, since one that came and went would move the buttons.
     // The heading is free at exactly the moment the count needs it.
-    expect(body("counting")).toContain("ui.word(");
-    expect(body("say")).toContain("recap(panel, message)");
+    expect(body("render")).toContain("ui.word(heading())");
+    expect(body("heading")).toContain("state.progress");
+    expect(body("say")).toContain("state.recap = message");
   });
 
   test("the spinner sits on the heading's line without growing it", () => {
