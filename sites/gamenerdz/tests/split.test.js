@@ -4,7 +4,7 @@ import { test, expect, describe } from "bun:test";
 import { mount } from "./panel.js";
 
 const { GNB } = mount();
-const split = (t) => GNB.split(t);
+const split = (t, sku) => GNB.split(t, sku);
 
 describe("a title", () => {
   test("is name, set, number and finish, Near Mint where it names no grade", () => {
@@ -56,6 +56,28 @@ describe("a title", () => {
 
   test("reads an etched foil", () => {
     expect(split("Sol Ring (CMR-472) - Commander Legends Etched Foil")).toMatchObject({ set: "Commander Legends", finish: "Etched" });
+  });
+
+  test("takes a title with no code's number from its SKU, where that is a single's", () => {
+    expect(split("Wrath of God - Seventh Edition Foil (LP)", "MTG-7ED-57\u2605-F(LP)")).toEqual({
+      name: "Wrath of God",
+      set: "Seventh Edition",
+      number: "57\u2605",
+      variant: "57\u2605",
+      finish: "Foil",
+      condition: "SP",
+    });
+    expect(split("Ertai, the Corrupted - Planeshift Foil", "MTG-PLS-107\u2605-F-LP")).toMatchObject({ number: "107\u2605" });
+    expect(split("Peek - Tenth Edition (Showcase)", "MTG-10E-094-AB12CD34EF")).toMatchObject({ set: "Tenth Edition", variant: "094 Showcase", finish: "Nonfoil" });
+  });
+
+  test("is no single's with no code and a SKU that names no single's number", () => {
+    expect(split("Wrath of God - Seventh Edition Foil")).toBe(null);
+    expect(split("Baleful Strix - The List", "MTG-PLST-PCA-82-CHEXTLKQSB")).toBe(null);
+    expect(split("Lightning Bolt - Beta", "SCR-B-N-LQDC60L6JR")).toBe(null);
+    expect(split("Bloomburrow - Play Booster Box", "MTG-BLB-PBB")).toBe(null);
+    expect(split("Wrath of God (Foil) - Seventh Edition", "MTG-7ED-57\u2605-F(LP)")).toBe(null);
+    expect(split("Wrath of God - Seventh Edition", "MTG-7ED-57\u2605-F(LP")).toBe(null);
   });
 
   test("is no single's without a code and a set, or with a grade it does not know", () => {

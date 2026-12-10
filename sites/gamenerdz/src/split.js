@@ -1,6 +1,7 @@
 // A Game Nerdz title taken apart into the columns mtgban's upload reads
 // (SPECIFICATIONS.md, section 4): "Name (Variant) (CODE-NUMBER) - Set:
-// (Treatment) Foil (LP)". Nothing here decides which printing it is.
+// (Treatment) Foil (LP)", or "Name - Set Foil (LP)" with the code and number
+// in its SKU. Nothing here decides which printing it is.
 
 globalThis.GNB = globalThis.GNB || {};
 
@@ -13,6 +14,14 @@ globalThis.GNB = globalThis.GNB || {};
 
   // The card's part, its code and number in one group, then the set's part.
   var TITLE = /^(.+) \(([A-Z0-9]+)-([^()\s]+)\) - (.+)$/;
+
+  // A title with no code: the name, with no bracket, then the set's part.
+  var BARE = /^([^()]+?) - (.+)$/;
+
+  // A single's SKU: the set's code and a plain number, then a foil mark and
+  // the store's own letters or the grade ("MTG-7ED-57\u2605-F(LP)"). The
+  // List's numbers carry a dash, and are not taken from here.
+  var SKU = /^MTG-([A-Z0-9]+)-(\d+[A-Za-z\u2605]?)(?:-F)?(?:-[A-Z0-9]+|\([A-Z]{2,3}\))?$/;
 
   // groups reads " (a) (b)" as ["a", "b"], or null for anything else.
   function groups(text) {
@@ -32,9 +41,16 @@ globalThis.GNB = globalThis.GNB || {};
   // split answers with { name, set, number, variant, finish, condition },
   // or null for a title that is not a single's in the store's shape.
   // Variant is the number with the title's other words, since the upload
-  // reads one column for both.
-  GNB.split = function (title) {
-    var m = TITLE.exec(String(title).replace(/\s+/g, " ").trim());
+  // reads one column for both. A title with no code takes its number from
+  // sku, the line's SKU, where that is a single's.
+  GNB.split = function (title, sku) {
+    var text = String(title).replace(/\s+/g, " ").trim();
+    var m = TITLE.exec(text);
+    var bare = !m && BARE.exec(text);
+    var code = bare && SKU.exec(String(sku || ""));
+    if (code) {
+      m = [text, bare[1], code[1], code[2], bare[2]];
+    }
     if (!m) {
       return null;
     }

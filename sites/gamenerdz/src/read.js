@@ -47,6 +47,46 @@ globalThis.GNB = globalThis.GNB || {};
     return "/account.php?action=view_order&order_id=" + id;
   };
 
+  GNB.invoiceURL = function (id) {
+    return "/account.php?action=print_invoice&order_id=" + id;
+  };
+
+  // invoiceIn reads an order's invoice into its lines, [{ quantity, sku,
+  // title }], or null where the page holds no invoice. The rest of the page
+  // (the addresses, the payment) is not read.
+  GNB.invoiceIn = function (doc) {
+    var table = doc.querySelector("table.InvoiceTable");
+    if (!table) {
+      return null;
+    }
+    var rows = [];
+    table.querySelectorAll("tr").forEach(function (tr) {
+      var sku = tr.querySelector("td.ProductSku");
+      var details = tr.querySelector("td.ProductDetails");
+      if (!sku || !details) {
+        return;
+      }
+      var own = details.cloneNode(true);
+      own.querySelectorAll("div").forEach(function (div) {
+        div.remove();
+      });
+      rows.push({ quantity: text(tr.querySelector("td.ProductQuantity")), sku: text(sku), title: text(own) });
+    });
+    return rows;
+  };
+
+  // invoiceSKU is the SKU the invoice gives a line, by its title and count,
+  // or "" where it gives none, or more than one.
+  GNB.invoiceSKU = function (rows, line) {
+    var skus = [];
+    rows.forEach(function (r) {
+      if (r.title === line.title && r.quantity === String(line.quantity) && r.sku && skus.indexOf(r.sku) < 0) {
+        skus.push(r.sku);
+      }
+    });
+    return skus.length === 1 ? skus[0] : "";
+  };
+
   GNB.NO_LIST = "Game Nerdz answered with no order list; sign in and try again";
   GNB.PAGER = "Game Nerdz's order list has pages BANner cannot follow; nothing saved";
 

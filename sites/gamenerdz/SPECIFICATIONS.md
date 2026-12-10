@@ -51,9 +51,16 @@ rendered by the server, whole; they carry no `Content-Security-Policy` and no
   Magic Origins Promos), so the set is the words after the dash. A grade is
   written only where the listing is not Near Mint: the store lists each grade
   as a product of its own, and its product page calls the ungraded one Near
-  Mint. Some titles are in no such shape (`Wonder Etched Foil`).
-- **The invoice**, `?action=print_invoice`, lists each line's SKU beside
-  its title, and no product id; it is not read.
+  Mint. Some carry no code (`Wrath of God - Seventh Edition Foil (LP)`),
+  and some are in no shape at all (`Wonder Etched Foil`).
+- **The invoice**, `?action=print_invoice`, is `table.InvoiceTable`, a row a
+  line: `td.ProductQuantity`, `td.ProductSku`, `td.ProductDetails` (the
+  title, then empty `div`s for options) and the prices; and the addresses
+  and payment, which are not read. It is read only for a line whose product
+  the catalogue no longer lists (section 3). Read on 2026-12-09 off order
+  2585138, saved whole: its 20 rows are the order page's 20 lines, title and
+  count. A SKU there can be in a shape the catalogue's are not:
+  `MTG-7ED-57★-F(LP)`, with the grade and no letters of the store's.
 
 ## 3. The catalogue
 
@@ -69,7 +76,11 @@ record also carries `scryfall_id` (on 56 of the 71; not on the newest),
 
 - **The game** is the SKU's first part: `MTG-` for Magic (all 71), `SCR-`
   for Sorcery, whose `Lightning Bolt - Beta` carries a Magic card's name. A
-  product the catalogue does not list is one the store no longer lists.
+  product the catalogue does not list is one the store no longer lists; its
+  SKU is the order's invoice's, the row of the line's title and count, and
+  none where the invoice gives it none or two. Order 2585138's Wrath of God
+  (product 163072) is one: the catalogue answers nothing for it, and its
+  product page is gone.
 - **The TCGplayer id** was asked of Scryfall for all 71: 67 named the card,
   set and number the title names; Scryfall does not know one (Chain
   Lightning, SLD 2047), and three name the title's card under another set
@@ -94,6 +105,12 @@ no rule. `split.js` takes the title apart:
 
 - **Name** is the words before the first bracket; **Set** the words after
   the dash, less a trailing finish, grade and bracketed treatments.
+- **A title with no code** (`Name - Set Foil (LP)`, its name with no
+  bracket) takes its code and number from its SKU, where that is a single's:
+  `MTG-<set>-<number>`, the number plain, with a letter or a star at most,
+  then a foil mark and the store's letters or the grade. The List's numbers
+  carry a dash (`MTG-PLST-PCA-82-...`), and a sealed product's SKU names no
+  number, so neither is taken; such a title is not a single's.
 - **Variant** is the number, then the brackets before the code and the
   treatments after the set (`004 Showcase Borderless`).
 - **Finish** is Foil, Etched (`Etched Foil`) or Nonfoil.
@@ -112,6 +129,10 @@ datastore, the 71 singles of the order all resolve with the id column; 70
 resolve without it, to the same printings, and the seventy-first, Cloud's
 Costco Bundle promo, is an unknown edition by name ("Unique and
 Miscellaneous Promos").
+
+Order 2585138's 20 lines, measured the same way against the 2026-12-06
+datastore: all 20 resolve, Wrath of God (no id, its catalogue record
+gone) to Seventh Edition 57★ foil, as Scryfall numbers its foil.
 
 Send to BAN opens mtgban's `/upload/handoff` on the click, and hands it the
 CSV once the order is read; mtgban takes it once `https://www.gamenerdz.com`

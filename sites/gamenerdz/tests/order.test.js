@@ -1,7 +1,7 @@
 // An order's page: its Magic singles, as CSV or sent to BAN.
 
 import { test, expect, describe } from "bun:test";
-import { mount, orderBody, line, CATALOGUE, STOREPASS, ORDER } from "./panel.js";
+import { mount, orderBody, line, text, CATALOGUE, STOREPASS, ORDER } from "./panel.js";
 
 const HEADER = "TCGplayer Product ID,Name,Set,Variant,Finish,Condition,Quantity,Price,Title";
 
@@ -85,6 +85,28 @@ describe("the totals", () => {
     expect(it.GNB.totals(order((doc) => (doc.querySelector("dl.account-orderTotal dt").textContent = "Items:"))).why).toBe('a "Items" total');
     expect(it.GNB.totals(order((doc) => (doc.querySelector("dl.account-orderTotal dd").textContent = "free"))).why).toBe('a "Subtotal" total');
     expect(it.GNB.totals(order((doc) => line(doc, 0).remove())).why).toBe("lines that do not come to its subtotal");
+  });
+});
+
+describe("an invoice", () => {
+  const rows = () => it.GNB.invoiceIn(it.doc(text("invoice-1000002.html")));
+
+  test("is each line's count, SKU and title", () => {
+    expect(rows().length).toBe(20);
+    expect(rows()[16]).toEqual({ quantity: "1", sku: "MTG-7ED-57\u2605-F(LP)", title: "Wrath of God - Seventh Edition Foil (LP)" });
+  });
+
+  test("is none on a page without one", () => {
+    expect(it.GNB.invoiceIn(it.doc("<p>Sign in</p>"))).toBe(null);
+  });
+
+  test("gives a line its SKU by title and count, and none where two rows differ", () => {
+    const wrath = { title: "Wrath of God - Seventh Edition Foil (LP)", quantity: 1 };
+    expect(it.GNB.invoiceSKU(rows(), wrath)).toBe("MTG-7ED-57\u2605-F(LP)");
+    expect(it.GNB.invoiceSKU(rows(), { ...wrath, quantity: 2 })).toBe("");
+    const twice = [...rows(), { quantity: "1", sku: "MTG-7ED-57-LP", title: wrath.title }];
+    expect(it.GNB.invoiceSKU(twice, wrath)).toBe("");
+    expect(it.GNB.invoiceSKU([...rows(), rows()[16]], wrath)).toBe("MTG-7ED-57\u2605-F(LP)");
   });
 });
 
@@ -174,6 +196,31 @@ describe("an order's panel", () => {
     await p.done();
     await p.settle();
     expect(p.tip()).toBe("The upload page was blocked; allow pop-ups here and try again");
+  });
+
+  test("takes the SKU of a line the catalogue no longer lists from the order's invoice", async () => {
+    const p = mount({ path: ORDER + "1000002", body: orderBody("1000002", null, "1000002") });
+    p.csv();
+    await p.done();
+    const rows = (await p.file()).text.split("\n");
+    expect(rows.length).toBe(22);
+    expect(rows[17]).toBe(",Wrath of God,Seventh Edition,57\u2605,Foil,SP,1,166.77,Wrath of God - Seventh Edition Foil (LP)");
+    expect(p.tip()).toBe("Saved gamenerdz-order-1000002.csv; 2 lines without a TCGplayer id");
+    expect(p.asked.slice(1)).toEqual(["/account.php?action=print_invoice&order_id=1000002"]);
+  });
+
+  test("leaves a line the catalogue no longer lists out where the invoice does not give its SKU", async () => {
+    const other = text("invoice-1000002.html").replace("MTG-7ED-57\u2605-F(LP)", "SCR-B-N-LQDC60L6JR");
+    for (const invoice of ["<p>Not here</p>", other, text("invoice-1000002.html").replace("<td class=\"ProductQuantity\">1</td><td class=\"ProductSku\">MTG-7ED", "<td class=\"ProductQuantity\">2</td><td class=\"ProductSku\">MTG-7ED")]) {
+      const p = mount({
+        path: ORDER + "1000002",
+        body: orderBody("1000002", null, "1000002"),
+        answer: (u) => (u.includes("print_invoice") ? Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, text: () => Promise.resolve(invoice) }) : null),
+      });
+      p.csv();
+      await p.done();
+      expect(p.tip()).toMatch(/; left out: 1 line (the store no longer lists|of other games)/);
+    }
   });
 
   test("is up on an order alone", () => {
