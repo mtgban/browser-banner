@@ -47,7 +47,7 @@ src/pages.js     one page → every page, at Cloudflare's pace; see §6
 src/csv.js       offers → CSV, quoted by core/csv.js; the mtgban contract, §4
 src/ui.js        core/ui.js's panel and download, the panel headed CM
 src/handoff.js   core/handoff.js's sender, every game BAN prices, "use the CSV"
-src/content.js   what the panel does, and when it sends
+src/content.js   what the panel does, and when it sends: one state, one render()
 src/orderpage.js one purchase's panel: CSV and Send to BAN, no walk; §8
 src/history.js   a purchase list's orders, one line each; §9
 src/historypage.js  the purchase lists' range and Download CSV; §9

@@ -56,55 +56,177 @@
     return now.getFullYear() + "-" + month + "-" + day;
   }
 
-  // say reports what went wrong as a red cross beside the heading's count,
-  // with the reason on its tooltip; nothing is written under the buttons.
-  // "" clears both.
-  function say(panel, message) {
-    mark(panel, message ? "failed" : "");
-    recap(panel, message);
+  // SCOPES is what the button will take, in the order clicking moves
+  // through them, and the word it uses for it.
+  //
+  // The whole list is the useful default - a file holding a twentieth of a
+  // seller's stock looks exactly like a complete one - but fifty pages is
+  // a minute of waiting, and somebody who wants the page in front of them
+  // should not have to buy the other forty-nine to get it.
+  //
+  // The label is the control. A checkbox beside it would say the same thing
+  // twice, in two places that could disagree.
+  var SCOPES = [
+    { here: false, says: "all offers" },
+    { here: true, says: "this page only" },
+  ];
+
+  // hereScope is the scope that takes the page in front of us, found
+  // rather than written down so that the two cannot disagree.
+  function hereScope() {
+    for (var i = 0; i < SCOPES.length; i++) {
+      if (SCOPES[i].here) {
+        return i;
+      }
+    }
+    return 0;
   }
 
-  // recap is what a finished read had to say about itself - what it
-  // skipped, what it could not price - kept on the hover rather than on a
-  // line of its own.
-  //
-  // It is a footnote to a number, not a thing to act on: a line under the
-  // buttons for it sits there being read once and ignored after, and the
-  // panel is small enough that a line it does not need is a line in the
-  // way. The lines it does keep are the ones that ask for something - a
-  // read that was refused, a pop-up that was blocked.
-  //
-  // It takes the heading's tooltip while it is up, and `label()` puts the
-  // heading's own hint back when it clears this.
-  function recap(panel, text) {
-    ui.recap(text);
+  // state is everything the panel knows, in one object. The handlers below
+  // change it and then call render(), which is the only thing that draws
+  // the panel: nothing on it is set anywhere else, so no two calls have to
+  // come in a particular order to keep it in step with itself.
+  var state = null;
+
+  function fresh(ui, locked) {
+    return {
+      // ui is the shared panel (core/ui.js): its tooltip is the recap
+      // while there is one and the hint otherwise, and no hint while a
+      // read runs, since the heading holds the count then.
+      ui: ui,
+      // locked is a panel with nowhere to move between. Cardmarket shows
+      // a signed-out visitor page one and then a page with no rows on it,
+      // so the whole list is not on offer to them and the heading stops
+      // being a control. Set once, because a page does not sign in under a
+      // content script.
+      locked: locked,
+      // scope is the SCOPES entry the heading names. A signed-out visitor
+      // opens on the page in front of them, the only one they can read.
+      scope: locked ? hereScope() : 0,
+      // generation counts the reads, and bumping it is how one is
+      // abandoned. A fetch in flight cannot be recalled, so the read is not
+      // stopped so much as disowned: the walk asks between pages whether
+      // anyone still wants it, and everything that comes back late finds it
+      // is no longer the current read and says nothing. That is also what
+      // keeps a stopped read from turning the spinner off underneath the
+      // one after it.
+      generation: 0,
+      // busy is a read running: the spinner on, the buttons out of reach,
+      // since a second click would start a second walk over the same
+      // pages, and the page held; see guard.
+      busy: false,
+      // progress is how far the running read is. It goes where the scope
+      // word usually is: the heading is a line the panel already has, and
+      // the count is only there while the spinner is, which is the one
+      // moment the scope word is not worth reading.
+      progress: "",
+      // armed holds the rows a read produced, waiting for the click that
+      // will open the tab to put them in.
+      //
+      // The reading and the opening are two clicks because they have to
+      // be. window.open needs the click's transient activation, which lasts
+      // about five seconds, and reading a hundred pages takes minutes - so
+      // the tab cannot be opened after the reading. Opening it before the
+      // reading works, but hands you an empty page to look at while the
+      // count ticks along in the tab behind it. A click each is the way to
+      // have both.
+      //
+      // It is what the panel has read rather than what a particular button
+      // read, so either button fills it and either button can spend it: no
+      // walking a hundred pages twice because the file was wanted as well.
+      armed: null,
+      // unused is rows a Send read left in hand that neither button has
+      // used yet. Leaving would throw away a read that can take minutes.
+      unused: false,
+      // calledBy is who started the pulse: "send" when a Send read armed
+      // the button, which keeps it going until the rows are spent, or
+      // "hover" when the cursor did, which a page losing focus stops. ""
+      // while the button is still.
+      calledBy: "",
+      // mark is the sign beside the count: "done" a tick when a file was
+      // written, "failed" a cross when a read came to nothing. One sign
+      // rather than two, since the panel never wants both.
+      //
+      // The download itself is the browser's business once the anchor is
+      // clicked and nothing here hears about it; what the tick says is
+      // that the rows were read and handed over to it.
+      mark: "",
+      // recap is what the last read or send had to say for itself - what
+      // it skipped, what it could not price, what went wrong - kept on the
+      // heading's hover rather than on a line of its own, and taking the
+      // place of the heading's hint while it stands.
+      //
+      // It is a footnote to a number, not a thing to act on: a line under
+      // the buttons for it sits there being read once and ignored after,
+      // and the panel is small enough that a line it does not need is a
+      // line in the way.
+      recap: "",
+      // shown is what the table looked like when the panel last settled on
+      // it, so a change in the page can be told from the page merely being
+      // touched.
+      shown: "",
+    };
   }
 
-  // ui is the shared panel (core/ui.js) that build() makes: its tooltip is
-  // the recap while there is one and the hint otherwise, and no hint while
-  // a read runs, since the heading holds the count then.
-  var ui = null;
-
-  // mark is the sign beside the count: a tick when a file was written, a
-  // cross when a read came to nothing. One element rather than two, since
-  // the panel never wants both and a pair would need keeping in step.
-  //
-  // The download itself is the browser's business once the anchor is
-  // clicked and nothing here hears about it; what the tick says is that
-  // the rows were read and handed over to it.
-  function mark(panel, how) {
-    ui.mark(how);
+  // ready is rows in hand and somewhere to send them: the button says
+  // READY and pulses. Not where there is nothing to send to - the rows are
+  // real and the count still goes up in the heading, but a button that
+  // cannot be clicked saying READY is an offer that is not there.
+  function ready() {
+    return !!state.armed && sendable();
   }
 
-  // counting puts the read's progress where the scope word usually is.
-  //
-  // The heading is a line the panel already has. Giving the count a line
-  // of its own means keeping that line empty the rest of the time, since
-  // one that came and went would move the buttons - and the count is only
-  // there while the spinner is, which is the one moment the scope word is
-  // not worth reading.
-  function counting(panel, text) {
-    ui.word(text);
+  // heading is the heading's one word: the count while a read runs, the
+  // rows once it has them, and otherwise the scope. Naming the wrong scope
+  // is how a twentieth of a collection gets uploaded as all of it, so the
+  // heading says which it means.
+  function heading() {
+    if (state.busy && state.progress) {
+      return state.progress;
+    }
+    if (!state.busy && state.armed) {
+      var n = state.armed.count;
+      return n + (n === 1 ? " row" : " rows");
+    }
+    return SCOPES[state.scope].says;
+  }
+
+  // hint is what the heading's hover says when there is no recap. The
+  // number lives here rather than in the heading, which names a scope
+  // instead of a count. It is written the way Cardmarket wrote it: a
+  // seller past the paging limit reads "2000+", and rounding that to 2000
+  // promises an exact figure that is not one.
+  function hint(count) {
+    if (state.locked) {
+      return SIGN_IN + " - it shows a visitor this page and no more";
+    }
+    if (SCOPES[state.scope].here) {
+      return count + " offers on this page - click for the whole list";
+    }
+    return (MKM.totalSaid(document) || String(count)) + " offers listed - click for this page only";
+  }
+
+  // render draws the whole panel from state.
+  function render() {
+    var ui = state.ui;
+    var panel = ui.root;
+    var count = MKM.countRows(document);
+    ui.busy(state.busy);
+    ui.word(heading());
+    ui.hint(hint(count));
+    ui.recap(state.recap);
+    ui.mark(state.mark);
+    // Send has two reasons to be out of reach and one outlives the other,
+    // so they are decided together: a read ending must not hand back a
+    // button that was never clickable in the first place.
+    var send = panel.querySelector(".ban-send");
+    send.disabled = state.busy || !sendable();
+    send.textContent = ready() ? ARMED : SEND;
+    panel.querySelector(".ban-save").disabled = state.busy;
+    panel.classList.toggle("ban-armed", ready());
+    panel.classList.toggle("ban-calling", state.calledBy !== "");
+    panel.hidden = count === 0;
+    guard();
   }
 
   // hold asks the browser to confirm before the page goes anywhere.
@@ -125,58 +247,40 @@
     return "";
   }
 
-  // unused is rows a Send read left in hand that neither button has used
-  // yet. Leaving would throw away a read that can take minutes.
-  var unused = false;
-
   // guard holds the page exactly while leaving would lose something: a read
   // running, or its rows unused. The listener comes off the moment neither
   // is true, since a page carrying one is a page the browser will not keep
   // in its back/forward cache.
-  function guard(panel) {
-    if (unused || panel.classList.contains("ban-busy")) {
+  function guard() {
+    if (state.unused || state.busy) {
       window.addEventListener("beforeunload", hold);
     } else {
       window.removeEventListener("beforeunload", hold);
     }
   }
 
-  function use(panel) {
-    unused = false;
-    guard(panel);
+  // say reports what went wrong as a red cross beside the heading, with
+  // the reason on its tooltip; nothing is written under the buttons. ""
+  // clears both.
+  function say(message) {
+    state.mark = message ? "failed" : "";
+    state.recap = message;
+    render();
   }
 
-  // buttons puts the pair into the state the panel is in. Send has two
-  // reasons to be out of reach and one outlives the other, so they are
-  // decided together: a read ending must not hand back a button that was
-  // never clickable in the first place.
-  function buttons(panel, working) {
-    var send = panel.querySelector(".ban-send");
-    var save = panel.querySelector(".ban-save");
-    if (send) {
-      send.disabled = working || !sendable();
+  // busy starts or ends a read. Starting clears whatever the last read said
+  // of a different list, since it no longer holds; ending gives the heading
+  // its word back and settles on the table as it now is.
+  function busy(working) {
+    state.busy = working;
+    state.progress = "";
+    state.recap = "";
+    if (working) {
+      state.mark = "";
+    } else {
+      state.shown = tableState();
     }
-    if (save) {
-      save.disabled = working;
-    }
-  }
-
-  // busy turns the spinner on and takes the buttons away for as long as the
-  // walk runs. A second click would start a second walk over the same
-  // pages, and the export is slow enough to invite one.
-  //
-  // It is also where the page is held while the read runs; see guard.
-  function busy(panel, working) {
-    ui.busy(working);
-    // The two that do something, Send again only where it can send. The
-    // heading is left alone: it is holding the count, and is not in the row
-    // the panel takes away.
-    buttons(panel, working);
-    guard(panel);
-    if (!working) {
-      // The heading was carrying the count. Give it its word back.
-      label(panel);
-    }
+    render();
   }
 
   // progress is how far along the read is and nothing else. The total is
@@ -187,45 +291,6 @@
       return at.offers + " / " + at.expected;
     }
     return at.offers + " offers";
-  }
-
-  // SCOPES is what the button will take, in the order clicking moves
-  // through them, and the word it uses for it.
-  //
-  // The whole list is the useful default - a file holding a twentieth of a
-  // seller's stock looks exactly like a complete one - but fifty pages is
-  // a minute of waiting, and somebody who wants the page in front of them
-  // should not have to buy the other forty-nine to get it.
-  //
-  // The label is the control. A checkbox beside it would say the same thing
-  // twice, in two places that could disagree.
-  var SCOPES = [
-    { here: false, says: "all offers" },
-    { here: true, says: "this page only" },
-  ];
-
-  var scope = 0;
-
-  // locked is a panel with nowhere to move between. Cardmarket shows a
-  // signed-out visitor page one and then a page with no rows on it, so
-  // the whole list is not on offer to them and the heading stops being a
-  // control. Set once, in install(), because a page does not sign in
-  // under a content script.
-  var locked = false;
-
-  function hereOnly() {
-    return SCOPES[scope].here;
-  }
-
-  // hereScope is the scope that takes the page in front of us, found
-  // rather than written down so that the two cannot disagree.
-  function hereScope() {
-    for (var i = 0; i < SCOPES.length; i++) {
-      if (SCOPES[i].here) {
-        return i;
-      }
-    }
-    return 0;
   }
 
   // thisPage answers in the shape a walk answers in, so that everything
@@ -252,17 +317,15 @@
   // By default the whole list, not the page on screen: Cardmarket
   // paginates at twenty and the export follows the pager to the end. That
   // is a fetch per page, so it is slow enough to be worth narrating.
-  function collect(panel, stale) {
+  function collect(stale) {
     if (MKM.countRows(document) === 0) {
       return Promise.resolve({ csv: "", note: "No offers on this page" });
     }
 
-    busy(panel, true);
-    // Whatever the last read said of a different list, it no longer holds.
-    say(panel, "");
+    busy(true);
 
     var reading;
-    if (hereOnly()) {
+    if (SCOPES[state.scope].here) {
       reading = Promise.resolve(thisPage());
     } else {
       reading = MKM.walkPages(document, location.href, {
@@ -272,7 +335,8 @@
           if (stale()) {
             return;
           }
-          counting(panel, progress(at));
+          state.progress = progress(at);
+          render();
         },
       });
     }
@@ -397,33 +461,24 @@
     };
   }
 
-  // generation counts the reads, and bumping it is how one is abandoned.
-  //
-  // A fetch in flight cannot be recalled, so the read is not stopped so
-  // much as disowned: the walk asks between pages whether anyone still
-  // wants it, and everything that comes back late finds it is no longer
-  // the current read and says nothing. That is also what keeps a stopped
-  // read from turning the spinner off underneath the one after it.
-  var generation = 0;
-
   // read answers with the rows, or with null having already said why there
   // are none - or silently, if it was abandoned while it ran. It returns
   // its promise synchronously, which is what lets a caller open a window
   // in the same breath as asking for it.
-  function read(panel) {
-    var mine = ++generation;
+  function read() {
+    var mine = ++state.generation;
     function stale() {
-      return mine !== generation;
+      return mine !== state.generation;
     }
 
-    return collect(panel, stale).then(
+    return collect(stale).then(
       function (done) {
         if (stale()) {
           return null;
         }
-        busy(panel, false);
+        busy(false);
         if (!done.csv) {
-          say(panel, done.note);
+          say(done.note);
           return null;
         }
         return done;
@@ -432,11 +487,11 @@
         if (stale()) {
           return null;
         }
-        busy(panel, false);
+        busy(false);
         // Nothing above rejects on purpose - a refused page stops the walk
         // and a refused rate leaves the column empty. So this is a bug,
         // and a panel that says which one beats a panel that went quiet.
-        say(panel, "Export failed: " + (err && err.message ? err.message : err));
+        say("Export failed: " + (err && err.message ? err.message : err));
         return null;
       }
     );
@@ -446,25 +501,26 @@
     return "mkm-" + (game || "cardmarket") + "-" + today() + ".csv";
   }
 
-  function exportOffers(panel) {
+  function exportOffers() {
     function write(done) {
       MKM.download(done.csv, filename(gameFromPath(location.pathname)));
-      mark(panel, "done");
-      recap(panel, done.note ? "saved, " + done.note : "saved");
+      state.mark = "done";
+      state.recap = done.note ? "saved, " + done.note : "saved";
+      render();
     }
 
-    if (armed) {
+    if (state.armed) {
       // Already read. Walking a hundred pages again to write out rows
       // that are sitting here would be a minute spent on nothing.
-      use(panel);
-      write(armed);
+      state.unused = false;
+      write(state.armed);
       return;
     }
-    read(panel).then(function (done) {
+    read().then(function (done) {
       if (!done) {
         return;
       }
-      arm(panel, done, false);
+      arm(done, false);
       write(done);
     });
   }
@@ -478,9 +534,10 @@
   // already be in hand or may be a moment away, so they come in as a
   // promise; the page it opens says "Waiting for the card list..." until
   // they arrive, and waits for as long as it takes.
-  function handOff(panel, rows) {
+  function handOff(rows) {
     // The tick is for a file written, and a send is not one.
-    mark(panel, "");
+    state.mark = "";
+    render();
     var sent = null;
     MKM.handOff(
       gameFromPath(location.pathname),
@@ -499,17 +556,19 @@
         if (said) {
           // Rows in hand stay in hand, so this is worth another click
           // rather than another read.
-          say(panel, said);
+          say(said);
           return;
         }
-        // Spent only once they have landed somewhere, so a tab that never
-        // answered can be tried again without reading the pages afresh.
-        disarm(panel);
+        // Spent only once they have landed somewhere (the tab answered,
+        // after the rows were posted to it), so a tab that never answered
+        // can be tried again without reading the pages afresh.
+        disarm();
         // Nothing is said of a whole list: the tab that just took it is the
         // answer. A short one keeps its warning on the tooltip, because that
         // tab cannot tell that it is short.
         if (sent.partial) {
-          recap(panel, sent.note);
+          state.recap = sent.note;
+          render();
         }
       }
     );
@@ -518,97 +577,58 @@
   // sendToBan hands the rows over, reading them first if they are not
   // already in hand. How many clicks that takes depends on how long the
   // reading is, which is the only thing that decides it.
-  function sendToBan(panel) {
-    if (armed) {
-      use(panel);
-      handOff(panel, Promise.resolve(armed));
+  function sendToBan() {
+    if (state.armed) {
+      state.unused = false;
+      handOff(Promise.resolve(state.armed));
       return;
     }
-    if (hereOnly()) {
+    if (SCOPES[state.scope].here) {
       // One page is a DOM read and one rates fetch, comfortably inside
       // the few seconds a click stays live. The tab opens now and the
       // rows are a moment behind it.
-      handOff(panel, read(panel));
+      handOff(read());
       return;
     }
     // The whole list is not: thirteen pages already outlives the click
     // and a hundred takes minutes. Opening the tab first would mean
     // watching an empty page while the count ticks along in the tab
     // behind it, so it is read first and handed over by a second click.
-    read(panel).then(function (done) {
+    read().then(function (done) {
       if (!done) {
         return;
       }
       // Send asked, so the button keeps asking for its second click.
-      arm(panel, done, true);
+      arm(done, true);
     });
   }
 
-  // armed holds the rows a read produced, waiting for the click that will
-  // open the tab to put them in.
-  //
-  // The reading and the opening are two clicks because they have to be.
-  // window.open needs the click's transient activation, which lasts about
-  // five seconds, and reading a hundred pages takes minutes - so the tab
-  // cannot be opened after the reading. Opening it before the reading
-  // works, but hands you an empty page to look at while the count ticks
-  // along in the tab behind it. A click each is the way to have both.
-  //
-  // It is what the panel has read rather than what a particular button
-  // read, so either button fills it and either button can spend it: no
-  // walking a hundred pages twice because the file was wanted as well.
-  var armed = null;
-
-  // Who started the pulse: "send" when a Send read armed the button, which
-  // keeps it going until the rows are spent, or "hover" when the cursor did,
-  // which a page losing focus stops. "" while the button is still.
-  var calledBy = "";
-
-  function call(panel, by) {
-    calledBy = by;
-    panel.classList.toggle("ban-calling", by !== "");
-  }
-
-  function arm(panel, done, calling) {
-    armed = done;
-    var send = panel.querySelector(".ban-send");
-    // Not where there is nothing to send to. The rows are real and the
-    // count still goes up in the heading, but a button that cannot be
-    // clicked saying READY is an offer that is not there.
-    if (send && sendable()) {
-      send.textContent = ARMED;
-      // The pulse goes on with the word and for the same reason: both of
-      // them are the offer, and there is no offer where nothing can take
-      // the rows.
-      panel.classList.add("ban-armed");
-      // Looping from the start only when Send started the read. Rows a CSV
-      // read left in hand wait for the cursor: the file was what was asked
-      // for.
-      call(panel, calling ? "send" : "");
-      // A CSV read used its rows as it wrote them; a Send read's wait for
-      // the second click.
-      unused = calling;
-      guard(panel);
+  // arm keeps the rows a read produced. Where they can be sent, a Send
+  // read's pulse starts at once and its rows wait for the second click; a
+  // CSV read used its rows as it wrote them, and its pulse waits for the
+  // cursor, since the file was what was asked for.
+  function arm(done, calling) {
+    state.armed = done;
+    if (sendable()) {
+      state.calledBy = calling ? "send" : "";
+      state.unused = calling;
     }
-    counting(panel, done.count + (done.count === 1 ? " row" : " rows"));
-    recap(panel, done.note);
+    state.recap = done.note;
+    render();
   }
 
   // disarm is for whenever the rows in hand stop describing what is on
-  // offer: the table changed underneath them, or they were asked for at a
-  // scope nobody is asking for any more.
-  function disarm(panel) {
-    armed = null;
-    mark(panel, "");
-    panel.classList.remove("ban-armed");
-    call(panel, "");
-    use(panel);
-    var send = panel.querySelector(".ban-send");
-    if (send) {
-      send.textContent = SEND;
-    }
-    // The heading was holding the count. Give it its word back.
-    label(panel);
+  // offer: the table changed underneath them, they were asked for at a
+  // scope nobody is asking for any more, or a tab took them. What was
+  // said of them goes too, and the heading gets its word back.
+  function disarm() {
+    state.armed = null;
+    state.unused = false;
+    state.calledBy = "";
+    state.mark = "";
+    state.recap = "";
+    state.shown = tableState();
+    render();
   }
 
   // stopReading abandons whatever is running and puts the panel back as
@@ -618,23 +638,18 @@
   // shorter export - offering one would be offering a fraction of a
   // collection as though it were the collection, which is the thing this
   // whole file is most careful about.
-  function stopReading(panel) {
-    generation++;
-    busy(panel, false);
-    disarm(panel);
-    say(panel, "");
-    label(panel);
+  function stopReading() {
+    state.generation++;
+    state.busy = false;
+    state.progress = "";
+    disarm();
   }
 
-  // shown is what the table looked like when the panel last read it, so a
-  // change in the page can be told from the page merely being touched.
-  //
-  // Not the row count alone: filtering to a different twenty offers, or
-  // sorting the same twenty, leaves the count where it was while making
-  // every row in hand describe something else. The first and last article
-  // ids move whenever the rows do, and cost nothing to read.
-  var shown = "";
-
+  // tableState is what the table looks like, for shown. Not the row count
+  // alone: filtering to a different twenty offers, or sorting the same
+  // twenty, leaves the count where it was while making every row in hand
+  // describe something else. The first and last article ids move whenever
+  // the rows do, and cost nothing to read.
   function tableState() {
     var rows = document.querySelectorAll(MKM.ROW);
     if (rows.length === 0) {
@@ -643,40 +658,17 @@
     return rows.length + ":" + rows[0].id + ":" + rows[rows.length - 1].id;
   }
 
-  function label(panel) {
-    var count = MKM.countRows(document);
-    // Naming the wrong scope is how a twentieth of a collection gets
-    // uploaded as all of it, so the heading says which it means.
-    ui.word(SCOPES[scope].says);
-    // The number lives on the hover rather than in the heading, which names
-    // a scope instead of a count. It is written the way Cardmarket wrote it:
-    // a seller past the paging limit reads "2000+", and rounding that to
-    // 2000 promises an exact figure that is not one.
-    var listed = MKM.totalSaid(document) || String(count);
-    ui.hint(
-      locked
-        ? SIGN_IN + " - it shows a visitor this page and no more"
-        : hereOnly()
-          ? count + " offers on this page - click for the whole list"
-          : listed + " offers listed - click for this page only"
-    );
-    recap(panel, "");
-    panel.hidden = count === 0;
-    shown = tableState();
-    return count;
-  }
-
   function button(className, text) {
     var made = document.createElement("button");
     made.type = "button";
     made.className = className;
     made.textContent = text;
-    ui.actions.appendChild(made);
+    state.ui.actions.appendChild(made);
     return made;
   }
 
   function build() {
-    ui = MKM.panel();
+    var ui = state.ui;
     var panel = ui.root;
     button("ban-send", SEND);
     button("ban-save", SAVE);
@@ -685,35 +677,30 @@
     // whatever the last export said about the other scope stale, so the
     // note goes with it. Signed out, there is nowhere to move between, so
     // the heading is not a control at all; it says why on its hover.
-    if (!locked) {
+    if (!state.locked) {
       ui.jump(function () {
         // Not while a read is running: this line is showing the count, and
         // switching scope would write over it and abandon a read that was
         // asked for under the other one.
-        if (panel.classList.contains("ban-busy")) {
+        if (state.busy) {
           return;
         }
-        scope = (scope + 1) % SCOPES.length;
+        state.scope = (state.scope + 1) % SCOPES.length;
         // Rows read for the other scope are not the rows now being asked
         // for, and the note about them is stale too.
-        disarm(panel);
-        say(panel, "");
-        label(panel);
+        disarm();
       });
     }
-    panel.querySelector(".ban-send").addEventListener("click", function () {
-      sendToBan(panel);
-    });
+    panel.querySelector(".ban-send").addEventListener("click", sendToBan);
     // Rows a CSV read left in hand start pulsing when the cursor reaches the
     // button, and keep going after it leaves.
     panel.querySelector(".ban-send").addEventListener("mouseenter", function () {
-      if (panel.classList.contains("ban-armed") && !calledBy) {
-        call(panel, "hover");
+      if (ready() && !state.calledBy) {
+        state.calledBy = "hover";
+        render();
       }
     });
-    panel.querySelector(".ban-save").addEventListener("click", function () {
-      exportOffers(panel);
-    });
+    panel.querySelector(".ban-save").addEventListener("click", exportOffers);
     // A game BAN does not price gets the panel, the read and the file all
     // the same. What it does not get is the send button: there is no
     // deployment to open, and a button that says so is a button explaining
@@ -723,7 +710,6 @@
       panel.querySelector(".ban-send").hidden = true;
       panel.querySelector(".ban-save").textContent = SAVE_ALONE;
     }
-    buttons(panel, false);
     return panel;
   }
 
@@ -735,15 +721,12 @@
     // Asked before the panel is drawn, since it decides what the panel
     // opens on: a signed-out visitor is shown page one and a page with no
     // rows after it, so the whole list is not something to offer them.
-    locked = MKM.loggedOut(document);
-    if (locked) {
-      scope = hereScope();
-    }
-
+    state = fresh(MKM.panel(), MKM.loggedOut(document));
     var panel = build();
-    panel.classList.toggle("ban-locked", locked);
+    panel.classList.toggle("ban-locked", state.locked);
     document.body.appendChild(panel);
-    label(panel);
+    state.shown = tableState();
+    render();
 
     // Escape stops a read and puts the panel back.
     //
@@ -759,17 +742,18 @@
       if (event.key !== "Escape") {
         return;
       }
-      if (!panel.classList.contains("ban-busy") && !armed) {
+      if (!state.busy && !state.armed) {
         return;
       }
-      stopReading(panel);
+      stopReading();
     });
 
     // A pulse the cursor started stops when the page loses the reader's
     // attention: another tab, another window.
     function unfocused() {
-      if (calledBy === "hover") {
-        call(panel, "");
+      if (state.calledBy === "hover") {
+        state.calledBy = "";
+        render();
       }
     }
     window.addEventListener("blur", unfocused);
@@ -782,8 +766,8 @@
     // The page fills its table after load and refills it on every filter, so
     // the count follows the table rather than the moment this ran.
     //
-    // Only a changed count counts as a change. Exporting appends an anchor to
-    // the document and takes it away again, which is a mutation like any
+    // Only a changed table counts as a change. Exporting appends an anchor
+    // to the document and takes it away again, which is a mutation like any
     // other, and reacting to every one would clear the mark saying what the
     // export had just done a third of a second after it appeared.
     var pending = null;
@@ -797,18 +781,16 @@
         // documents of their own and never touch this one, but Cardmarket
         // keeps working on its own table, and reacting to that would wipe
         // the count saying how far along the export is.
-        if (panel.classList.contains("ban-busy")) {
+        if (state.busy) {
           return;
         }
-        if (tableState() === shown) {
+        if (tableState() === state.shown) {
           return;
         }
         // The table itself moved, so rows read from it no longer describe
         // what is on offer, and what the last export said of it no longer
         // holds either.
-        disarm(panel);
-        say(panel, "");
-        label(panel);
+        disarm();
       }, 300);
     });
     observer.observe(document.body, { childList: true, subtree: true });
