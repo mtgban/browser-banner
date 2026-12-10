@@ -250,5 +250,47 @@
     "find": "var discounted = cart.discountAmount > 0;",
     "replace": "var discounted = false;",
     "expectFailing": "has no prices in another currency, or under a discount"
+  },
+  {
+    "guard": "a title with no code takes its number only from a single's SKU",
+    "file": "src/split.js",
+    "find": "var code = bare && SKU.exec(String(sku || \"\"));",
+    "replace": "var code = bare && (SKU.exec(String(sku || \"\")) || [\"\", \"\", \"\"]);",
+    "expectFailing": "is no single's with no code and a SKU that names no single's number"
+  },
+  {
+    "guard": "a SKU's number is a plain number, not The List's",
+    "file": "src/split.js",
+    "find": "(\\d+[A-Za-z\\u2605]?)",
+    "replace": "([^-]+(?:-\\d+)?)",
+    "expectFailing": "is no single's with no code and a SKU that names no single's number"
+  },
+  {
+    "guard": "a code-less title's name holds no bracket",
+    "file": "src/split.js",
+    "find": "var BARE = /^([^()]+?) - (.+)$/;",
+    "replace": "var BARE = /^(.+?) - (.+)$/;",
+    "expectFailing": "is no single's with no code and a SKU that names no single's number"
+  },
+  {
+    "guard": "an invoice row gives its SKU only to a line of the same count",
+    "file": "src/read.js",
+    "find": "r.title === line.title && r.quantity === String(line.quantity)",
+    "replace": "r.title === line.title",
+    "expectFailing": "gives a line its SKU by title and count, and none where two rows differ"
+  },
+  {
+    "guard": "an invoice that gives a line two SKUs gives it none",
+    "file": "src/read.js",
+    "find": "return skus.length === 1 ? skus[0] : \"\";",
+    "replace": "return skus.length ? skus[0] : \"\";",
+    "expectFailing": "gives a line its SKU by title and count, and none where two rows differ"
+  },
+  {
+    "guard": "the invoice is asked for only where the catalogue misses a product",
+    "file": "src/orderpanel.js",
+    "find": "if (!unlisted.length || !alive()) {",
+    "replace": "if (!alive()) {",
+    "expectFailing": "asks the catalogue once for every fifty products, with no cookie, and the store for nothing"
   }
 ]

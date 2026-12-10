@@ -17,9 +17,12 @@ globalThis.GNB = globalThis.GNB || {};
         return "gamenerdz-order-" + id + ".csv";
       },
       // read reads the order off its page, refusing one that is not whole,
-      // and asks the catalogue for its products.
+      // and asks the catalogue for its products. A line whose product the
+      // catalogue no longer lists takes its SKU from the order's invoice,
+      // asked PACE later, only then.
       read: function (alive) {
         var order;
+        var products;
         return Promise.resolve()
           .then(function () {
             order = GNB.orderIn(document, id);
@@ -28,7 +31,26 @@ globalThis.GNB = globalThis.GNB || {};
               return l.product;
             }), alive);
           })
-          .then(function (products) {
+          .then(function (found) {
+            products = found;
+            var unlisted = (products ? order.lines : []).filter(function (l) {
+              return !products[l.product];
+            });
+            if (!unlisted.length || !alive()) {
+              return null;
+            }
+            return GNB.after(GNB.PACE)
+              .then(function () {
+                return alive() ? GNB.fetchPage(GNB.invoiceURL(id)) : null;
+              })
+              .then(function (doc) {
+                var rows = doc && GNB.invoiceIn(doc);
+                unlisted.forEach(function (l) {
+                  l.sku = rows ? GNB.invoiceSKU(rows, l) : "";
+                });
+              });
+          })
+          .then(function () {
             return products && alive() ? GNB.orderLines(order, products) : null;
           });
       },

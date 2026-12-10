@@ -82,6 +82,33 @@ globalThis.CUT = (function () {
     return JSON.stringify({ products: products }, null, 1) + "\n";
   }
 
+  // invoice cuts an order's invoice to its lines: each one's count, SKU,
+  // title and prices, and nothing of the addresses or the payment.
+  function invoice(doc) {
+    var rows = "";
+    doc.querySelectorAll("table.InvoiceTable tr").forEach(function (tr) {
+      var cell = function (name) {
+        var td = tr.querySelector("td." + name);
+        if (!td) {
+          return "";
+        }
+        var own = td.cloneNode(true);
+        own.querySelectorAll("div").forEach(function (div) {
+          div.remove();
+        });
+        return esc(text(own));
+      };
+      if (!tr.querySelector("td.ProductSku")) {
+        return;
+      }
+      rows += '<tr><td class="ProductQuantity">' + cell("ProductQuantity") + '</td><td class="ProductSku">' + cell("ProductSku") +
+        '</td><td class="ProductDetails">' + cell("ProductDetails") + '<div class="ProductAttributes"></div></td><td class="ProductCost">' +
+        cell("ProductCost") + '</td><td class="ProductTotal">' + cell("ProductTotal") + "</td></tr>\n";
+    });
+    return '<table class="InvoiceTable">\n<tr><th class="ProductQuantity">Qty</th><th class="ProductSku">Code/SKU</th><th class="ProductDetails">Product Name</th>' +
+      '<th class="ProductCost">Price</th><th class="ProductTotal">Total</th></tr>\n' + rows + "</table>\n";
+  }
+
   // list cuts a page of the order list: each order renumbered in turn, its
   // status, the line under its number and its dates, and the pager.
   function list(doc) {
@@ -105,5 +132,5 @@ globalThis.CUT = (function () {
       "</section></div></div>\n";
   }
 
-  return { id: id, order: order, catalogue: catalogue, list: list, img: img };
+  return { id: id, order: order, invoice: invoice, catalogue: catalogue, list: list, img: img };
 })();

@@ -4,7 +4,7 @@
 // ids asked; everything else that leaves the page is recorded.
 
 import { Window } from "happy-dom";
-import { readFileSync } from "fs";
+import { readFileSync, existsSync } from "fs";
 import { clock } from "../../../tests/clock.js";
 import { siteManifest } from "../../../tests/manifest.js";
 
@@ -101,6 +101,9 @@ export function mount({ path = ORDER + "1000001", body, pages = {}, catalogue = 
     const at = u.pathname + u.search;
     if (pages[at] !== undefined) return pages[at];
     const id = u.searchParams.get("order_id");
+    if (id && u.searchParams.get("action") === "print_invoice") {
+      return existsSync(new URL("./fixtures/invoice-" + id + ".html", import.meta.url)) ? text("invoice-" + id + ".html") : "<p>Not here</p>";
+    }
     return id ? orderBody(id) : "<p>Not here</p>";
   }
   window.document.body.innerHTML = body !== undefined ? body : page(path);

@@ -106,7 +106,7 @@ globalThis.GNB = globalThis.GNB || {};
         left.other++;
         return;
       }
-      var card = GNB.split(row.title);
+      var card = GNB.split(row.title, sku);
       if (!card) {
         left.unreadable++;
         return;

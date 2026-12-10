@@ -18,6 +18,14 @@ test("an order, cut again, is the order", () => {
   expect(cut.order(page(fixture("order-1000001.html")), 0)).toBe(text("order-1000001.html"));
 });
 
+test("an invoice, cut again, is the invoice", () => {
+  expect(cut.invoice(page(fixture("invoice-1000002.html")))).toBe(text("invoice-1000002.html"));
+});
+
+test("the second order, cut again, is the order", () => {
+  expect(cut.order(page(fixture("order-1000002.html")), 1)).toBe(text("order-1000002.html"));
+});
+
 test("the catalogue, cut again, is the catalogue", () => {
   expect(cut.catalogue([JSON.parse(text("catalogue.json"))])).toBe(text("catalogue.json"));
 });

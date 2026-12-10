@@ -623,6 +623,158 @@
     "name": "Llanowar Elves",
     "tcgplayer_productId": 1483
    }
+  },
+  {
+   "product_id": 344075,
+   "sku": "MTG-9ED-064-F-A4CFVHPSUA",
+   "product_data": {
+    "name": "Baleful Stare",
+    "tcgplayer_productId": 12576
+   }
+  },
+  {
+   "product_id": 254325,
+   "sku": "MTG-OGW-184-EXFSEDY41R",
+   "product_data": {
+    "name": "Wastes (184) - Full Art",
+    "tcgplayer_productId": 110547
+   }
+  },
+  {
+   "product_id": 295410,
+   "sku": "MTG-XLN-201-F-WA0MOZBSAO",
+   "product_data": {
+    "name": "Ranging Raptors",
+    "tcgplayer_productId": 145254
+   }
+  },
+  {
+   "product_id": 54994,
+   "sku": "MTG-C17-168-AEIPMQ3XWX",
+   "product_data": {
+    "name": "Crosis, the Purger",
+    "tcgplayer_productId": 139923
+   }
+  },
+  {
+   "product_id": 62868,
+   "sku": "MTG-2XM-207-F-604XIRXGOH",
+   "product_data": {
+    "name": "Maelstrom Pulse",
+    "tcgplayer_productId": 219026
+   }
+  },
+  {
+   "product_id": 165757,
+   "sku": "MTG-WHO-166-F-91ZFPBJSDP",
+   "product_data": {
+    "name": "Vrestin, Menoptra Leader",
+    "tcgplayer_productId": 520256
+   }
+  },
+  {
+   "product_id": 344434,
+   "sku": "MTG-9ED-325-ZD6EYN5WIU",
+   "product_data": {
+    "name": "Sulfurous Springs",
+    "tcgplayer_productId": 12839
+   }
+  },
+  {
+   "product_id": 369317,
+   "sku": "MTG-MEDIA-001-F-6VZZSXMHZO",
+   "product_data": {
+    "name": "Llanowar Elves (Retro Frame)",
+    "tcgplayer_productId": 514812
+   }
+  },
+  {
+   "product_id": 348806,
+   "sku": "MTG-SLD-1747-F-92EJ20CBHD",
+   "product_data": {
+    "name": "Black Panther, Wakandan King (Rainbow Foil)",
+    "tcgplayer_productId": 587977
+   }
+  },
+  {
+   "product_id": 276086,
+   "sku": "MTG-M15-093-F-HYFEXHINZA",
+   "product_data": {
+    "name": "Cruel Sadist",
+    "tcgplayer_productId": 90848
+   }
+  },
+  {
+   "product_id": 352274,
+   "sku": "MTG-SOS-132-LBIZLBICJL",
+   "product_data": {
+    "name": "Tablet of Discovery",
+    "tcgplayer_productId": 689495
+   }
+  },
+  {
+   "product_id": 135886,
+   "sku": "MTG-ONE-282-F-5PIKSHWIWT",
+   "product_data": {
+    "name": "Karumonix, the Rat King (ONE Bundle)",
+    "tcgplayer_productId": 479646
+   }
+  },
+  {
+   "product_id": 312343,
+   "sku": "MTG-PPMKM-220-CR29H8ISAI",
+   "product_data": {
+    "name": "Niv-Mizzet, Guildpact",
+    "tcgplayer_productId": 536659
+   }
+  },
+  {
+   "product_id": 310430,
+   "sku": "MTG-EOC-003-3VLWM7THJY",
+   "product_data": {
+    "name": "Kilo, Apogee Mind (Borderless)",
+    "tcgplayer_productId": 638906
+   }
+  },
+  {
+   "product_id": 110635,
+   "sku": "MTG-BRO-367-QQAXQUTEBB",
+   "product_data": {
+    "name": "The Stone Brain (Extended Art)",
+    "tcgplayer_productId": 452355
+   }
+  },
+  {
+   "product_id": 265823,
+   "sku": "MTG-DFT-347-D9RXN8LTEM",
+   "product_data": {
+    "name": "Hazoret, Godseeker (Borderless)",
+    "tcgplayer_productId": 614311
+   }
+  },
+  {
+   "product_id": 250075,
+   "sku": "MTG-BLC-119-SYX464IHMO",
+   "product_data": {
+    "name": "Farseek",
+    "tcgplayer_productId": 559948
+   }
+  },
+  {
+   "product_id": 285574,
+   "sku": "MTG-M20-337-AMPZNDELBI",
+   "product_data": {
+    "name": "Aggressive Mammoth",
+    "tcgplayer_productId": 192986
+   }
+  },
+  {
+   "product_id": 294204,
+   "sku": "MTG-INV-208-F-TXXCOT7UEI",
+   "product_data": {
+    "name": "Saproling Infestation",
+    "tcgplayer_productId": 7639
+   }
   }
  ]
 }
