@@ -202,6 +202,10 @@ const out =
   "\n";
 
 // The check: nothing gathered above, no email, no long digit run, no token.
+// A value that is its own stand-in, as on a fixture cut again, is not one.
+for (const [real, synthetic] of numbers) if (real === synthetic) secrets.delete(real);
+for (const [real, s] of sellers) if (real === s.name) secrets.delete(real);
+secrets.delete("TOKEN");
 const leaks = [];
 for (const s of secrets) if (s && out.includes(s)) leaks.push("kept: " + s.slice(0, 12) + "...");
 if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(out)) leaks.push("an email address");
