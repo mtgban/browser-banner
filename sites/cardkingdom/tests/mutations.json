@@ -359,14 +359,14 @@
   {
     "guard": "a redrawn line is marked again",
     "file": "src/cartpage.js",
-    "find": "if (!list || reading || writing || (signature(lines) === shown && marked(lines))) {",
-    "replace": "if (!list || reading || writing || signature(lines) === shown) {",
+    "find": "if (!state.list || state.reading || state.writing || (signature(lines) === state.shown && marked(lines))) {",
+    "replace": "if (!state.list || state.reading || state.writing || signature(lines) === state.shown) {",
     "expectFailing": "a line the page redrew is marked again, once"
   },
   {
     "guard": "a list arriving after Escape is not used",
     "file": "src/cartpage.js",
-    "find": "        if (reading !== controller) {\n          return null;\n        }",
+    "find": "        if (state.reading !== controller) {\n          return null;\n        }",
     "replace": "        if (false) {\n          return null;\n        }",
     "expectFailing": "a list that arrives after Escape is not used or kept"
   },
@@ -457,21 +457,21 @@
   {
     "guard": "only one update runs at a time",
     "file": "src/cartpage.js",
-    "find": "    if (writing || locked || reading || peeking) {\n      return;\n    }\n    latest(function () {",
-    "replace": "    if (locked || reading || peeking) {\n      return;\n    }\n    latest(function () {",
+    "find": "    if (state.writing || state.locked || state.reading || state.peeking) {\n      return;\n    }\n    latest(function () {",
+    "replace": "    if (state.locked || state.reading || state.peeking) {\n      return;\n    }\n    latest(function () {",
     "expectFailing": "a second update waits for the first even if its button is enabled again"
   },
   {
     "guard": "a failed update locks the others",
     "file": "src/cartpage.js",
-    "find": "    locked = true;\n    updates(true);",
-    "replace": "    updates(false);",
+    "find": "    state.locked = true;\n",
+    "replace": "",
     "expectFailing": "a failed update locks every other until the page is reloaded"
   },
   {
     "guard": "a stale list sends nothing",
     "file": "src/cartpage.js",
-    "find": "if (!CKB.fresh(list, Date.now())) {\n      swap(box,",
+    "find": "if (!CKB.fresh(state.list, Date.now())) {\n      swap(box,",
     "replace": "if (false) {\n      swap(box,",
     "expectFailing": "a list that went stale since it was read sends nothing"
   },
@@ -506,8 +506,8 @@
   {
     "guard": "the panel stays busy through a reload",
     "file": "src/cartpage.js",
-    "find": "    if (answer.outcome === \"repriced\") {\n      panel.release();",
-    "replace": "    if (answer.outcome === \"repriced\") {\n      panel.busy(false);",
+    "find": "    state.leaving = true;\n    panel.release();",
+    "replace": "    panel.busy(false);",
     "expectFailing": "one click sends one request, for the line's quantity, then reloads"
   },
   {
@@ -541,8 +541,8 @@
   {
     "guard": "Update all sends nothing from a stale list",
     "file": "src/cartpage.js",
-    "find": "if (!CKB.fresh(list, Date.now())) {\n      panel.fail(",
-    "replace": "if (false) {\n      panel.fail(",
+    "find": "if (!CKB.fresh(state.list, Date.now())) {\n      fail(",
+    "replace": "if (false) {\n      fail(",
     "expectFailing": "sends nothing once the list has gone stale"
   },
   {
@@ -562,29 +562,29 @@
   {
     "guard": "Escape stops Update all",
     "file": "src/cartpage.js",
-    "find": "          run.stopped = true;\n",
+    "find": "          state.run.stopped = true;\n",
     "replace": "",
     "expectFailing": "Escape stops it once the request in flight is answered"
   },
   {
     "guard": "a cart Update all changed is reloaded",
     "file": "src/cartpage.js",
-    "find": "    if (run.changed) {",
+    "find": "    if (state.run.changed) {",
     "replace": "    if (false) {",
     "expectFailing": "updates every better line, top to bottom, then reloads"
   },
   {
     "guard": "the count jumps to a better line",
     "file": "src/cartpage.js",
-    "find": "panel.jump(counts[key] ? next : null);",
+    "find": "panel.jump(!working && counts && counts[key] ? next : null);",
     "replace": "panel.jump(null);",
     "expectFailing": "takes the page to each better line in turn, and round again"
   },
   {
     "guard": "the jump goes round again",
     "file": "src/cartpage.js",
-    "find": "jumped = (jumped + 1) % boxes.length;",
-    "replace": "jumped = Math.min(jumped + 1, boxes.length - 1);",
+    "find": "state.jumped = (state.jumped + 1) % boxes.length;",
+    "replace": "state.jumped = Math.min(state.jumped + 1, boxes.length - 1);",
     "expectFailing": "takes the page to each better line in turn, and round again"
   },
   {
@@ -667,14 +667,14 @@
   {
     "guard": "lines left unmarked do not set off another marking",
     "file": "src/cartpage.js",
-    "find": "return !wanted[l.lineID] || !(l.host || l.details) ||",
+    "find": "return !state.wanted[l.lineID] || !(l.host || l.details) ||",
     "replace": "return !(l.host || l.details) ||",
     "expectFailing": "its own marks, and the lines it leaves unmarked, do not make it mark again"
   },
   {
     "guard": "Refresh is greyed out while the list is fresh",
     "file": "src/cartpage.js",
-    "find": "button.disabled = left > 0 && !newer;",
+    "find": "button.disabled = left > 0 && !state.newer;",
     "replace": "button.disabled = false;",
     "expectFailing": "Refresh is greyed out while the list is fresh, and comes back as it ages"
   },
@@ -772,15 +772,15 @@
   {
     "guard": "CSV is ready once the cart is marked",
     "file": "src/cartpage.js",
-    "find": "    csv.disabled = false;",
-    "replace": "    csv.disabled = true;",
+    "find": "      csv.disabled = !counts;",
+    "replace": "      csv.disabled = true;",
     "expectFailing": "is ready on load with a kept list"
   },
   {
     "guard": "CSV starts greyed",
     "file": "src/cartpage.js",
-    "find": "    csv.disabled = true;\n",
-    "replace": "",
+    "find": "      csv.disabled = !counts;",
+    "replace": "      csv.disabled = false;",
     "expectFailing": "is greyed out until a list is in hand, then saves the sell cart"
   },
   {
@@ -800,28 +800,28 @@
   {
     "guard": "a newer list is read before updating",
     "file": "src/cartpage.js",
-    "find": "      if (newer) {\n        check(then);\n      } else {\n        then();\n      }",
+    "find": "      if (state.newer) {\n        check(then);\n      } else {\n        then();\n      }",
     "replace": "      then();",
     "expectFailing": "a newer list is read first, and a line no longer better sends nothing"
   },
   {
     "guard": "a list read a while ago is checked",
     "file": "src/cartpage.js",
-    "find": "if (!newer && Date.now() - checked < CKB.CHECK_GAP) {",
-    "replace": "if (!newer) {",
+    "find": "if (!state.newer && Date.now() - state.checked < CKB.CHECK_GAP) {",
+    "replace": "if (!state.newer) {",
     "expectFailing": "a list read a while ago is checked before sending"
   },
   {
     "guard": "a list just read counts as checked",
     "file": "src/cartpage.js",
-    "find": "            checked = Date.now();\n            newer = false;\n            noted(fetched.createdAt);",
-    "replace": "            newer = false;\n            noted(fetched.createdAt);",
+    "find": "            state.checked = Date.now();\n            state.newer = false;\n            noted(fetched.createdAt);",
+    "replace": "            state.newer = false;\n            noted(fetched.createdAt);",
     "expectFailing": "a list just read is not checked again"
   },
   {
     "guard": "Refresh comes back for a newer list",
     "file": "src/cartpage.js",
-    "find": "button.disabled = left > 0 && !newer;",
+    "find": "button.disabled = left > 0 && !state.newer;",
     "replace": "button.disabled = left > 0;",
     "expectFailing": "a kept list CK has a newer one of brings Refresh back, and says so"
   },
@@ -870,35 +870,35 @@
   {
     "guard": "a page shown again reads the clock again",
     "file": "src/cartpage.js",
-    "find": "    refreshable();\n    // A page that refused",
+    "find": "    render();\n    // A page that refused",
     "replace": "    // A page that refused",
     "expectFailing": "a page shown again after the computer slept through the hour brings Refresh back"
   },
   {
     "guard": "a list past the hour is not checked with CK",
     "file": "src/cartpage.js",
-    "find": "if (!locked && !newer && CKB.fresh(list, Date.now())) {",
-    "replace": "if (!locked && !newer) {",
+    "find": "if (!state.locked && !state.newer && CKB.fresh(state.list, Date.now())) {",
+    "replace": "if (!state.locked && !state.newer) {",
     "expectFailing": "a page shown again after the computer slept through the hour brings Refresh back"
   },
   {
     "guard": "a page going to the background asks nothing",
     "file": "src/cartpage.js",
-    "find": "if (document.hidden || !list || reading",
-    "replace": "if (!list || reading",
+    "find": "if (document.hidden || !state.list || busy()) {",
+    "replace": "if (!state.list || busy()) {",
     "expectFailing": "a page shown again a while after CK last said asks again"
   },
   {
     "guard": "a page that refused an update keeps saying so when shown again",
     "file": "src/cartpage.js",
-    "find": "if (!locked && !newer && CKB.fresh(",
-    "replace": "if (!newer && CKB.fresh(",
+    "find": "if (!state.locked && !state.newer && CKB.fresh(",
+    "replace": "if (!state.newer && CKB.fresh(",
     "expectFailing": "a failed update locks every other until the page is reloaded"
   },
   {
     "guard": "a check already asking is not asked again",
     "file": "src/cartpage.js",
-    "find": "    if (asking) {\n      return asking;\n    }\n",
+    "find": "    if (state.asking) {\n      return state.asking;\n    }\n",
     "replace": "",
     "expectFailing": "a page opened in the background and shown while it asks does not ask twice"
   },
@@ -1059,14 +1059,14 @@
   {
     "guard": "BAN is greyed out until a list is in hand",
     "file": "src/cartpage.js",
-    "find": "    csv.disabled = true;\n    ban.disabled = true;\n",
-    "replace": "    csv.disabled = true;\n",
+    "find": "      ban.disabled = !counts;",
+    "replace": "      ban.disabled = false;",
     "expectFailing": "is greyed out until a list is in hand, like CSV"
   },
   {
     "guard": "BAN sends the rows with their Scryfall ids",
     "file": "src/cartpage.js",
-    "find": "CKB.cartCSV(lines, list), lines.length",
+    "find": "CKB.cartCSV(lines, state.list), lines.length",
     "replace": "CKB.cartCSV(lines, null), lines.length",
     "expectFailing": "opens mtgban's handoff and gives it the cart once it is listening"
   },
@@ -1080,8 +1080,8 @@
   {
     "guard": "a send that failed says why",
     "file": "src/cartpage.js",
-    "find": "      if (error) {\n        panel.fail(error);",
-    "replace": "      if (false) {\n        panel.fail(error);",
+    "find": "      if (error) {\n        fail(error);",
+    "replace": "      if (false) {\n        fail(error);",
     "expectFailing": "a blocked tab says so"
   },
   {
@@ -1297,8 +1297,29 @@
   {
     "guard": "a cart the list cannot mark says why",
     "file": "src/cartpage.js",
-    "find": "        if (!reading) {\n          panel.fail(",
-    "replace": "        if (false) {\n          panel.fail(",
+    "find": "        if (!state.reading) {\n          fail(",
+    "replace": "        if (false) {\n          fail(",
     "expectFailing": "a cart that cannot be marked with the list read says why"
+  },
+  {
+    "guard": "a check before an update leaves the panel drawn from state",
+    "file": "src/cartpage.js",
+    "find": "        noted(state.list.createdAt);\n        render();\n        go();",
+    "replace": "        noted(state.list.createdAt);\n        panel.busy(false);\n        go();",
+    "expectFailing": "a check that ends in Check again leaves the panel as the list has it"
+  },
+  {
+    "guard": "a background check keeps what the panel says",
+    "file": "src/cartpage.js",
+    "find": "      state.newer = isNewer;\n      render();",
+    "replace": "      state.newer = isNewer;\n      summarize();",
+    "expectFailing": "a check answering in the background keeps what the panel says"
+  },
+  {
+    "guard": "nothing in the row works while work runs",
+    "file": "src/cartpage.js",
+    "find": "    if (!working) {\n      button.disabled",
+    "replace": "    if (true) {\n      button.disabled",
+    "expectFailing": "nothing in the row works while the list is read"
   }
 ]
