@@ -572,9 +572,12 @@ describe("Update price", () => {
     await it.idle();
     expect(it.written.length).toBe(1);
     expect(it.reloads).toEqual([]);
+    // Past the last check, so a page that would ask CK again does.
+    it.later(it.window.CKB.CHECK_GAP);
     it.shown(true);
     await it.idle();
     expect(it.failed()).toBe(true);
+    expect(it.asked.length).toBe(1);
   });
 
   test("a list that went stale since it was read sends nothing", async () => {
@@ -978,6 +981,63 @@ describe("checking the list with CK before updating", () => {
     await it.idle();
     expect(it.asked.length).toBe(2);
     expect(it.written.length).toBe(1);
+  });
+
+  test("a check that ends in Check again leaves the panel as the list has it", async () => {
+    const it = await mountCart({ prices: listed(), writes: () => Promise.resolve(answer) });
+    it.button().click();
+    await it.idle();
+    const word = it.word();
+    it.window.CKB.CHECK_GAP = 0;
+    // Synthetic: the page now shows the line at the list's price.
+    const wrapper = it.window.document.querySelector('.save-for-later-button a[data-ckproductid="206649"]').closest(".cart-item-wrapper");
+    wrapper.querySelector(".item-price-wrapper").firstChild.textContent = " $28.50 ";
+    wrapper.querySelector(".item-price-wrapper small").textContent = " $28.50 /ea ";
+    it.update(206649).click();
+    await it.idle();
+    expect([it.asked.length, it.written.length]).toEqual([2, 0]);
+    expect(it.mark(206649).badge).toBe("Check again");
+    // The list is still fresh, so Refresh stays greyed, and the heading
+    // counts again rather than saying the check.
+    expect([it.button().disabled, it.word()]).toEqual([true, word]);
+  });
+
+  test("a check answering in the background keeps what the panel says", async () => {
+    const newer = listed();
+    newer.meta.created_at = "2026-09-17 05:04:00";
+    let served = null;
+    const it = await mountCart({
+      kept: CKB.reducePrices(listed(), Date.now()),
+      blockPopups: true,
+      respond: (resolve) => {
+        served = () => resolve(new Response(JSON.stringify(newer), { status: 200 }));
+      },
+    });
+    it.ban().click();
+    expect(it.failed()).toBe(true);
+    served();
+    await it.idle();
+    expect(it.asked.length).toBe(1);
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toBe("The upload page was blocked; allow pop-ups here and try again");
+    // What it said still stands for Refresh, back for the newer list.
+    expect(it.button().disabled).toBe(false);
+  });
+
+  test("nothing in the row works while the list is read", async () => {
+    let served = null;
+    const it = await mountCart({
+      respond: (resolve) => {
+        served = () => resolve(new Response(JSON.stringify(listed()), { status: 200 }));
+      },
+    });
+    it.button().click();
+    await it.settle();
+    expect(it.busy()).toBe(true);
+    expect([it.button().disabled, it.csv().disabled, it.ban().disabled]).toEqual([true, true, true]);
+    served();
+    await it.idle();
+    expect([it.button().disabled, it.csv().disabled, it.ban().disabled]).toEqual([true, false, false]);
   });
 
   test("a list just read is not checked again", async () => {

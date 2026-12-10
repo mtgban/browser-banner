@@ -52,39 +52,53 @@
   var button = null;
   var csv = null;
   var ban = null;
-  var list = null;
-  var reading = null;
-  var shown = "";
-  var store = CKB.openStore();
-  // writing is an Update price in flight; locked is a cart whose state is no
-  // longer known after a failed one, so no other update may be sent before
-  // the page is reloaded.
-  var writing = false;
-  var locked = false;
-  var lastSummary = null;
-  // wanted is the lines the last marking gave a mark, by line id.
-  var wanted = {};
-  var expiry = null;
-  // all is the Update all control the last marking placed, if any; run is
-  // an Update all under way; jumped is the line the heading last went to.
+  // all is the Update all control the last marking placed, if any.
   var all = null;
-  var run = null;
-  // seen is what CK's answers to Update price said it pays now, by product
-  // id, against the list in hand (store.js keeps it).
-  var seen = {};
-  // checked is when CK last said which list it serves, and newer whether
-  // that is a newer one than the list in hand; peeking is a check an update
-  // waits for, and asking one nothing waits for.
-  var checked = 0;
-  var newer = false;
-  var peeking = false;
-  var asking = null;
+  var expiry = null;
+  var store = CKB.openStore();
+
+  // state is everything the panel knows, and render() draws the panel from
+  // it: nothing else sets the heading, the tooltip or which controls work.
+  var state = {
+    // list is the price list in hand, and seen what CK's answers to Update
+    // price said it pays now, by product id, against it (store.js keeps it).
+    list: null,
+    seen: {},
+    // checked is when CK last said which list it serves, newer whether that
+    // is a newer one than the list in hand, and asking a check nothing waits
+    // for.
+    checked: 0,
+    newer: false,
+    asking: null,
+    // reading is a read of the list in flight, peeking a check an update
+    // waits for, and writing an Update price in flight, progress its word;
+    // run is an Update all under way.
+    reading: null,
+    peeking: false,
+    writing: false,
+    progress: "",
+    run: null,
+    // locked is a cart whose state is no longer known after a failed update,
+    // so no other may be sent before the page is reloaded; leaving is a page
+    // let go for a reload, drawn no more until then.
+    locked: false,
+    leaving: false,
+    // counts is the last marking's verdicts, shown its cart's signature,
+    // wanted the lines it gave a mark, by line id, and jumped the line the
+    // heading last went to.
+    counts: null,
+    shown: "",
+    wanted: {},
+    jumped: -1,
+    // said is what the last piece of work said, a mark and a recap, standing
+    // in for the count's own until the cart is marked again.
+    said: null,
+  };
 
   // A list checked with CK this recently is taken as its latest, on this
   // page or the next. Cloudflare holds the list about ten minutes, so a
   // check sooner than this could not see a newer one anyway.
   CKB.CHECK_GAP = 300000;
-  var jumped = -1;
 
   CKB.reload = function () {
     location.reload();
@@ -172,7 +186,6 @@
       // CK's own btn class, so the box's `.btn` rule draws it like Save for Later.
       badge.className = "btn ban-update";
       badge.textContent = "Update price";
-      badge.disabled = writing || locked;
       badge.addEventListener("click", function () {
         update(line.lineID, line.productID);
       });
@@ -208,18 +221,101 @@
     box.querySelector(".ban-linetip").textContent = tip;
   }
 
-  function updates(disabled) {
+  function busy() {
+    return !!(state.reading || state.peeking || state.writing);
+  }
+
+  // heading is the heading's word: the work under way, or else how many
+  // lines the list favours, once the cart is marked.
+  function heading() {
+    if (state.reading) {
+      return "fetching API";
+    }
+    if (state.peeking) {
+      return "checking API";
+    }
+    if (state.writing) {
+      return state.progress;
+    }
+    var top = ORDER[side][0];
+    if (!state.counts) {
+      return "";
+    }
+    return state.counts[top[0]] ? state.counts[top[0]] + " " + top[1] : "ready";
+  }
+
+  // render draws the panel from state: the heading and its jump, the mark
+  // and recap, the spinner, and which controls work, in the panel and on
+  // the lines. Refresh is greyed out while the list in hand is fresh, since
+  // reading it again would change nothing, and comes back as it ages.
+  function render() {
+    if (state.leaving) {
+      return;
+    }
+    var counts = state.counts;
+    var working = busy();
+    var key = ORDER[side][0][0];
+    panel.word(heading());
+    panel.jump(!working && counts && counts[key] ? next : null);
+    var said = state.said || (counts ? { mark: "done", recap: recapOf(counts) } : { mark: "", recap: "" });
+    panel.mark(said.mark);
+    panel.recap(said.recap);
+    panel.busy(working);
+    button.textContent = counts ? "Refresh" : "Load prices";
+    var left = state.list ? state.list.fetchedAt + CKB.LIST_TTL - Date.now() : 0;
+    if (!working) {
+      button.disabled = left > 0 && !state.newer;
+      // A marked cart has a list in hand, so CSV and BAN are ready.
+      csv.disabled = !counts;
+      ban.disabled = !counts;
+    }
     var controls = document.querySelectorAll(".ban-update, .ban-update-all");
     for (var i = 0; i < controls.length; i++) {
-      controls[i].disabled = disabled || locked;
+      controls[i].disabled = state.writing || state.peeking || state.locked;
     }
+    clearTimeout(expiry);
+    if (left > 0) {
+      expiry = setTimeout(render, left);
+    }
+  }
+
+  // say stands a mark and a recap in for the count's own.
+  function say(mark, recap) {
+    state.said = { mark: mark, recap: recap };
+    render();
+  }
+
+  function fail(message) {
+    say("failed", message);
+  }
+
+  // summarize lets the count speak for the panel again.
+  function summarize() {
+    state.said = null;
+    render();
+  }
+
+  // write starts an update, progress its word.
+  function write(progress) {
+    state.writing = true;
+    state.progress = progress;
+    state.said = { mark: "", recap: "" };
+    render();
+  }
+
+  // leave lets the page go for a reload, so the cart shows CK's own figures:
+  // the panel stays busy, and nothing else is sent, until then.
+  function leave() {
+    state.leaving = true;
+    panel.release();
+    CKB.reload();
   }
 
   // update sends the one request for the line its control was made for,
   // once the line is still that line, still better, and the list still
   // fresh; otherwise it asks for a new check and sends nothing.
   function update(lineID, productID) {
-    if (writing || locked || reading || peeking) {
+    if (state.writing || state.locked || state.reading || state.peeking) {
       return;
     }
     latest(function () {
@@ -231,7 +327,7 @@
   function noted(createdAt) {
     store
       .then(function (s) {
-        return CKB.keepCheck(s, createdAt, checked, newer);
+        return CKB.keepCheck(s, createdAt, state.checked, state.newer);
       })
       .catch(function () {});
   }
@@ -240,25 +336,23 @@
   // it said in the last few minutes, here or on another page, or is being
   // asked already, and shows the answer once no other work holds the panel.
   function ask(s) {
-    if (asking) {
-      return asking;
+    if (state.asking) {
+      return state.asking;
     }
-    var asked = list;
+    var asked = state.list;
     var told = function (at, isNewer) {
-      if (list !== asked || reading) {
+      if (state.list !== asked || state.reading) {
         return false;
       }
-      checked = at;
-      newer = isNewer;
-      if (!writing && !peeking) {
-        lastSummary();
-      }
+      state.checked = at;
+      state.newer = isNewer;
+      render();
       return true;
     };
     var done = function () {
-      asking = null;
+      state.asking = null;
     };
-    asking = CKB.keptCheck(s, asked.createdAt).then(function (check) {
+    state.asking = CKB.keptCheck(s, asked.createdAt).then(function (check) {
       if (check && Date.now() - check.at < CKB.CHECK_GAP) {
         told(check.at, check.newer);
         return null;
@@ -269,20 +363,20 @@
         }
       });
     });
-    asking.then(done, done);
-    return asking;
+    state.asking.then(done, done);
+    return state.asking;
   }
 
   // back runs when the page is shown again. A timer does not count the
   // time the computer slept, so the hour may be up already, and CK may
   // have built a newer list since it last said.
   function back() {
-    if (document.hidden || !list || reading || writing || peeking) {
+    if (document.hidden || !state.list || busy()) {
       return;
     }
-    refreshable();
+    render();
     // A page that refused an update keeps saying so until it is reloaded.
-    if (!locked && !newer && CKB.fresh(list, Date.now())) {
+    if (!state.locked && !state.newer && CKB.fresh(state.list, Date.now())) {
       store.then(ask).catch(function () {});
     }
   }
@@ -293,39 +387,35 @@
   // newer. A peek that fails tells nothing, and then goes ahead, CK's own
   // answer to Update price still deciding what happened.
   function latest(then) {
-    if (!newer && Date.now() - checked < CKB.CHECK_GAP) {
+    if (!state.newer && Date.now() - state.checked < CKB.CHECK_GAP) {
       then();
       return;
     }
     var go = function () {
-      if (newer) {
+      if (state.newer) {
         check(then);
       } else {
         then();
       }
     };
-    if (newer) {
+    if (state.newer) {
       go();
       return;
     }
-    peeking = true;
-    updates(true);
-    panel.word("checking API");
-    panel.busy(true);
+    state.peeking = true;
+    render();
     CKB.peekList().then(
       function (createdAt) {
-        peeking = false;
-        panel.busy(false);
-        checked = Date.now();
-        newer = createdAt !== list.createdAt;
-        noted(list.createdAt);
-        updates(false);
+        state.peeking = false;
+        state.checked = Date.now();
+        state.newer = createdAt !== state.list.createdAt;
+        noted(state.list.createdAt);
+        render();
         go();
       },
       function () {
-        peeking = false;
-        panel.busy(false);
-        updates(false);
+        state.peeking = false;
+        render();
         then();
       }
     );
@@ -338,14 +428,14 @@
     var box = document.querySelector('.ban-line[data-line="' + lineID + '"]');
     // A newer list read first may leave the line nothing to update.
     if (!box || !box.querySelector(".ban-update")) {
-      lastSummary();
+      summarize();
       return;
     }
-    if (!CKB.fresh(list, Date.now())) {
+    if (!CKB.fresh(state.list, Date.now())) {
       swap(box, "Check again", "warn", "The price list is over an hour old; check prices again before updating.");
       return;
     }
-    var result = line ? CKB.compare(line, list, side, seen) : null;
+    var result = line ? CKB.compare(line, state.list, side, state.seen) : null;
     if (!result || result.verdict !== "better") {
       swap(box, "Check again", "warn", "This line changed since it was marked; check prices again.");
       return;
@@ -354,13 +444,8 @@
     line.productID = result.id;
     line.listed = result.price;
 
-    writing = true;
-    updates(true);
     box.querySelector(".ban-update").textContent = "Updating";
-    panel.clear();
-    panel.jump(null);
-    panel.word("updating");
-    panel.busy(true);
+    write("updating");
     CKB.updatePrice(line)
       .then(function (answer) {
         return answered(line, box, answer);
@@ -375,8 +460,7 @@
     // Both of these end in a reload, so the line stays "Updating", and the
     // panel busy, until the cart shows CK's own figures; nothing else is sent.
     if (answer.outcome === "repriced") {
-      panel.release();
-      CKB.reload();
+      leave();
       return;
     }
     if (answer.outcome === "quantity") {
@@ -385,8 +469,7 @@
           refused(box, "Card Kingdom set this line to " + answer.qty + ", and putting back " + line.qty + " failed");
           return;
         }
-        panel.release();
-        CKB.reload();
+        leave();
       });
     }
     if (answer.outcome === "lowered") {
@@ -398,12 +481,10 @@
       return;
     }
 
-    writing = false;
-    panel.busy(false);
+    state.writing = false;
     settled(line, box, answer);
-    updates(false);
     placeAll();
-    lastSummary();
+    summarize();
   }
 
   // learn keeps what CK's answer said it pays now for the line's card, so
@@ -412,8 +493,9 @@
     if (answer.buy === undefined) {
       return;
     }
-    seen[line.productID] = { buy: answer.buy, kept: answer.outcome === "kept" };
-    var createdAt = list.createdAt;
+    state.seen[line.productID] = { buy: answer.buy, kept: answer.outcome === "kept" };
+    var createdAt = state.list.createdAt;
+    var seen = state.seen;
     store
       .then(function (s) {
         return CKB.keepSeen(s, createdAt, seen);
@@ -442,14 +524,11 @@
   // more until the page is reloaded, since the cart may no longer be what
   // the page shows.
   function refused(box, message, badge) {
-    writing = false;
-    run = null;
-    panel.busy(false);
-    locked = true;
-    updates(true);
+    state.writing = false;
+    state.run = null;
+    state.locked = true;
     swap(box, badge || "Not updated", "bad", message + ". Reload the page to see what Card Kingdom holds.");
-    lastSummary();
-    panel.fail(message + ". Reload the page to see what Card Kingdom holds; no other update will be sent until then.");
+    fail(message + ". Reload the page to see what Card Kingdom holds; no other update will be sent until then.");
   }
 
   // broke ends an update the page itself failed on once CK had answered as
@@ -463,19 +542,19 @@
   // that fails. Escape stops it once the request in flight is answered. A
   // cart CK changed is reloaded at the end.
   function updateAll() {
-    if (writing || locked || reading || peeking) {
+    if (state.writing || state.locked || state.reading || state.peeking) {
       return;
     }
     latest(updateEvery);
   }
 
   function updateEvery() {
-    if (!CKB.fresh(list, Date.now())) {
-      panel.fail("The price list is over an hour old; load prices again before updating.");
+    if (!CKB.fresh(state.list, Date.now())) {
+      fail("The price list is over an hour old; load prices again before updating.");
       return;
     }
     var lines = CKB.readCart(document, location.href, side).filter(function (l) {
-      var result = CKB.compare(l, list, side, seen);
+      var result = CKB.compare(l, state.list, side, state.seen);
       if (result.verdict !== "better" || !document.querySelector('.ban-line[data-line="' + l.lineID + '"] .ban-update')) {
         return false;
       }
@@ -484,30 +563,27 @@
       return true;
     });
     if (!lines.length) {
-      lastSummary();
+      summarize();
       return;
     }
-    writing = true;
-    run = { stopped: false, changed: false };
-    updates(true);
+    state.run = { stopped: false, changed: false };
     all.querySelector("button").textContent = "Updating";
-    panel.clear();
-    panel.jump(null);
-    panel.busy(true);
+    write("updating");
     send(lines, 0);
   }
 
   function send(lines, i) {
-    if (i >= lines.length || run.stopped) {
+    if (i >= lines.length || state.run.stopped) {
       ran();
       return;
     }
     var line = lines[i];
     var box = document.querySelector('.ban-line[data-line="' + line.lineID + '"]');
-    panel.word("updating " + (i + 1) + "/" + lines.length);
+    state.progress = "updating " + (i + 1) + "/" + lines.length;
+    render();
     CKB.after(i ? CKB.PACE : 0)
       .then(function () {
-        if (run.stopped) {
+        if (state.run.stopped) {
           return null;
         }
         box.querySelector(".ban-update").textContent = "Updating";
@@ -520,7 +596,7 @@
         }
         learn(line, answer);
         if (answer.outcome === "repriced") {
-          run.changed = true;
+          state.run.changed = true;
           swap(box, "Updated", "good", "Card Kingdom now pays " + each(answer.buy) + ".");
           send(lines, i + 1);
         } else if (answer.outcome === "kept" || answer.outcome === "current") {
@@ -529,7 +605,7 @@
         } else if (answer.outcome === "lowered") {
           lowered(line, box, answer);
         } else if (answer.outcome === "quantity") {
-          run.changed = true;
+          state.run.changed = true;
           return CKB.restoreQuantity(line, answer.lineID, line.qty).then(function (restored) {
             if (!restored) {
               refused(box, "Card Kingdom set this line to " + answer.qty + ", and putting back " + line.qty + " failed");
@@ -550,17 +626,14 @@
   // ran ends an Update all that was not refused: with a reload when CK
   // changed the cart, so it shows CK's own figures, or else as it stands.
   function ran() {
-    if (run.changed) {
-      panel.release();
-      CKB.reload();
+    if (state.run.changed) {
+      leave();
       return;
     }
-    writing = false;
-    run = null;
-    panel.busy(false);
-    updates(false);
+    state.writing = false;
+    state.run = null;
     placeAll();
-    lastSummary();
+    summarize();
   }
 
   // placeAll puts Update all under the sidebar's Empty Cart once the cart is
@@ -603,7 +676,6 @@
       all.appendChild(tip);
     } else {
       control.textContent = "Update " + n + (n === 1 ? " price" : " prices");
-      control.disabled = writing || locked;
       control.addEventListener("click", updateAll);
     }
     slot.after(all);
@@ -616,9 +688,9 @@
     if (!boxes.length) {
       return;
     }
-    jumped = (jumped + 1) % boxes.length;
-    boxes[jumped].scrollIntoView({ block: "center" });
-    boxes[jumped].querySelector(".ban-update, .ban-badge").focus({ preventScroll: true });
+    state.jumped = (state.jumped + 1) % boxes.length;
+    boxes[state.jumped].scrollIntoView({ block: "center" });
+    boxes[state.jumped].querySelector(".ban-update, .ban-badge").focus({ preventScroll: true });
   }
 
   function signature(lines) {
@@ -629,17 +701,11 @@
       .join("|");
   }
 
-  // summary is the panel's count and its tooltip: how many lines the list
-  // now favours, every verdict by name, and when the list was built, with
-  // how many of its rows could not be read when any could not.
-  function summary(counts) {
-    var key = ORDER[side][0][0];
-    panel.word(counts[key] ? counts[key] + " " + ORDER[side][0][1] : "ready");
-    panel.mark("done");
-    panel.jump(counts[key] ? next : null);
-    refreshable();
-
-    // "2 prices are the same", then when the list is from, on its own line.
+  // recapOf is the count's tooltip: every verdict by name, and when the
+  // list was built, with how many of its rows could not be read when any
+  // could not. "2 prices are the same", then when the list is from, on its
+  // own line.
+  function recapOf(counts) {
     var said = [];
     ORDER[side].concat(SKIPPED).forEach(function (pair) {
       var n = counts[pair[0]];
@@ -647,129 +713,99 @@
         said.push(said.length ? n + " " + pair[1] : n + (n === 1 ? " price is " : " prices are ") + pair[1]);
       }
     });
+    var list = state.list;
     var built = "Price list of " + list.createdAt.replace(/:\d\d$/, "");
     if (list.skipped > 0) {
       built += " (" + list.skipped + (list.skipped === 1 ? " row" : " rows") + " unreadable)";
     }
-    if (newer) {
+    if (state.newer) {
       built += "; a newer one is out";
     }
-    panel.recap(said.join(", ") + "\n" + built);
-  }
-
-  // refreshable greys Refresh out while the list in hand is fresh, since
-  // reading it again would change nothing, and brings it back as it ages.
-  // A marked cart has a list in hand, so CSV is ready.
-  function refreshable() {
-    var left = list ? list.fetchedAt + CKB.LIST_TTL - Date.now() : 0;
-    button.disabled = left > 0 && !newer;
-    csv.disabled = false;
-    ban.disabled = false;
-    clearTimeout(expiry);
-    if (left > 0) {
-      expiry = setTimeout(refreshable, left);
-    }
+    return said.join(", ") + "\n" + built;
   }
 
   function annotate() {
     var lines = CKB.readCart(document, location.href, side);
     var counts = {};
-    wanted = {};
+    state.wanted = {};
     lines.forEach(function (line) {
-      var result = CKB.compare(line, list, side, seen);
+      var result = CKB.compare(line, state.list, side, state.seen);
       mark(line, result);
       counts[result.verdict] = (counts[result.verdict] || 0) + 1;
       if (result.verdict !== "same") {
-        wanted[line.lineID] = true;
+        state.wanted[line.lineID] = true;
       }
     });
-    shown = signature(lines);
-    jumped = -1;
+    state.counts = counts;
+    state.shown = signature(lines);
+    state.jumped = -1;
     placeAll();
-    lastSummary = function () {
-      summary(counts);
-    };
-    lastSummary();
-    button.textContent = "Refresh";
+    summarize();
   }
 
   // marked says whether every line the last marking marked still has it.
   function marked(lines) {
     return (!all || document.contains(all)) && lines.every(function (l) {
-      return !wanted[l.lineID] || !(l.host || l.details) || (l.host && l.host.querySelector('.ban-line[data-line="' + l.lineID + '"]'));
+      return !state.wanted[l.lineID] || !(l.host || l.details) || (l.host && l.host.querySelector('.ban-line[data-line="' + l.lineID + '"]'));
     });
-  }
-
-  function idle() {
-    csv.disabled = true;
-    ban.disabled = true;
-    panel.jump(null);
-    panel.word("");
-    panel.clear();
-    panel.hint("Compare this cart with Card Kingdom's price list, read once and kept for an hour");
   }
 
   // saveCSV writes the cart as it stands, each line with its Scryfall id
   // from the list in hand, of any age since ids do not go stale. It is
   // greyed out until a list is in hand.
   function saveCSV() {
-    if (reading || writing) {
+    if (state.reading || state.writing) {
       return;
     }
-    CKB.download(CKB.cartCSV(CKB.readCart(document, location.href, side), list), "ck-" + side + "-cart.csv");
+    CKB.download(CKB.cartCSV(CKB.readCart(document, location.href, side), state.list), "ck-" + side + "-cart.csv");
   }
 
   // sendToBan hands the rows CSV would save to mtgban's upload, Magic's, in
   // a tab of its own. It runs straight from the click: window.open needs
   // one. Greyed out with CSV, so the rows always carry their Scryfall ids.
   function sendToBan() {
-    if (reading || writing) {
+    if (state.reading || state.writing) {
       return;
     }
     var lines = CKB.readCart(document, location.href, side);
     // Until mtgban's page says it is listening, which it does only once the
     // reader is signed in there with the upload open to them.
-    panel.clear();
-    panel.recap("Waiting for mtgban's upload page to take the cart");
-    CKB.handOff("magic", CKB.cartCSV(lines, list), lines.length, function (error) {
+    say("", "Waiting for mtgban's upload page to take the cart");
+    CKB.handOff("magic", CKB.cartCSV(lines, state.list), lines.length, function (error) {
       // The later send speaks for itself.
       if (error === CKB.REPLACED) {
         return;
       }
       if (error) {
-        panel.fail(error);
+        fail(error);
         return;
       }
-      panel.mark("done");
-      panel.recap("Sent " + lines.length + (lines.length === 1 ? " line" : " lines") + " to BAN");
+      say("done", "Sent " + lines.length + (lines.length === 1 ? " line" : " lines") + " to BAN");
     });
   }
 
   // check reads the list and marks the cart with it, and then, once the
   // cart is marked, calls then when given.
   function check(then) {
-    if (writing) {
+    if (state.writing) {
       return;
     }
     var controller = new AbortController();
-    reading = controller;
-    panel.clear();
-    panel.jump(null);
-    panel.word("fetching API");
-    panel.busy(true);
+    state.reading = controller;
+    state.said = { mark: "", recap: "" };
+    render();
     CKB.fetchList({ signal: controller.signal })
       .then(function (fetched) {
-        if (reading !== controller) {
+        if (state.reading !== controller) {
           return null;
         }
-        reading = null;
-        list = fetched;
-        panel.busy(false);
+        state.reading = null;
+        state.list = fetched;
         return store.then(function (s) {
           return CKB.keptSeen(s, fetched.createdAt).then(function (prices) {
-            seen = prices;
-            checked = Date.now();
-            newer = false;
+            state.seen = prices;
+            state.checked = Date.now();
+            state.newer = false;
             noted(fetched.createdAt);
             annotate();
             if (typeof then === "function") {
@@ -780,20 +816,19 @@
         });
       }, function (err) {
         // A read Escape cancelled has nothing to say.
-        if (reading !== controller) {
+        if (state.reading !== controller) {
           return;
         }
-        reading = null;
-        panel.busy(false);
+        state.reading = null;
         return restore().then(function () {
-          panel.fail(err && err.message ? err.message : String(err));
+          fail(err && err.message ? err.message : String(err));
         });
       })
       .catch(function (err) {
         // The list came, and marking the cart with it failed; a read begun
         // since holds the panel.
-        if (!reading) {
-          panel.fail(err && err.message ? err.message : String(err));
+        if (!state.reading) {
+          fail(err && err.message ? err.message : String(err));
         }
       });
   }
@@ -801,8 +836,8 @@
   // restore puts the panel back as it was before a read: marked from the
   // list in hand, or waiting for a first one.
   function restore() {
-    if (!list) {
-      idle();
+    render();
+    if (!state.list) {
       return Promise.resolve();
     }
     return store.then(function (s) {
@@ -811,12 +846,11 @@
   }
 
   function cancel() {
-    if (!reading) {
+    if (!state.reading) {
       return;
     }
-    reading.abort();
-    reading = null;
-    panel.busy(false);
+    state.reading.abort();
+    state.reading = null;
     restore();
   }
 
@@ -825,7 +859,7 @@
   function refresh() {
     var lines = CKB.readCart(document, location.href, side);
     panel.root.hidden = !lines.length;
-    if (!list || reading || writing || (signature(lines) === shown && marked(lines))) {
+    if (!state.list || state.reading || state.writing || (signature(lines) === state.shown && marked(lines))) {
       return;
     }
     store.then(function (s) {
@@ -859,22 +893,23 @@
     ban.setAttribute("aria-label", "Send to BAN");
     ban.addEventListener("click", sendToBan);
     panel.actions.appendChild(ban);
+    panel.hint("Compare this cart with Card Kingdom's price list, read once and kept for an hour");
     panel.root.hidden = !CKB.readCart(document, location.href, side).length;
     document.body.appendChild(panel.root);
-    idle();
+    render();
 
     store
       .then(function (s) {
         return CKB.keptList(s, Date.now()).then(function (kept) {
-          if (!kept || list || reading) {
+          if (!kept || state.list || state.reading) {
             return null;
           }
           return CKB.keptSeen(s, kept.createdAt).then(function (prices) {
-            if (list || reading) {
+            if (state.list || state.reading) {
               return null;
             }
-            list = kept;
-            seen = prices;
+            state.list = kept;
+            state.seen = prices;
             annotate();
             // Marked at once; CK then says whether it has a newer list.
             return ask(s);
@@ -886,8 +921,8 @@
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         cancel();
-        if (run) {
-          run.stopped = true;
+        if (state.run) {
+          state.run.stopped = true;
         }
       }
     });
