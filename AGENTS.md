@@ -95,6 +95,8 @@ window resolves the page's own stylesheets, scripts and images against it and
 fetches them. Strip `<script>`, `<link>`, `<img>`, `src` and `url()` first,
 give the window no URL, and turn its file loading off. `scripts/cut.mjs` does
 all of that; a store's `scripts/cut-fixtures.mjs` goes through it.
+`tests/cutters.test.js` runs each store's cutter on the fixtures it cut, in
+a copy of the tree, and expects them back.
 
 **Never hand `expect` a DOM node, or an object holding one.** A failing
 `toEqual` or `toBe` makes bun print the whole happy-dom window; the run climbs
