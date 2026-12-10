@@ -173,7 +173,8 @@ the scratchpad and are deleted when done.
   saved page with nothing left that could reach the store, and `write`.
   A picture becomes a bare `<img>` unless `CUT.img(tag)` says what it keeps.
   `tests/cut.test.js` runs the cut again on the fixtures and expects them
-  back.
+  back, and the root's `tests/cutters.test.js` runs `cut-fixtures.mjs`
+  itself on them: add the store's arguments to its `CUTS`.
 - `sites/<store>/tests/repo.test.js` scans every fixture: emails, the
   account sections' labels, ids outside the made-up range. Add a rule for
   each kind of account data this store's page carries.
