@@ -78,7 +78,11 @@ record also carries `scryfall_id` (on 56 of the 71; not on the newest),
   for Sorcery, whose `Lightning Bolt - Beta` carries a Magic card's name. A
   product the catalogue does not list is one the store no longer lists; its
   SKU is the order's invoice's, the row of the line's title and count, and
-  none where the invoice gives it none or two. Order 2585138's Wrath of God
+  none where the invoice gives it none or two. A line with no SKU at all
+  is read from its title, where that splits, its game unconfirmed: a title
+  with no code then has no number, and the panel says how many lines were
+  read from the title alone. Measured, Wrath of God's title alone resolves
+  to 7ED 57★ foil, and its nonfoil to 57. Order 2585138's Wrath of God
   (product 163072) is one: the catalogue answers nothing for it, and its
   product page is gone.
 - **The TCGplayer id** was asked of Scryfall for all 71: 67 named the card,

@@ -65,15 +65,8 @@
   {
     "guard": "another game's card is left out",
     "file": "src/order.js",
-    "find": "if (!GNB.MAGIC.test(sku)) {",
+    "find": "if (sku && !GNB.MAGIC.test(sku)) {",
     "replace": "if (false) {",
-    "expectFailing": "leave out another game's cards, what the store no longer lists, and a title that does not split, and count each"
-  },
-  {
-    "guard": "a product the catalogue does not list is left out",
-    "file": "src/order.js",
-    "find": "if (!sku) {\n        left.unlisted++;",
-    "replace": "if (false) {\n        left.unlisted++;",
     "expectFailing": "leave out another game's cards, what the store no longer lists, and a title that does not split, and count each"
   },
   {
@@ -254,8 +247,8 @@
   {
     "guard": "a title with no code takes its number only from a single's SKU",
     "file": "src/split.js",
-    "find": "var code = bare && SKU.exec(String(sku || \"\"));",
-    "replace": "var code = bare && (SKU.exec(String(sku || \"\")) || [\"\", \"\", \"\"]);",
+    "find": "var code = bare && (sku === null ? [\"\", \"\", \"\"] : SKU.exec(String(sku || \"\")));",
+    "replace": "var code = bare && (sku === null ? [\"\", \"\", \"\"] : SKU.exec(String(sku || \"\")) || [\"\", \"\", \"\"]);",
     "expectFailing": "is no single's with no code and a SKU that names no single's number"
   },
   {
@@ -292,5 +285,26 @@
     "find": "if (!unlisted.length || !alive()) {",
     "replace": "if (!alive()) {",
     "expectFailing": "asks the catalogue once for every fifty products, with no cookie, and the store for nothing"
+  },
+  {
+    "guard": "a line with no SKU whose title does not split is left out",
+    "file": "src/order.js",
+    "find": "if (!card) {\n          left.unlisted++;\n          return;\n        }",
+    "replace": "",
+    "expectFailing": "leave out another game's cards, what the store no longer lists, and a title that does not split, and count each"
+  },
+  {
+    "guard": "a line read from its title alone is counted",
+    "file": "src/order.js",
+    "find": "        untold++;\n",
+    "replace": "",
+    "expectFailing": "read a product the store no longer lists from its title, where it splits, and count it"
+  },
+  {
+    "guard": "only a line with no SKU known is read with no number",
+    "file": "src/split.js",
+    "find": "sku === null ? [\"\", \"\", \"\"]",
+    "replace": "!sku ? [\"\", \"\", \"\"]",
+    "expectFailing": "is no single's with no code and a SKU that names no single's number"
   }
 ]

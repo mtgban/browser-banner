@@ -29,7 +29,8 @@ globalThis.GNB = globalThis.GNB || {};
     }
     return (out.length ? "; left out: " + out.join(", ") : "") +
       (r.unpriced ? "; " + plural(r.unpriced, "line", "lines") + " without a price" + (r.why ? " (" + r.why + ")" : "") : "") +
-      (r.unnamed ? "; " + plural(r.unnamed, "line", "lines") + " without a TCGplayer id" : "");
+      (r.unnamed ? "; " + plural(r.unnamed, "line", "lines") + " without a TCGplayer id" : "") +
+      (r.untold ? "; " + plural(r.untold, "line", "lines") + " read from the title alone (no longer listed)" : "");
   };
 
   // listPanel makes the panel, given o: read(alive), answering what

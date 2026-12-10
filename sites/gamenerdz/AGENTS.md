@@ -68,7 +68,10 @@ tests/           bun + happy-dom, no browser
   others beside Magic, and a Sorcery card can carry a Magic card's name
   (`Lightning Bolt - Beta`). A SKU starting `MTG-` is Magic. Where the
   catalogue no longer lists a product, the SKU is the order's invoice's,
-  asked only then; never the title's.
+  asked only then. A line with no SKU from either is read from its title,
+  where that splits, and the panel counts it as read from the title alone:
+  its game is then unconfirmed, and a SKU that names another game still
+  leaves a line out.
 - **The id is the catalogue's, and only where its card is the title's.** A
   catalogue record names its card, and a few name another card than the
   product (`Clickslither (VMA-156)` carries Necroblossom Snarl's id). Such a

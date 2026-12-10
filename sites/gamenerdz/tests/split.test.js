@@ -71,6 +71,20 @@ describe("a title", () => {
     expect(split("Peek - Tenth Edition (Showcase)", "MTG-10E-094-AB12CD34EF")).toMatchObject({ set: "Tenth Edition", variant: "094 Showcase", finish: "Nonfoil" });
   });
 
+  test("reads a title with no code and no SKU known, with no number", () => {
+    expect(split("Wrath of God - Seventh Edition Foil (LP)", null)).toEqual({
+      name: "Wrath of God",
+      set: "Seventh Edition",
+      number: "",
+      variant: "",
+      finish: "Foil",
+      condition: "SP",
+    });
+    expect(split("Peek - Tenth Edition (Showcase)", null)).toMatchObject({ number: "", variant: "Showcase" });
+    expect(split("Peek (10E-094) - Tenth Edition", null)).toMatchObject({ number: "094" });
+    expect(split("Wonder Etched Foil", null)).toBe(null);
+  });
+
   test("is no single's with no code and a SKU that names no single's number", () => {
     expect(split("Wrath of God - Seventh Edition Foil")).toBe(null);
     expect(split("Baleful Strix - The List", "MTG-PLST-PCA-82-CHEXTLKQSB")).toBe(null);
