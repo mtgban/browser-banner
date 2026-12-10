@@ -50,11 +50,17 @@ describe("an order's cards", () => {
   test("leave out another game's cards, what the store no longer lists, and a title that does not split, and count each", () => {
     const r = lines((doc) => {
       swap(0, "172626", "1 \u00d7 Lightning Bolt  - Beta")(doc);
-      swap(1, "999999")(doc);
+      swap(1, "999999", "1 \u00d7 Wonder Foil")(doc);
       line(doc, 2).querySelector(".account-product-title").textContent = "1 × Wonder Etched Foil";
     });
     expect(r.left).toEqual({ other: 1, unlisted: 1, unreadable: 1 });
-    expect(r.lines.length).toBe(68);
+    expect([r.lines.length, r.untold]).toEqual([68, 0]);
+  });
+
+  test("read a product the store no longer lists from its title, where it splits, and count it", () => {
+    const r = lines(swap(1, "999999"));
+    expect([r.left.unlisted, r.untold, r.lines.length]).toEqual([0, 1, 71]);
+    expect(r.lines[1].id).toBe("");
   });
 
   test("have no price where something in the totals came off the items, or the totals do not read", () => {
@@ -209,9 +215,9 @@ describe("an order's panel", () => {
     expect(p.asked.slice(1)).toEqual(["/account.php?action=print_invoice&order_id=1000002"]);
   });
 
-  test("leaves a line the catalogue no longer lists out where the invoice does not give its SKU", async () => {
-    const other = text("invoice-1000002.html").replace("MTG-7ED-57\u2605-F(LP)", "SCR-B-N-LQDC60L6JR");
-    for (const invoice of ["<p>Not here</p>", other, text("invoice-1000002.html").replace("<td class=\"ProductQuantity\">1</td><td class=\"ProductSku\">MTG-7ED", "<td class=\"ProductQuantity\">2</td><td class=\"ProductSku\">MTG-7ED")]) {
+  test("reads a line the catalogue no longer lists from its title where the invoice gives no SKU, and says so", async () => {
+    const wrong = text("invoice-1000002.html").replace("<td class=\"ProductQuantity\">1</td><td class=\"ProductSku\">MTG-7ED", "<td class=\"ProductQuantity\">2</td><td class=\"ProductSku\">MTG-7ED");
+    for (const invoice of ["<p>Not here</p>", wrong]) {
       const p = mount({
         path: ORDER + "1000002",
         body: orderBody("1000002", null, "1000002"),
@@ -219,7 +225,27 @@ describe("an order's panel", () => {
       });
       p.csv();
       await p.done();
-      expect(p.tip()).toMatch(/; left out: 1 line (the store no longer lists|of other games)/);
+      expect((await p.file()).text.split("\n")[17]).toBe(",Wrath of God,Seventh Edition,,Foil,SP,1,166.77,Wrath of God - Seventh Edition Foil (LP)");
+      expect(p.tip()).toBe("Saved gamenerdz-order-1000002.csv; 2 lines without a TCGplayer id; 1 line read from the title alone (no longer listed)");
+    }
+  });
+
+  test("leaves a line the catalogue no longer lists out where the invoice names another game, or its title does not split", async () => {
+    const other = text("invoice-1000002.html").replace("MTG-7ED-57\u2605-F(LP)", "SCR-B-N-LQDC60L6JR");
+    const cases = [
+      [other, null, "of other games"],
+      ["<p>Not here</p>", (doc) => (line(doc, 16).querySelector(".account-product-title").textContent = "1 \u00d7 Wonder Etched Foil"), "the store no longer lists"],
+    ];
+    for (const [invoice, change, said] of cases) {
+      const p = mount({
+        path: ORDER + "1000002",
+        body: orderBody("1000002", change, "1000002"),
+        answer: (u) => (u.includes("print_invoice") ? Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, text: () => Promise.resolve(invoice) }) : null),
+      });
+      p.csv();
+      await p.done();
+      expect(p.tip()).toContain("; left out: 1 line " + said);
+      expect(p.tip()).not.toContain("title alone");
     }
   });
 

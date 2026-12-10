@@ -85,28 +85,34 @@ globalThis.GNB = globalThis.GNB || {};
   };
 
   // orderLines reads an order's lines, with products from GNB.products, into
-  // { lines, left, unpriced, unnamed, why }: the lines kept, in the page's
-  // order; what was left out and why; how many have no price, and why; how
-  // many have no id. A line's own SKU, where it has one (the cart's), says
-  // its game; else the catalogue's does. Prices are the page's, where
-  // nothing in the totals came off the items.
+  // { lines, left, unpriced, unnamed, untold, why }: the lines kept, in the
+  // page's order; what was left out and why; how many have no price, and
+  // why; how many have no id; how many were read from their title alone. A
+  // line's own SKU, where it has one (the cart's, or the invoice's), says its
+  // game; else the catalogue's does. A line with neither is read from its
+  // title, where that splits, its game unconfirmed. Prices are the page's,
+  // where nothing in the totals came off the items.
   GNB.orderLines = function (order, products) {
     var left = { other: 0, unlisted: 0, unreadable: order.unreadable || 0 };
     var t = order.totals ? GNB.totals(order) : {};
     var why = t.why ? "an order with " + t.why : t.discount ? "a discount the lines do not show" : "";
     var lines = [];
+    var untold = 0;
     order.lines.forEach(function (row) {
       var product = products[row.product];
       var sku = row.sku || (product ? product.sku : "");
-      if (!sku) {
-        left.unlisted++;
-        return;
-      }
-      if (!GNB.MAGIC.test(sku)) {
+      if (sku && !GNB.MAGIC.test(sku)) {
         left.other++;
         return;
       }
-      var card = GNB.split(row.title, sku);
+      var card = GNB.split(row.title, sku || null);
+      if (!sku) {
+        if (!card) {
+          left.unlisted++;
+          return;
+        }
+        untold++;
+      }
       if (!card) {
         left.unreadable++;
         return;
@@ -133,6 +139,7 @@ globalThis.GNB = globalThis.GNB || {};
       unnamed: lines.filter(function (l) {
         return !l.id;
       }).length,
+      untold: untold,
       why: unpriced ? why : "",
     };
   };

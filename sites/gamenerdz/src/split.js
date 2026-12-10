@@ -42,12 +42,13 @@ globalThis.GNB = globalThis.GNB || {};
   // or null for a title that is not a single's in the store's shape.
   // Variant is the number with the title's other words, since the upload
   // reads one column for both. A title with no code takes its number from
-  // sku, the line's SKU, where that is a single's.
+  // sku, the line's SKU, where that is a single's; with sku null, no SKU
+  // being known, it has no number.
   GNB.split = function (title, sku) {
     var text = String(title).replace(/\s+/g, " ").trim();
     var m = TITLE.exec(text);
     var bare = !m && BARE.exec(text);
-    var code = bare && SKU.exec(String(sku || ""));
+    var code = bare && (sku === null ? ["", "", ""] : SKU.exec(String(sku || "")));
     if (code) {
       m = [text, bare[1], code[1], code[2], bare[2]];
     }
@@ -93,7 +94,7 @@ globalThis.GNB = globalThis.GNB || {};
       name: name,
       set: set,
       number: m[3],
-      variant: [m[3]].concat(before, after).join(" "),
+      variant: [m[3]].concat(before, after).filter(Boolean).join(" "),
       finish: finish,
       condition: condition,
     };
