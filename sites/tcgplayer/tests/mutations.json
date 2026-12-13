@@ -761,5 +761,61 @@
     "find": "panel.word(\"reading\");",
     "replace": "",
     "expectFailing": "says reading, not ready, while the walk sets the range before its first page"
+  },
+  {
+    "guard": "a thread's link names the order's year",
+    "file": "src/messages.js",
+    "find": "link.href = TCGB.searchLink(id, orderYear(id));",
+    "replace": "link.href = TCGB.searchLink(id, \"\");",
+    "expectFailing": "links to the order history's search for it, in the order's year"
+  },
+  {
+    "guard": "a year only from a Details box naming the same order",
+    "file": "src/messages.js",
+    "find": "return number === id && day ? day[1] : \"\";",
+    "replace": "return day ? day[1] : \"\";",
+    "expectFailing": "a Details box naming another order gives no year"
+  },
+  {
+    "guard": "only an order number in a thread's heading is linked",
+    "file": "src/messages.js",
+    "find": "  if (!TCGB.isOrderNumber(id)) {\n    return;\n  }",
+    "replace": "  if (!id) {\n    return;\n  }",
+    "expectFailing": "a heading that is not an order number is left alone"
+  },
+  {
+    "guard": "a thread's link is only on the Message Center",
+    "file": "src/messages.js",
+    "find": "return path === \"/myaccount/messagecenter\" || path.indexOf(\"/myaccount/messagecenter/\") === 0;",
+    "replace": "return path.indexOf(\"/myaccount/messagecenter\") === 0;",
+    "expectFailing": "stays off a path that only begins like the Message Center's"
+  },
+  {
+    "guard": "a link's search is taken from the address before it runs",
+    "file": "src/page.js",
+    "find": "    history.replaceState(null, \"\", location.pathname + location.search);\n",
+    "replace": "",
+    "expectFailing": "searches the order in its year, as a click on its number does"
+  },
+  {
+    "guard": "a link asking for the search already held posts nothing",
+    "file": "src/page.js",
+    "find": "if (asked.id !== filter.search || range !== filter.range) {",
+    "replace": "if (true) {",
+    "expectFailing": "posts nothing when the list already holds that search"
+  },
+  {
+    "guard": "a link's search is an order number or nothing",
+    "file": "src/read.js",
+    "find": "return asked && TCGB.isOrderNumber(asked[1]) ?",
+    "replace": "return asked ?",
+    "expectFailing": "searches nothing for a fragment that is not an order number"
+  },
+  {
+    "guard": "a link's search keeps its year",
+    "file": "src/read.js",
+    "find": "year: asked[2] || \"\" }",
+    "replace": "year: \"\" }",
+    "expectFailing": "searches the order in its year, as a click on its number does"
   }
 ]
