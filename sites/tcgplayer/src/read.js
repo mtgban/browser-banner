@@ -431,6 +431,24 @@ globalThis.TCGB = globalThis.TCGB || {};
     };
   };
 
+  // isOrderNumber says whether text is a seller or a Direct order number.
+  TCGB.isOrderNumber = function (text) {
+    return SELLER_NUMBER.test(text) || DIRECT_NUMBER.test(text);
+  };
+
+  // searchLink is the order history's address asking it to search for an
+  // order, in the order's year when that is known, and searchAsked reads
+  // one back from the address's fragment, or answers null. A fragment stays
+  // in the tab: it is never sent to TCGplayer.
+  TCGB.searchLink = function (id, year) {
+    return "/myaccount/orderhistory#ban-search=" + id + (year ? "&year=" + year : "");
+  };
+
+  TCGB.searchAsked = function (hash) {
+    var asked = /^#ban-search=([^&]+)(?:&year=(\d{4}))?$/.exec(hash);
+    return asked && TCGB.isOrderNumber(asked[1]) ? { id: asked[1], year: asked[2] || "" } : null;
+  };
+
   // placedIn is how the list's heading names a range: "2025", or "the last
   // 30 days" for "Last 30 Days".
   TCGB.placedIn = function (range) {

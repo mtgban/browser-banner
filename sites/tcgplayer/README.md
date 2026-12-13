@@ -1,7 +1,7 @@
 # BANner for TCGplayer
 
 **TCG BANner** is a browser extension for your TCGplayer order history
-(`store.tcgplayer.com/myaccount/orderhistory`). It does three things:
+(`store.tcgplayer.com/myaccount/orderhistory`). It does four things:
 
 - **Saves a year, every year, or the last 30, 90 or 120 days, as CSV.** Pick
   one and click *Download CSV* for one row per order: `Order ID`, `Order
@@ -17,6 +17,9 @@
   TCGplayer's own search for it and shows you that order alone. There the
   panel is that order's: *Download CSV* saves its cards, one row per line,
   and *Send to BAN* sends them.
+- **Makes the order a message is about a link too.** In the Message Center, the
+  order number heading a thread opens your order history searched for that
+  order.
 - **Sends an order to BAN.** The BAN icon beside an order number opens mtgban's
   uploader in a new tab and hands it the order's cards, each by its TCGplayer
   product id, so every card resolves to its exact printing.

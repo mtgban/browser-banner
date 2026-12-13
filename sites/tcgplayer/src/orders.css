@@ -4,9 +4,9 @@ span.ban-number {
   white-space: nowrap;
 }
 
-/* The order number, made a control: it reads as the number it replaces,
-   underlined, in TCGplayer's own link blue. */
-button.ban-order {
+/* The order number, made a control, or on a message a link: it reads as the
+   number it replaces, underlined, in TCGplayer's own link blue. */
+.ban-order {
   margin: 0;
   padding: 0;
   border: 0;
@@ -17,7 +17,7 @@ button.ban-order {
   cursor: pointer;
 }
 
-button.ban-order:focus-visible {
+.ban-order:focus-visible {
   outline: 2px solid #8ab4f8;
   outline-offset: 2px;
 }

@@ -1,6 +1,7 @@
-// Cuts tests/fixtures/orders.html from a saved order history page.
+// Cuts tests/fixtures/orders.html from a saved order history page, and
+// tests/fixtures/message.html from a saved Message Center thread.
 //
-//   bun scripts/cut-fixtures.mjs <saved order history.html>
+//   bun scripts/cut-fixtures.mjs [<saved order history.html>] [message:<saved thread.html>]
 //
 // A saved page carries the account's email, name, postal addresses,
 // tracking numbers, the form's token and every seller it bought from. The
@@ -18,28 +19,103 @@
 import { Window } from "happy-dom";
 import { readFileSync, writeFileSync } from "fs";
 
-const [saved] = process.argv.slice(2);
-if (!saved) {
-  console.error("usage: bun scripts/cut-fixtures.mjs <saved order history.html>");
+const args = process.argv.slice(2);
+const threads = args.filter((a) => a.startsWith("message:")).map((a) => a.slice("message:".length));
+const [saved] = args.filter((a) => !a.startsWith("message:"));
+if (!saved && !threads.length) {
+  console.error("usage: bun scripts/cut-fixtures.mjs [<saved order history.html>] [message:<saved thread.html>]");
   process.exit(2);
+}
+
+// load reads a saved page into a window that loads nothing.
+function load(path, text) {
+  const html = (text ?? readFileSync(path, "utf8"))
+    .replace(/<script\b[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, "")
+    .replace(/<link\b[^>]*>/gi, "")
+    .replace(/\ssrc="[^"]*"/gi, "")
+    .replace(/url\([^)]*\)/gi, "");
+  const body = /<body[^>]*>([\s\S]*)<\/body>/i.exec(html);
+  const window = new Window({
+    settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true, disableIframePageLoading: true },
+  });
+  window.document.body.innerHTML = body ? body[1] : html;
+  return window.document;
+}
+
+// cutMessage keeps a thread's heading, label and order number, and the
+// Details box's order number and date, in TCGplayer's own tags and classes.
+// The number and date become synthetic ones in the order's own year; the
+// messages, the seller, the products and the thread's id are not kept. Its
+// check: every text left is one of those.
+function cutMessage(path) {
+  const document = load(path);
+  const heading = document.getElementById("ThreadType");
+  const label = document.querySelector('label[for="ThreadType"]');
+  const right = heading && heading.closest("#messageCenterRightContainer");
+  const title = [...document.querySelectorAll(".messageCenterTitle")].find((t) => t.textContent.trim() === "Details");
+  if (!heading || !label || !right || !title) {
+    throw new Error("no order heading or Details box: is this a saved Message Center thread?");
+  }
+  const rows = [...title.parentElement.querySelector("table").querySelectorAll("tr")];
+  const numberRow = rows.find((tr) => /Order Number:$/.test(tr.cells[0].textContent.trim()));
+  const dateRow = rows.find((tr) => tr.cells[0].textContent.trim() === "Order Date:");
+  const year = dateRow && /^\d{2}\/\d{2}\/(\d{4})$/.exec(dateRow.cells[1].textContent.trim());
+  if (!numberRow || !year) {
+    throw new Error("the Details box names no order number or date");
+  }
+  const real = heading.textContent.trim();
+  const id = /^\d{6}-/.test(real) ? year[1].slice(2) + "0704-1A2B" : "1A2B3C4D-100000-10000";
+  const date = "07/04/" + year[1];
+
+  // The heading's row: its label and number, nothing else of the reply form.
+  const row = heading.parentElement;
+  for (const el of [...row.children]) if (el !== label && el !== heading) el.remove();
+  for (const el of [...right.children]) if (el !== row) el.remove();
+  heading.textContent = " " + id + " ";
+  // The Details box: its title and its order's two rows.
+  const box = title.parentElement;
+  const table = box.querySelector("table");
+  for (const el of [...box.children]) if (el !== title && el !== table) el.remove();
+  for (const tr of rows) if (tr !== numberRow && tr !== dateRow) tr.remove();
+  numberRow.cells[1].textContent = id;
+  dateRow.cells[1].textContent = date;
+
+  const parts = [right, box];
+  for (const part of parts) {
+    for (const el of [part, ...part.querySelectorAll("*")]) {
+      for (const attr of [...el.attributes]) if (!["class", "id", "for"].includes(attr.name)) el.removeAttribute(attr.name);
+    }
+  }
+  const out =
+    "<!-- Cut by scripts/cut-fixtures.mjs from a saved Message Center thread:\n" +
+    "     TCGplayer's markup, a synthetic order. Do not edit by hand. -->\n" +
+    parts.map((el) => el.outerHTML).join("\n").replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n").replace(/\n\n+/g, "\n") +
+    "\n";
+
+  const allowed = new Set([label.textContent.trim(), id, "Details", numberRow.cells[0].textContent.trim(), "Order Date:", date]);
+  const check = load(null, out);
+  const kept = [...check.body.querySelectorAll("*")].flatMap((el) => [...el.childNodes]).filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim());
+  const leaks = kept.filter((t) => !allowed.has(t)).map((t) => "kept: " + t.slice(0, 12) + "...");
+  if (real !== id && out.includes(real)) leaks.push("the order number");
+  if (leaks.length) {
+    console.error("refusing to write the fixture:\n  " + leaks.join("\n  "));
+    process.exit(1);
+  }
+  writeFileSync(new URL("../tests/fixtures/message.html", import.meta.url), out);
+  console.log("tests/fixtures/message.html: one thread's order");
+}
+
+for (const thread of threads) cutMessage(thread);
+if (!saved) {
+  process.exit(0);
 }
 
 const KEEP = new Set(["class", "data-aid", "data-original", "href", "id", "name", "type", "value", "selected", "method", "action"]);
 
 // A saved page names its own stylesheets, scripts and images; none of them
 // may reach the window, which has no URL and loads nothing.
-const html = readFileSync(saved, "utf8")
-  .replace(/<script\b[\s\S]*?<\/script>/gi, "")
-  .replace(/<style\b[\s\S]*?<\/style>/gi, "")
-  .replace(/<link\b[^>]*>/gi, "")
-  .replace(/\ssrc="[^"]*"/gi, "")
-  .replace(/url\([^)]*\)/gi, "");
-const body = /<body[^>]*>([\s\S]*)<\/body>/i.exec(html);
-const window = new Window({
-  settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true, disableIframePageLoading: true },
-});
-const document = window.document;
-document.body.innerHTML = body ? body[1] : html;
+const document = load(saved);
 
 const right = document.querySelector(".accountRightWrap");
 if (!right) {

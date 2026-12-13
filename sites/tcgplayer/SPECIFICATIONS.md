@@ -155,7 +155,8 @@ Manifest V3, no `permissions`, `host_permissions`, `background` or
 letter case, with slashes doubled or not, and a trailing one or not. The
 server answers `//myaccount/orderhistory` alike, a visitor was found there
 (2026-11-21), and a match pattern for one spelling misses the others. On any
-other path the script returns before it touches the page, and on the history
+other path the script returns before it touches the page (`messages.js`
+alone runs under the Message Center, section 3.1), and on the history
 it gets no panel where the page has no filter form or heading (a sign-in
 page). The history's requests are same-origin with the visitor's session; the
 cart's go to `mpgateway.tcgplayer.com` and `mp-search-api.tcgplayer.com`, as
@@ -174,6 +175,35 @@ the range and reload first), since a search is scoped by the range and a
 relative one moves on: an order of July 21, 2026, searched from Last 90 Days
 in November, matches nothing. An order whose year the dropdown does not
 offer, or whose date did not read, keeps the range selected.
+
+### 3.1 From the Message Center
+
+A message thread, under `/myaccount/messagecenter` (any letter case, slashes
+doubled or not), heads its reply form with the order it is about:
+
+```
+<div id="messageCenterRightContainer">
+  <div class="textLeft padding5">
+    <label for="ThreadType" class="formLabel width90"> Order Number: </label>
+    <div id="ThreadType"> 261128-D8F1 </div>
+```
+
+and dates it in a Details box beside the thread: a `.messageCenterTitle`
+reading `Details`, then a table whose rows are `Direct Order Number:` (on a
+Direct order) and `Order Date:`, `11/28/2026`. The thread's address is not
+one this was read from; the script goes by that markup alone.
+
+`messages.js` makes the heading's number, when it is an order number and
+the heading's one text node, a link to
+`/myaccount/orderhistory#ban-search=<number>&year=<year>`. The year is the
+Details box's, and only when that box names the same order; otherwise the
+link carries none. The history (`page.js`) reads that fragment, takes it
+out of the address, so a reload does not search again, and searches as a
+click on the number does, in that year when the dropdown offers it, unless
+the session already holds that search in that range. A fragment whose
+number is not an order number searches nothing. The Message Center's page
+carries no `__RequestVerificationToken`, so the search cannot be posted
+from there; a fragment stays in the tab and is never sent to TCGplayer.
 
 ## 4. The walk
 
@@ -361,7 +391,11 @@ says how many cards went, and what was left.
 ## 8. Fixtures
 
 `tests/fixtures/orders.html` is cut from a saved page by
-`scripts/cut-fixtures.mjs`. It keeps TCGplayer's markup from an allowlist of
+`scripts/cut-fixtures.mjs`, and `tests/fixtures/message.html` from a saved
+thread by the same script given `message:<path>`. That one keeps only the
+heading's label and number and the Details box's two rows, the number and
+date made synthetic in the order's own year, and refuses to write if any
+other text is left. It keeps TCGplayer's markup from an allowlist of
 attributes and drops the welcome line, the address and tracking cells'
 contents, the rating buttons and modal. Order numbers, sellers, prices,
 taxes, dates and refunds are synthetic, and each order still adds up; cards,

@@ -42,6 +42,7 @@ src/walk.js      a year: set it, read every page, put the visitor's range back
 src/handoff.js   core/handoff.js's sender, Magic only, with TCGplayer's words
 src/ui.js        core/ui.js's panel and download, the panel headed TCG
 src/page.js      content script: order buttons, Send to BAN, the panel
+src/messages.js  content script: a message thread's order number, a link
 src/orders.css   the order headers' controls; the panel's are core/panel.css
 src/cart.js      the cart's key, its packages, its API, and what is set aside
 src/cartpage.js  content script on the cart: Only this seller, Put back, Clear

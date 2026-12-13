@@ -190,7 +190,8 @@
         "sites/tcgplayer/src/handoff.js",
         "core/ui.js",
         "sites/tcgplayer/src/ui.js",
-        "sites/tcgplayer/src/page.js"
+        "sites/tcgplayer/src/page.js",
+        "sites/tcgplayer/src/messages.js"
       ],
       "css": [
         "core/panel.css",
