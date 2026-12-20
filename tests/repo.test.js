@@ -35,9 +35,15 @@ const HOSTS = {
   mtgmintcard: ["www.mtgmintcard.com"],
   abugames: ["abugames.com"],
   games401: ["store.401games.ca"],
+  scryfall: ["scryfall.com"],
 };
 
 describe("the manifest", () => {
+  // Firefox's store refuses a longer one, and web-ext lint only runs in CI.
+  test("has a description Firefox accepts", () => {
+    expect(manifest.description.length).toBeLessThanOrEqual(250);
+  });
+
   test("carries package.json's version", () => {
     expect(manifest.version).toBe(JSON.parse(read("package.json")).version);
   });
@@ -104,7 +110,7 @@ describe("the range picker", () => {
     for (const name of ["flex: none", "box-sizing: border-box", "width: \\d+px", "border: 0", "background: #", "color: #", "font: inherit"]) {
       expect(rule[1]).toMatch(new RegExp("\\n  " + name));
     }
-    const styled = manifest.content_scripts.flatMap((cs) => cs.css).filter((path) => path !== "core/panel.css" && /\.ban-year[^+{]*\{/.test(read(path)));
+    const styled = manifest.content_scripts.flatMap((cs) => cs.css || []).filter((path) => path !== "core/panel.css" && /\.ban-year[^+{]*\{/.test(read(path)));
     expect(styled).toEqual([]);
   });
 });
@@ -153,12 +159,12 @@ describe("the sites", () => {
     // for another's.
     const touching = files("core")
       .filter((path) => path.endsWith(".js"))
-      .filter((path) => /\b(MKM|CKB|TCGB|MPB|SCGB|HAB|CTB|JEB|GNB|MVPB|MMCB|ABUB|G4B)\b/.test(read(path)) || /globalThis\.(?!BAN\b)\w+/.test(read(path)));
+      .filter((path) => /\b(MKM|CKB|TCGB|MPB|SCGB|HAB|CTB|JEB|GNB|MVPB|MMCB|ABUB|G4B|SFB)\b/.test(read(path)) || /globalThis\.(?!BAN\b)\w+/.test(read(path)));
     expect(touching).toEqual([]);
   });
 
   test("core names no store", () => {
-    const names = [...Object.values(HOSTS).flat().map((host) => host.replace(/^(www|store)\./, "")), "Cardmarket", "Card Kingdom", "TCGplayer", "ManaPool", "Mana Pool", "Star City Games", "Hareruya", "CardTrader", "Journey's End", "Game Nerdz", "MVP Sports", "MTGMintCard", "MTG Mint Card", "Mint Card", "ABU Games", "ABUGames", "401 Games", "401Games"];
+    const names = [...Object.values(HOSTS).flat().map((host) => host.replace(/^(www|store)\./, "")), "Cardmarket", "Card Kingdom", "TCGplayer", "ManaPool", "Mana Pool", "Star City Games", "Hareruya", "CardTrader", "Journey's End", "Game Nerdz", "MVP Sports", "MTGMintCard", "MTG Mint Card", "Mint Card", "ABU Games", "ABUGames", "401 Games", "401Games", "Scryfall"];
     const naming = files("core").flatMap((path) => names.filter((name) => read(path).includes(name)).map((name) => path + " names " + name));
     expect(naming).toEqual([]);
   });
