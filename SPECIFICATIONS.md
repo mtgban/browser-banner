@@ -25,6 +25,7 @@ upload. There is no build step: the repository's root is the extension.
 | MTGMintCard | `www.mtgmintcard.com` | MMC | `MMCB` | [`sites/mtgmintcard`](sites/mtgmintcard/SPECIFICATIONS.md) |
 | ABU Games | `abugames.com` | ABU | `ABUB` | [`sites/abugames`](sites/abugames/SPECIFICATIONS.md) |
 | 401 Games | `store.401games.ca` | 401 | `G4B` | [`sites/games401`](sites/games401/SPECIFICATIONS.md) |
+| Scryfall | `scryfall.com` | SF | `SFB` | [`sites/scryfall`](sites/scryfall/SPECIFICATIONS.md) |
 
 | | Order history | One order | Carts and lists |
 |---|---|---|---|
@@ -41,6 +42,7 @@ upload. There is no build step: the repository's root is the extension.
 | MTGMintCard | purchases and buylist sales in one list, each opened | a purchase or a sale: CSV, Send to BAN | the cart: CSV, Send to BAN |
 | ABU Games | orders and buylist orders, each list page by page | | |
 | 401 Games | the account page's orders, page by page | an order's cards, from its own buttons: CSV, Send to BAN | the cart: CSV, Send to BAN |
+| Scryfall | | | a card page: *Check on BAN*, one per finish |
 
 ## 2. What it asks for
 
@@ -66,7 +68,8 @@ token, Game Nerdz's order and cart, whose products are asked of StorePass
 from, with no cookie and no token, and two public files read without it:
 Card Kingdom's price list and the exchange rates Cardmarket's, Hareruya's and
 401 Games' prices are converted by. Nothing is posted to mtgban from
-here (section 7).
+here (section 7). Scryfall is not a store: its card pages get buttons that
+link to mtgban, and nothing is asked of either.
 Four things change something at a store, each on a click: *Update price* on
 Card Kingdom's sell cart, the order range TCGplayer keeps in its session, put
 back after a walk, and ManaPool's and TCGplayer's carts. What is kept between

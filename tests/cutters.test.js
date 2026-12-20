@@ -26,6 +26,7 @@ const CUTS = {
   mtgmintcard: (f) => ["list-first:0", "list-last:10", "order-coupon:1", "sale-graded:3", "cart:0"].map((arg) => arg + ":" + f(arg.split(":")[0] + ".html")),
   mvp: (f) => ["list:" + f("list.json"), "6:" + f("order-ORDW9000007.html"), "18:" + f("order-ORDW9000019.html")],
   starcitygames: (f) => [f("list.html"), f("order-1000001.html"), f("order-1000002.html")],
+  scryfall: (f) => ["nonfoil-foil", "etched", "foil"].map((n) => n + ":" + f(n + ".html")),
   tcgplayer: (f) => [f("orders.html"), "message:" + f("message.html")],
 };
 

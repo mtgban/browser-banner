@@ -1,0 +1,58 @@
+[
+  {
+    "guard": "a printing in another language gets no button",
+    "file": "src/page.js",
+    "find": "(?:\\/[^/]+)?\\/?$/.exec(pathname);",
+    "replace": "(?:\\/.*)?$/.exec(pathname);",
+    "expectFailing": "a printing in another language is left alone"
+  },
+  {
+    "guard": "a path that does not decode gets no button",
+    "file": "src/page.js",
+    "find": "    } catch (err) {\n      return null;\n    }",
+    "replace": "    } catch (err) {\n      return { set: parts[1], number: parts[2] };\n    }",
+    "expectFailing": "a path it cannot decode is left alone"
+  },
+  {
+    "guard": "a finish is one Scryfall's TCGplayer button names",
+    "file": "src/page.js",
+    "find": "/^card-detail-buy-(nonfoil|foil|etched)$/",
+    "replace": "/^card-detail-buy-(nonfoil|foil)$/",
+    "expectFailing": "an etched printing gets the etched button alone"
+  },
+  {
+    "guard": "no finish named is one button for every finish",
+    "file": "src/page.js",
+    "find": "return found.length ? found : [\"\"];",
+    "replace": "return found;",
+    "expectFailing": "a printing TCGplayer does not list gets one button, for every finish"
+  },
+  {
+    "guard": "the number is sent as written",
+    "file": "src/page.js",
+    "find": "\"/\" + encodeURIComponent(printing.number)",
+    "replace": "\"/\" + printing.number",
+    "expectFailing": "a number Scryfall writes with a star is sent as written"
+  },
+  {
+    "guard": "the buttons go last",
+    "file": "src/page.js",
+    "find": "list.appendChild(item);",
+    "replace": "list.insertBefore(item, list.firstChild);",
+    "expectFailing": "puts them last in Buy This Card, in one item, in Scryfall's own button style"
+  },
+  {
+    "guard": "a page with no Buy This Card box is left alone",
+    "file": "src/page.js",
+    "find": "if (!printing || !list || list.querySelector(\".ban-compare\")) {",
+    "replace": "if (!printing || list.querySelector(\".ban-compare\")) {",
+    "expectFailing": "a page with no Buy This Card box is left alone"
+  },
+  {
+    "guard": "the rim is a ring, not a disc",
+    "file": "src/page.js",
+    "find": "svg.appendChild(path(RIM, \"evenodd\"));",
+    "replace": "svg.appendChild(path(RIM));",
+    "expectFailing": "draws the BAN mark as Scryfall draws a store's, a glyph of paths its CSS fills"
+  }
+]

@@ -20,6 +20,7 @@ on the stores' pages, each with its own panel.
 | MTGMintCard | [`sites/mtgmintcard`](sites/mtgmintcard) | the history of purchases and buylist sales, either to send, and the cart |
 | ABU Games | [`sites/abugames`](sites/abugames) | the order and buylist histories |
 | 401 Games | [`sites/games401`](sites/games401) | the order history, each order's cards, either to send, and the cart |
+| Scryfall | [`sites/scryfall`](sites/scryfall) | a card page's printing, to compare on BAN in each finish |
 
 Each store's own README says what it does there; its SPECIFICATIONS.md
 says what is known about the store's markup.
