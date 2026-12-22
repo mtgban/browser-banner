@@ -11,7 +11,6 @@ globalThis.GNB = globalThis.GNB || {};
 
   var net = BAN.net("Game Nerdz");
   GNB.net = net;
-  GNB.CHALLENGE = net.CHALLENGE;
   GNB.fetchPage = net.fetchPage;
   GNB.after = net.after;
   GNB.NO_ORDER = "Game Nerdz answered with no order; sign in and try again";

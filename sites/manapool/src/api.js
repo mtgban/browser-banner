@@ -13,8 +13,6 @@ globalThis.MPB = globalThis.MPB || {};
   MPB.LIMIT = 100;
 
   var net = BAN.net("ManaPool");
-  MPB.CHALLENGE = net.CHALLENGE;
-  MPB.TIMED_OUT = net.TIMED_OUT;
   MPB.SIGNED_OUT = "Sign in to ManaPool to read your orders";
   MPB.after = net.after;
 

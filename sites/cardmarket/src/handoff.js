@@ -17,6 +17,5 @@ globalThis.MKM = globalThis.MKM || {};
   });
 
   MKM.handoffURL = sender.handoffURL;
-  MKM.isBanHost = BAN.isBanHost;
   MKM.handOff = sender.handOff;
 })(globalThis.MKM, globalThis.BAN);

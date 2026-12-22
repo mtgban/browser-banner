@@ -840,7 +840,7 @@
     if (!state.list) {
       return Promise.resolve();
     }
-    return store.then(function (s) {
+    return store.then(function () {
       annotate();
     });
   }
@@ -862,7 +862,7 @@
     if (!state.list || state.reading || state.writing || (signature(lines) === state.shown && marked(lines))) {
       return;
     }
-    store.then(function (s) {
+    store.then(function () {
       annotate();
     });
   }
