@@ -3,8 +3,6 @@ import { IDBFactory } from "fake-indexeddb";
 import { CKB, docOf, text } from "./helpers.js";
 import { mountCart, pricelist } from "./panel.js";
 
-const SELL_IDS = [206649, 224590, 50270, 195917, 256544, 307429, 320150, 221214, 256266, 238255];
-
 // A list in which, against the sell cart (all edits synthetic):
 // 206649 pays more, 224590 pays less, 50270 is wanted by none, 195917 is
 // gone from the list, 256544's id names another card; the rest match.
