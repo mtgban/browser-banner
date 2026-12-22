@@ -135,8 +135,8 @@
   {
     "guard": "a product is asked for once",
     "file": "src/read.js",
-    "find": "return handles.indexOf(h) === i;",
-    "replace": "return true;",
+    "find": "return h && handles.indexOf(h) === i;",
+    "replace": "return h && true;",
     "expectFailing": "ask for each product once, however many lines name it"
   },
   {
@@ -397,5 +397,26 @@
     "find": "if (!/^\\/cart\\/?$/.test(location.pathname)) {",
     "replace": "if (false) {",
     "expectFailing": "is on the cart and on no other storefront page"
+  },
+  {
+    "guard": "the column headers are not a line",
+    "file": "src/read.js",
+    "find": "return row.querySelector('[role=\"cell\"]');",
+    "replace": "return true;",
+    "expectFailing": "does not count the column headers as a line, and still checks the lines against the subtotal"
+  },
+  {
+    "guard": "a line with no product link is read",
+    "file": "src/read.js",
+    "find": "if (cells.length !== 3) {",
+    "replace": "if (cells.length !== 3 || !link) {",
+    "expectFailing": "reads a line with no product link, and still checks the lines against the subtotal"
+  },
+  {
+    "guard": "a line with no product link is not looked up",
+    "file": "src/read.js",
+    "find": "return h && handles.indexOf(h) === i;",
+    "replace": "return handles.indexOf(h) === i;",
+    "expectFailing": "leave out a line with no product link as one the store no longer lists, without looking it up"
   }
 ]

@@ -8,6 +8,27 @@ const read = (n, change) => {
   return it.JEB.orderIn(it.doc(orderBody(n, change)));
 };
 
+// headed is change(doc) adding the row of column headers the app shows above
+// the lines, as read from a page of 2026-12-22.
+const headed = (d) => {
+  const row = d.createElement("div");
+  row.setAttribute("role", "row");
+  for (const words of ["Product image", "Description", "Price"]) {
+    const cell = d.createElement("div");
+    cell.setAttribute("role", "columnheader");
+    cell.textContent = words;
+    row.appendChild(cell);
+  }
+  d.querySelector('[role="table"]').prepend(row);
+};
+
+// unlinked is change(doc) removing a line's product link but not its cell,
+// as the app shows a product the shop has no page for.
+const unlinked = (d) => {
+  const link = d.querySelector('a[href*="/products/"]');
+  link.replaceWith(...link.childNodes);
+};
+
 describe("an order's page", () => {
   test("is its number and its lines: title, product, copies, price each, before and after discounts", () => {
     const order = read("100001");
@@ -67,6 +88,29 @@ describe("an order's page", () => {
     });
     expect(order.unreadable).toBe(1);
     expect(order.lines.length).toBe(53);
+  });
+
+  test("does not count the column headers as a line, and still checks the lines against the subtotal", () => {
+    const it = mount();
+    const order = read("100003", headed);
+    expect([order.unreadable, order.lines.length]).toEqual([0, 54]);
+    const short = (d) => {
+      d.querySelector('[role="row"]').remove();
+      headed(d);
+    };
+    expect(() => read("100003", short)).toThrow(it.JEB.SHORT(53, 54));
+  });
+
+  test("reads a line with no product link, and still checks the lines against the subtotal", () => {
+    const it = mount();
+    const order = read("100003", unlinked);
+    expect([order.unreadable, order.lines.length, order.lines[0].handle]).toEqual([0, 54, ""]);
+    const short = (d) => {
+      const rows = d.querySelector('[role="table"]').querySelectorAll('[role="row"]');
+      rows[rows.length - 1].remove();
+      unlinked(d);
+    };
+    expect(() => read("100003", short)).toThrow(it.JEB.SHORT(53, 54));
   });
 
   test("holds a row priced Free to the subtotal's items, not its amount", () => {

@@ -62,9 +62,17 @@ globalThis.JEB = globalThis.JEB || {};
     return JEB.button(doc, "Show more");
   }
 
+  // lineRows is a table's rows, without the row of column headers: it has
+  // no cells.
+  function lineRows(items) {
+    return [].filter.call(items.querySelectorAll('[role="row"]'), function (row) {
+      return row.querySelector('[role="cell"]');
+    });
+  }
+
   function lineCount(doc) {
     var items = table(doc, "Order items");
-    return items ? items.querySelectorAll('[role="row"]').length : 0;
+    return items ? lineRows(items).length : 0;
   }
 
   // expand presses "Show more" until the page draws every line, and answers
@@ -114,9 +122,10 @@ globalThis.JEB = globalThis.JEB || {};
   JEB.number = number;
 
 
-  // handle is a product link's last path segment.
+  // handle is a product link's last path segment, or "" for a line with no
+  // link: a product the shop has no page for.
   function handle(link) {
-    var m = /\/products\/([^/?#]+)/.exec(link.getAttribute("href") || "");
+    var m = /\/products\/([^/?#]+)/.exec((link && link.getAttribute("href")) || "");
     return m ? decodeURIComponent(m[1]) : "";
   }
 
@@ -126,7 +135,7 @@ globalThis.JEB = globalThis.JEB || {};
   function line(row) {
     var cells = row.querySelectorAll('[role="cell"]');
     var link = row.querySelector('a[href*="/products/"]');
-    if (cells.length !== 3 || !link) {
+    if (cells.length !== 3) {
       return null;
     }
     var q = /^Quantity ?(\d+)$/.exec(clean(cells[0].textContent));
@@ -173,7 +182,7 @@ globalThis.JEB = globalThis.JEB || {};
     // priced "Free" still holds the rest to the subtotal's items.
     var copies = 0;
     var uncounted = false;
-    var rows = items.querySelectorAll('[role="row"]');
+    var rows = lineRows(items);
     for (var i = 0; i < rows.length; i++) {
       var got = line(rows[i]);
       if (got && got.quantity) {
@@ -181,7 +190,7 @@ globalThis.JEB = globalThis.JEB || {};
       } else {
         uncounted = true;
       }
-      if (got && got.quantity && got.title && got.handle && got.total !== null && got.paid !== null) {
+      if (got && got.quantity && got.title && got.total !== null && got.paid !== null) {
         lines.push(got);
       } else {
         unreadable++;
@@ -221,7 +230,7 @@ globalThis.JEB = globalThis.JEB || {};
   // out. alive() false stops it, answering null.
   JEB.products = function (handles, alive) {
     var wanted = handles.filter(function (h, i) {
-      return handles.indexOf(h) === i;
+      return h && handles.indexOf(h) === i;
     });
     var found = Object.create(null);
 
