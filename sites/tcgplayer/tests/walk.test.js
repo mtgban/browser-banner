@@ -240,7 +240,7 @@ describe("refusals", () => {
   });
 
   test("a search that cannot be put back is named with its range", async () => {
-    const s = on(site({ range: "2024", search: "Portent", totals: { 2025: 3 }, failPost: (range) => range === "2024" }));
+    on(site({ range: "2024", search: "Portent", totals: { 2025: 3 }, failPost: (range) => range === "2024" }));
     const result = await walk("2025");
     expect(result.restore).toBe('The order list was left on 2025; pick 2024 and search "Portent" again');
   });

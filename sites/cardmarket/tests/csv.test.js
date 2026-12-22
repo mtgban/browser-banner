@@ -1,6 +1,5 @@
 import { test, expect, describe } from "bun:test";
 import { load, parse, MKM } from "./helpers.js";
-import { readFileSync } from "fs";
 import { siteManifest } from "../../../tests/manifest.js";
 
 describe("the columns", () => {
