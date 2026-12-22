@@ -35,7 +35,7 @@ the storefront it runs on the cart alone, `journeysendgames.com/cart`
   `Confirmed May 29`: the app writes the year only for another year's date,
   `Jun 5, 2025`. A heading `Fulfillment status: <status>` follows.
 - **The lines** are a `[role=table]` labelled by a heading reading "Order
-  items", one `[role=row]` a line, with three `[role=cell]`s: a link to the
+  items": a row of `[role=columnheader]`s (seen from 2026-12-22), then one `[role=row]` a line, with three `[role=cell]`s: a link to the
   product, `journeysendgames.com/products/<handle>`, holding "Quantity" and
   the count; the product's title in a `span`, then, for a line of more than
   one copy, the price each, `$0.50/ea`, and any discount code with its

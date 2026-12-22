@@ -60,6 +60,20 @@ describe("an order's cards", () => {
     expect(JEB.orderLines(order, products).left).toEqual({ other: 1, unlisted: 0, unreadable: 1 });
   });
 
+  test("leave out a line with no product link as one the store no longer lists, without looking it up", () => {
+    const it = mount();
+    const asked = [];
+    it.window.fetch = (url, options) => {
+      asked.push(options.body);
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ data: { p0: null } }) });
+    };
+    it.JEB.products(["", "a-card"], () => true);
+    expect(asked.length).toBe(1);
+    expect(asked[0]).not.toContain('handle: \\"\\"');
+    const r = it.JEB.orderLines({ lines: [{ title: "Hour of Devastation Booster Pack", handle: "", quantity: 1, each: 405, total: 405 }], unreadable: 0 }, {});
+    expect(r.left).toEqual({ other: 0, unlisted: 1, unreadable: 0 });
+  });
+
   test("ask the catalogue once for every fifty products, not at all for the page", async () => {
     const it = mount();
     const sizes = [];
