@@ -152,9 +152,8 @@ globalThis.MPB = globalThis.MPB || {};
         return;
       }
       var stash = MPB.stash();
-      var added;
       try {
-        added = MPB.putBack(stash.items);
+        MPB.putBack(stash.items);
       } catch (err) {
         panel.fail(err.message);
         return;

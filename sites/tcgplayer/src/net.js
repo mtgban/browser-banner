@@ -22,7 +22,6 @@ globalThis.TCGB = globalThis.TCGB || {};
   var net = BAN.net("TCGplayer", { slowDown: true });
   TCGB.CHALLENGE = net.CHALLENGE;
   TCGB.BUSY = net.BUSY;
-  TCGB.TIMED_OUT = net.TIMED_OUT;
   TCGB.after = net.after;
   TCGB.net = net;
 

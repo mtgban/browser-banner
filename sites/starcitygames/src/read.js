@@ -10,7 +10,6 @@ globalThis.SCGB = globalThis.SCGB || {};
   SCGB.PACE = 1200;
 
   var net = BAN.net("Star City Games");
-  SCGB.CHALLENGE = net.CHALLENGE;
   SCGB.fetchPage = net.fetchPage;
   SCGB.after = net.after;
   SCGB.NO_LIST = "Star City Games answered with no order list; sign in and try again";
