@@ -9,6 +9,8 @@ globalThis.JEB = globalThis.JEB || {};
   var plural = JEB.plural;
   var saying = JEB.saying;
 
+  JEB.AGAIN = "Every line is loaded; press Send to BAN again";
+
   function cards(r) {
     return r.lines.reduce(function (n, l) {
       return n + l.quantity;
@@ -31,8 +33,11 @@ globalThis.JEB = globalThis.JEB || {};
       (r.unpriced ? "; " + plural(r.unpriced, "line", "lines") + " without a price" + (r.why ? " (" + r.why + ")" : "") : "");
   };
 
-  // listPanel makes the panel, given o: read(alive), answering what
-  // JEB.orderLines does, or null once alive() is false; file(r), the CSV's
+  // listPanel makes the panel, given o: read(alive, progress), answering what
+  // JEB.orderLines does, or null once alive() is false; load(alive,
+  // progress), for a page that shows its lines a few at a time, returning
+  // null if they are all there; progress(n) is called with the number of
+  // lines loaded so far; file(r), the CSV's
   // name; what, "order" or "cart"; none, said where no line is kept; and
   // hint. It answers with the panel, what cancels its work, and what starts
   // it afresh.
@@ -41,10 +46,18 @@ globalThis.JEB = globalThis.JEB || {};
     var run = null;
     var waiting = false;
 
+    function progress(token) {
+      return function (n) {
+        if (run === token) {
+          panel.word(plural(n, "line", "lines"));
+        }
+      };
+    }
+
     function read(token) {
       return o.read(function () {
         return run === token;
-      }).then(function (r) {
+      }, progress(token)).then(function (r) {
         if (r && !r.lines.length) {
           throw new Error(o.none + JEB.left(r));
         }
@@ -89,17 +102,48 @@ globalThis.JEB = globalThis.JEB || {};
         });
     }
 
-    // send opens mtgban's tab on the click and gives it the lines once they
-    // are read; another send takes over from one still waiting. A read
-    // that fails hands over nothing, which closes the tab.
+    // send loads every line before it opens mtgban's tab. The new tab hides
+    // this one, and browsers slow down a hidden page's timers, so a long
+    // order would take much longer to load behind it. A click may only open
+    // a tab for a few seconds; if loading takes longer than that, the panel
+    // asks for a second click.
     function send() {
       if (run && !waiting) {
         return;
       }
       var token = {};
       run = token;
+      waiting = false;
       panel.clear();
       panel.busy(true);
+      var loading = o.load && o.load(function () {
+        return run === token;
+      }, progress(token));
+      if (!loading) {
+        hand(token);
+        return;
+      }
+      loading.then(function (done) {
+        if (!done || run !== token) {
+          return;
+        }
+        panel.word("");
+        if (navigator.userActivation && !navigator.userActivation.isActive) {
+          run = null;
+          panel.busy(false);
+          panel.recap(JEB.AGAIN);
+          return;
+        }
+        hand(token);
+      }).catch(function (err) {
+        stopped(token, err);
+      });
+    }
+
+    // hand opens mtgban's tab and gives it the lines once they are read;
+    // another send takes over from one still waiting. A read that fails
+    // hands over nothing, which closes the tab.
+    function hand(token) {
       var r = null;
       var rows = read(token).then(function (got) {
         if (!got || run !== token) {

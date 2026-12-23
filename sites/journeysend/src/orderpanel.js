@@ -16,11 +16,15 @@ globalThis.JEB = globalThis.JEB || {};
       file: function (r) {
         return "journeysend-order-" + r.number + ".csv";
       },
+      // load loads every line, or returns null if they are all there.
+      load: function (alive, progress) {
+        return JEB.allLoaded(document) ? null : JEB.expand(document, alive, progress);
+      },
       // read draws every line, reads the order and asks the catalogue for
       // its products.
-      read: function (alive) {
+      read: function (alive, progress) {
         var order;
-        return JEB.expand(document, alive)
+        return JEB.expand(document, alive, progress)
           .then(function (drawn) {
             if (!drawn) {
               return null;

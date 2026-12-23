@@ -126,8 +126,8 @@ describe("an order's cards", () => {
 });
 
 describe("Send to BAN", () => {
-  test("opens mtgban's upload on the click and hands it the CSV once the order is read", async () => {
-    const it = mount();
+  test("opens mtgban's upload on the click when every line is already loaded, and hands it the CSV once the order is read", async () => {
+    const it = mount({ page: 0 });
     it.send();
     expect(it.tabs.map((t) => t.url)).toEqual(["https://mtgban.com/upload/handoff"]);
     await it.done();
@@ -139,6 +139,55 @@ describe("Send to BAN", () => {
     expect(posted.data.rows).toBe(53);
     expect(posted.data.csv.split("\n")[0]).toBe(HEADER);
     expect(it.tip()).toBe("Sent 53 cards to BAN; left out: 1 line not a Magic single");
+  });
+
+  test("loads every line, counting them, before opening mtgban's upload in front of the page", async () => {
+    const it = mount();
+    // How many lines were loaded when each tab opened.
+    const loaded = [];
+    const open = it.window.open;
+    it.window.open = (...args) => (loaded.push(it.lines()), open(...args));
+    it.send();
+    expect([it.tabs.length, it.busy()]).toEqual([0, true]);
+    await it.settle(450);
+    expect([it.tabs.length, it.busy()]).toEqual([0, true]);
+    expect(it.heading()).toContain("30 lines");
+    await it.done();
+    expect(loaded).toEqual([54]);
+    it.ready();
+    await it.settle();
+    expect(it.tabs[0].posted[0].data.rows).toBe(53);
+    expect(it.heading()).toContain("53 cards");
+  });
+
+  test("asks for a second click when loading takes too long for the first, and sends on it", async () => {
+    const it = mount();
+    let active = true;
+    Object.defineProperty(it.window.navigator, "userActivation", { value: { get isActive() { return active; } }, configurable: true });
+    it.send();
+    active = false;
+    await it.done();
+    expect([it.tabs.length, it.failed(), it.tip()]).toEqual([0, false, "Every line is loaded; press Send to BAN again"]);
+    active = true;
+    it.send();
+    expect(it.tabs.length).toBe(1);
+    await it.done();
+    it.ready();
+    await it.settle();
+    expect(it.tabs[0].posted[0].data.rows).toBe(53);
+  });
+
+  test("opens no tab if the lines do not load, or if Escape is pressed while they do", async () => {
+    const stuck = mount({ grow: false });
+    stuck.JEB.MORE_WAIT = 2000;
+    stuck.send();
+    await stuck.done();
+    expect([stuck.tabs.length, stuck.failed(), stuck.tip()]).toEqual([0, true, "The order's other lines did not load; reload the page and try again"]);
+    const it = mount();
+    it.send();
+    it.escape();
+    await it.settle(5000);
+    expect([it.tabs.length, it.busy()]).toEqual([0, false]);
   });
 
   test("closes the tab and says why where the order cannot be read", async () => {

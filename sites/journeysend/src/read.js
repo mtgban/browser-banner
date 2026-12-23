@@ -75,10 +75,16 @@ globalThis.JEB = globalThis.JEB || {};
     return items ? lineRows(items).length : 0;
   }
 
+  // allLoaded says whether the page already shows every line.
+  JEB.allLoaded = function (doc) {
+    return !more(doc);
+  };
+
   // expand presses "Show more" until the page draws every line, and answers
   // once it has, or throws where a press draws nothing in MORE_WAIT. alive()
-  // false stops it, answering false.
-  JEB.expand = function (doc, alive) {
+  // false stops it, answering false. progress(n), if given, is called after
+  // each press with the number of lines loaded so far.
+  JEB.expand = function (doc, alive, progress) {
     function press() {
       if (!alive()) {
         return Promise.resolve(false);
@@ -95,6 +101,9 @@ globalThis.JEB = globalThis.JEB || {};
           return false;
         }
         if (lineCount(doc) > before) {
+          if (progress) {
+            progress(lineCount(doc));
+          }
           return press();
         }
         if (waited >= JEB.MORE_WAIT) {
