@@ -111,9 +111,14 @@ Measured through mtgban-website's `internal/docparse` against the
 the id column and without it, and the 28 with an id resolve to the same
 printing both ways.
 
-Send to BAN opens mtgban's `/upload/handoff` on the click, and hands it
-the CSV once the order is read; mtgban takes it once
-`https://account.journeysendgames.com` is one of its `handoff_origins`.
+Send to BAN first loads every line, counting them in the panel's heading,
+then opens mtgban's `/upload/handoff` and hands it the CSV once the
+catalogue has answered. The order has to load first because the new tab
+hides it, and browsers slow a hidden page's timers to about one a second.
+A 143-line order (2026-12-22) loaded in 1.9 seconds with its tab in front.
+A click may only open a tab for a few seconds
+(`navigator.userActivation`); if loading takes longer, no tab opens and the
+panel asks for a second click.
 
 ## 5. The order history
 

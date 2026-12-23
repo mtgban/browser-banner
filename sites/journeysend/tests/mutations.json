@@ -107,8 +107,8 @@
   {
     "guard": "Show more is pressed until it goes",
     "file": "src/read.js",
-    "find": "if (lineCount(doc) > before) {\n          return press();\n        }",
-    "replace": "if (lineCount(doc) > before) {\n          return true;\n        }",
+    "find": "            progress(lineCount(doc));\n          }\n          return press();",
+    "replace": "            progress(lineCount(doc));\n          }\n          return true;",
     "expectFailing": "is drawn whole by pressing Show more until it goes"
   },
   {
@@ -418,5 +418,26 @@
     "find": "return h && handles.indexOf(h) === i;",
     "replace": "return handles.indexOf(h) === i;",
     "expectFailing": "leave out a line with no product link as one the store no longer lists, without looking it up"
+  },
+  {
+    "guard": "the whole order is loaded before mtgban's tab opens",
+    "file": "src/listpanel.js",
+    "find": "      if (!loading) {",
+    "replace": "      if (true) {",
+    "expectFailing": "loads every line, counting them, before opening mtgban's upload in front of the page"
+  },
+  {
+    "guard": "a click too old to open a tab asks for a second one",
+    "file": "src/listpanel.js",
+    "find": "if (navigator.userActivation && !navigator.userActivation.isActive) {",
+    "replace": "if (false) {",
+    "expectFailing": "asks for a second click when loading takes too long for the first, and sends on it"
+  },
+  {
+    "guard": "cancelling a send while the lines load opens no tab",
+    "file": "src/listpanel.js",
+    "find": "        if (!done || run !== token) {\n          return;\n        }",
+    "replace": "",
+    "expectFailing": "opens no tab if the lines do not load, or if Escape is pressed while they do"
   }
 ]
