@@ -69,6 +69,14 @@ describe("the sell invoice's panel", () => {
     expect(it.csv().disabled).toBe(false);
   });
 
+  test("a send of lines short of the Subtotal still says by how much", async () => {
+    const body = text("sell-invoice.html").replace('<td class="Description">Control', "<td>Control");
+    const it = await loaded({ body });
+    it.ban().click();
+    it.ready();
+    expect(it.tip()).toBe("Sent 5 lines to BAN; they come to $140.40 of the invoice's $154.40");
+  });
+
   test("uses a fresh kept list at once, with no request", async () => {
     const it = await mount({ kept: CKB.reducePrices(invoiceBody(), Date.now()) });
     expect(it.asked).toEqual([]);

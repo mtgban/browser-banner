@@ -140,7 +140,9 @@
     if (reading || !list) {
       return;
     }
-    var lines = read().lines;
+    var invoice = read();
+    var lines = invoice.lines;
+    var gap = CKB.invoiceGap(invoice);
     panel.clear();
     panel.recap("Waiting for mtgban's upload page to take the order");
     CKB.handOff("magic", kind.csv(lines, list), lines.length, function (error) {
@@ -153,7 +155,7 @@
         return;
       }
       panel.mark("done");
-      panel.recap("Sent " + plural(lines.length, "line", "lines") + " to BAN");
+      panel.recap("Sent " + plural(lines.length, "line", "lines") + " to BAN" + (gap ? "; " + gap : ""));
     });
   }
 
