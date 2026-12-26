@@ -323,10 +323,11 @@ ManaPool sends `Cross-Origin-Opener-Policy: same-origin`, so a tab its pages
 open on another site has no opener and no message reaches either way: the
 handoff the other stores use cannot work here. Send to BAN reads the cards,
 then opens mtgban's upload with them in the link's fragment, as
-`#mtgban-handoff-rows=` and the list as JSON, and mtgban's page takes them
-where the referrer's origin is in its `handoff_origins`
-(`https://manapool.com`). In Firefox a tab opened blank and sent there after
-carries no referrer, so the link is clicked whole, once the read is done; a
-browser lets a click open a tab for a few seconds, and where the read took
-longer the panel says to press again. An address past 1,000,000 characters is
-not sent, since Firefox opens none past 1 MiB.
+`#mtgban-handoff-rows=` and the list as JSON. mtgban's page takes a linked
+list from any site, for a visitor whose account may upload, and checks no
+referrer; its `handoff_origins` only name where a list came from, read off
+the list's own `source`. The link is clicked whole, once the read is done,
+with ManaPool's origin as its referrer; in Firefox a tab opened blank and sent
+there after carries none. A browser lets a click open a tab for a few seconds,
+and where the read took longer the panel says to press again. An address past
+1,000,000 characters is not sent, since Firefox opens none past 1 MiB.
