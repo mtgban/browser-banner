@@ -1433,5 +1433,12 @@
     "find": " || (answer.outcome === \"quantity\" && answer.price < answer.buy);",
     "replace": ";",
     "expectFailing": "a price CK kept while it changed the quantity is not offered again"
+  },
+  {
+    "guard": "a send says when its lines are short of the Subtotal",
+    "file": "src/invoicepage.js",
+    "find": "\" to BAN\" + (gap ? \"; \" + gap : \"\")",
+    "replace": "\" to BAN\"",
+    "expectFailing": "a send of lines short of the Subtotal still says by how much"
   }
 ]
