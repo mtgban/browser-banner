@@ -35,10 +35,10 @@ export function ordersAged(ages) {
 }
 
 // mount opens path with orders behind the API, served oldest first in
-// pages of the asked limit, and pages, each order page's data by its id: a
-// fixture page, a body as it is, a status to refuse with, or none for a 404. answer(url), when
-// given, answers instead.
-export function mount({ path = "/settings/orders", orders = ordersAged(), order, pages = fixturePages(), answer, limit, page, activation = true } = {}) {
+// pages of the asked limit, or of at most `most`, and pages, each order
+// page's data by its id: a fixture page, a body as it is, a status to refuse
+// with, or none for a 404. answer(url), when given, answers instead.
+export function mount({ path = "/settings/orders", orders = ordersAged(), order, pages = fixturePages(), answer, limit, most = Infinity, page, activation = true } = {}) {
   const window = new Window({ url: SITE + path });
   const time = clock(window);
   window.document.body.innerHTML = page || "<main><h1>Orders</h1></main>";
@@ -66,7 +66,7 @@ export function mount({ path = "/settings/orders", orders = ordersAged(), order,
     const size = Number(u.searchParams.get("limit") || 100);
     const sorted = [...orders].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
     const kept = since ? sorted.filter((o) => new Date(o.created_at) >= new Date(since)) : sorted;
-    const body = JSON.stringify({ orders: kept.slice(from, from + size) });
+    const body = JSON.stringify({ orders: kept.slice(from, from + Math.min(size, most)) });
     return Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, json: () => Promise.resolve(JSON.parse(body)) });
   };
   const saved = [];

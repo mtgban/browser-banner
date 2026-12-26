@@ -89,14 +89,35 @@ describe("the order history's panel", () => {
     expect(it.heading()).toBe("MP BANner - 6 orders✓");
   });
 
+  test("reads on past a page shorter than was asked", async () => {
+    const it = mount({ limit: 4, most: 3 });
+    it.choose("all");
+    it.go();
+    await it.settle(80);
+    expect(it.asked.filter((u) => u.startsWith("/api/"))).toEqual([0, 3, 6].map((o) => "/api/v1/buyer/orders?limit=4&offset=" + o));
+    expect((await it.file()).text.trimEnd().split("\n").length).toBe(7);
+  });
+
+  test("a list that repeats an order is refused, and nothing is saved", async () => {
+    let n = 0;
+    const answer = () => Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, json: () => Promise.resolve({ orders: n++ < 3 ? ordersAged() : [] }), text: () => Promise.resolve("") });
+    const it = mount({ answer });
+    it.choose("all");
+    it.go();
+    await it.settle(80);
+    expect(it.saved).toEqual([]);
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toBe("ManaPool's list of orders moved while it was read; try again");
+  });
+
   test("a year asks from its first day and keeps only its own orders", async () => {
     const it = mount();
     it.choose("2025");
     it.go();
     await it.settle();
-    expect(it.asked.length).toBe(3);
+    expect(it.asked.length).toBe(4);
     expect(decodeURIComponent(it.asked[0])).toContain("&since=" + new Date(2025, 0, 1).toISOString());
-    expect(it.asked.slice(1)).toEqual([ordersAged()[2], ordersAged()[1]].map(dataURL));
+    expect(it.asked.slice(2)).toEqual([ordersAged()[2], ordersAged()[1]].map(dataURL));
     const file = await it.file();
     expect(file.name).toBe("mp-orders-2025.csv");
     expect(file.text.trimEnd().split("\n").slice(1).map((l) => l.split(",")[0])).toEqual(["1003", "1002"]);
@@ -114,7 +135,7 @@ describe("the order history's panel", () => {
 
   test("keeps only the range, even when the API sends more than was asked", async () => {
     const orders = ordersAged([400, 200, 90, 29, 10, 1]);
-    const it = mount({ answer: (url) => Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, json: () => Promise.resolve({ orders }), text: () => Promise.resolve("") }) });
+    const it = mount({ answer: (url) => Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, json: () => Promise.resolve({ orders: url.includes("&offset=0") ? orders : [] }), text: () => Promise.resolve("") }) });
     it.choose("days:30");
     it.go();
     await it.settle();
@@ -147,7 +168,7 @@ describe("the order history's panel", () => {
   test("an order it cannot read outside an empty range is said, not a failure", async () => {
     const orders = ordersAged([400, 200, 100, 90, 80, 70]);
     orders[0].total_cents = null;
-    const it = mount({ answer: () => Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, json: () => Promise.resolve({ orders }) }) });
+    const it = mount({ answer: (url) => Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, json: () => Promise.resolve({ orders: url.includes("&offset=0") ? orders : [] }) }) });
     it.choose("days:30");
     it.go();
     await it.settle();
@@ -237,15 +258,15 @@ describe("the order history's panel", () => {
     it.window.MPB.PACE = 1000;
     it.choose("all");
     it.go();
-    await it.settle(60);
-    expect(it.asked.length).toBe(1);
+    await it.settle(1060);
+    expect(it.asked.length).toBe(2);
     expect(it.heading()).toBe("MP BANner - order 1/6");
     await it.settle(1000);
-    expect(it.asked.length).toBe(2);
-    expect(it.asked[1]).toBe(dataURL(ordersAged()[5]));
+    expect(it.asked.length).toBe(3);
+    expect(it.asked[2]).toBe(dataURL(ordersAged()[5]));
     expect(it.heading()).toBe("MP BANner - order 2/6");
     await it.settle(500);
-    expect(it.asked.length).toBe(2);
+    expect(it.asked.length).toBe(3);
     it.escape();
   });
 
@@ -254,11 +275,11 @@ describe("the order history's panel", () => {
     it.window.MPB.PACE = 1000;
     it.choose("all");
     it.go();
-    await it.settle(1100);
-    expect(it.asked.length).toBe(2);
+    await it.settle(2100);
+    expect(it.asked.length).toBe(3);
     it.escape();
     await it.settle(3000);
-    expect(it.asked.length).toBe(2);
+    expect(it.asked.length).toBe(3);
     expect(it.busy()).toBe(false);
     expect(it.saved).toEqual([]);
   });
@@ -342,7 +363,7 @@ describe("what the order history has read", () => {
     it.go();
     await it.settle(80);
     const newest = ordersAged().reverse();
-    expect(it.asked.slice(asked)).toEqual(["/api/v1/buyer/orders?limit=100&offset=0", ...[newest[0], newest[1], newest[2], newest[5]].map(dataURL)]);
+    expect(it.asked.slice(asked)).toEqual([...[0, 6].map((o) => "/api/v1/buyer/orders?limit=100&offset=" + o), ...[newest[0], newest[1], newest[2], newest[5]].map(dataURL)]);
     const lines = (await second(it)).text.trimEnd().split("\n").slice(1);
     expect(lines.map(amounts)).toEqual(["1006", "1005", "1004", "1003", "1002", "1001"].map((n) => AMOUNTS[n]));
   });
@@ -423,6 +444,7 @@ describe("following ManaPool's own navigation", () => {
       answer: (url) => {
         const id = /\/settings\/orders\/([0-9a-f-]{36})\/__data\.json$/.exec(url);
         if (id) return Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, text: () => Promise.resolve(pageBody(fixture[id[1]])) });
+        if (!url.includes("&offset=0")) return Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, json: () => Promise.resolve({ orders: [] }) });
         return new Promise((done) => (answered = done));
       },
     });

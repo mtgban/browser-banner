@@ -59,7 +59,8 @@ tests/           bun + happy-dom, no browser
   every ManaPool page and follows `location.pathname`; a panel belongs to a
   path, and leaving the path takes it away and stops what it started.
 - **One request at a time, PACE apart.** The API answers 100 orders at once,
-  so a history's list is a request or two; then each order in range has its
+  so a history's list is a request or two, and one more that comes back
+  empty; then each order in range has its
   page's data asked for, one after another, never fanned out.
 - **The cart is ManaPool's.** Items go out through ManaPool's own quantity
   list, and listings come back as changes in its own stored cart, which it
