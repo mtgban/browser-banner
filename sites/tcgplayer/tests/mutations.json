@@ -859,5 +859,26 @@
     "find": "      TCGB.settle(stash, all);\n",
     "replace": "",
     "expectFailing": "Only this seller settles an unchecked add before it sets the listing aside again"
+  },
+  {
+    "guard": "the package kept is read at the click",
+    "file": "src/cartpage.js",
+    "find": "            onlySeller(here);",
+    "replace": "            onlySeller(pkg);",
+    "expectFailing": "keeps the package the button is in now, not the one it was made in"
+  },
+  {
+    "guard": "a button in no package it can read is refused",
+    "file": "src/cartpage.js",
+    "find": "          if (here) {",
+    "replace": "          if (true) {",
+    "expectFailing": "a button whose package cannot be read asks nothing"
+  },
+  {
+    "guard": "the package kept is one the cart holds",
+    "file": "src/cartpage.js",
+    "find": "          if (!items.some(function (item) {\n            return TCGB.packageOf(item) === pkg.key;\n          })) {",
+    "replace": "          if (false) {",
+    "expectFailing": "a package the cart holds nothing of takes nothing out"
   }
 ]

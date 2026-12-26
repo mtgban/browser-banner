@@ -142,6 +142,11 @@ globalThis.TCGB = globalThis.TCGB || {};
       var refused = null;
       TCGB.readCart(key)
         .then(function (items) {
+          if (!items.some(function (item) {
+            return TCGB.packageOf(item) === pkg.key;
+          })) {
+            throw new Error("The cart holds nothing from " + (pkg.name || "this seller") + " now; reload the page");
+          }
           // A gift card is not a seller's listing, and stays.
           others = items.filter(function (item) {
             return TCGB.packageOf(item) !== pkg.key && !item.giftCardKey;
@@ -519,7 +524,16 @@ globalThis.TCGB = globalThis.TCGB || {};
         made.className = "ban-only";
         made.textContent = "Only this seller";
         made.addEventListener("click", function () {
-          onlySeller(pkg);
+          // Read at the click: TCGplayer's app may have drawn another
+          // package around this row since.
+          var here = TCGB.packages(document).filter(function (p) {
+            return p.actions.nextElementSibling === row;
+          })[0];
+          if (here) {
+            onlySeller(here);
+          } else {
+            panel.fail(TCGB.NO_PACKAGE);
+          }
         });
         row.appendChild(made);
         if (pkg.key === "direct") {

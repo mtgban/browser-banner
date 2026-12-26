@@ -19,6 +19,7 @@ globalThis.TCGB = globalThis.TCGB || {};
   var DIRECT = "https://mp-search-api.tcgplayer.com/v1/search/directQuantitiesAtPrice";
   TCGB.STASH_KEY = "banner-tcgplayer-stash";
   TCGB.NO_CART = "TCGplayer's cart could not be found; reload the page";
+  TCGB.NO_PACKAGE = "This seller's package could not be read; reload the page";
 
   var net = TCGB.net;
 

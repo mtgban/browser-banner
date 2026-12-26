@@ -581,7 +581,8 @@ it again with `isDirect: true` puts it in Direct's package (read 2026-11-28).
 ### 12.3 Only this seller, Put back and Clear
 
 **Only this seller** sits in a row of its own below each package's *Remove
-all items* and *Save all items*. It
+all items* and *Save all items*. The package is read off the page at the
+click, and one the cart holds nothing of is refused, with nothing taken out. It
 reads the cart, keeps every item in another package (a gift card stays)
 with its seller, the name the page heads its package with, its price and
 quantity in localStorage,

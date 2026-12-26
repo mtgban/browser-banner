@@ -179,6 +179,40 @@ describe("the cart", () => {
     expect(it.stash().items[0].quantity).toBe(3);
   });
 
+  test("keeps the package the button is in now, not the one it was made in", async () => {
+    const it = mountCart();
+    const made = it.only("Seller A");
+    const box = made.closest('[data-testid^="nonDirectPackage-"]');
+    it.only("Seller B").closest("article").remove();
+    box.setAttribute("data-testid", "nonDirectPackage-4e5f6a7b");
+    box.closest("article").setAttribute("data-testid", "packageContainerFor-Seller B");
+    made.click();
+    await it.idle();
+    expect(it.cart()).toEqual(["Counterspell"]);
+    expect(it.tip()).toBe("Set aside 3 items from 2 other sellers; only Seller B is left to check out");
+  });
+
+  test("a button whose package cannot be read asks nothing", async () => {
+    const it = mountCart();
+    const made = it.only("Seller A");
+    made.closest('[data-testid^="nonDirectPackage-"]').removeAttribute("data-testid");
+    made.click();
+    await it.settle();
+    expect(it.asked).toEqual([]);
+    expect(it.tip()).toBe("This seller's package could not be read; reload the page");
+  });
+
+  test("a package the cart holds nothing of takes nothing out", async () => {
+    const it = mountCart({ items: kept(["Llanowar Elves", "Lightning Bolt"]) });
+    it.press("Seller B");
+    await it.idle();
+    expect(it.asked.length).toBe(1);
+    expect(it.cart()).toEqual(["Llanowar Elves", "Lightning Bolt"]);
+    expect(it.stash()).toBe(null);
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toBe("The cart holds nothing from Seller B now; reload the page");
+  });
+
   test("with no cart key it says so and asks nothing", async () => {
     const it = mountCart({ cookie: "" });
     it.press("Seller B");
