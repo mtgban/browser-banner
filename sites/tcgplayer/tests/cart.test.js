@@ -277,6 +277,14 @@ describe("the cart", () => {
     expect(it.tip()).toBe("TCGplayer's cart could not be found; reload the page");
   });
 
+  test("a cart cookie that does not decode is no cart key", async () => {
+    const it = mountCart({ cookie: "StoreCart_PRODUCTION=CK%3" });
+    it.press("Seller B");
+    await it.settle();
+    expect(it.asked).toEqual([]);
+    expect(it.tip()).toBe("TCGplayer's cart could not be found; reload the page");
+  });
+
   test("what a run did is shown again once the page is back", () => {
     const it = mountCart({ said: { text: "Set aside 3 items from 2 other sellers; only Seller B is left to check out", failed: false } });
     expect(it.tip()).toBe("Set aside 3 items from 2 other sellers; only Seller B is left to check out");

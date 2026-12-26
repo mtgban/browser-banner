@@ -51,12 +51,19 @@ globalThis.TCGB = globalThis.TCGB || {};
       .catch(net.timedOut);
   }
 
-  // cartKey is the cart TCGplayer's page shows, from its cookie, or "".
+  // cartKey is the cart TCGplayer's page shows, from its cookie, or "" for
+  // one that does not read.
   TCGB.cartKey = function (cookie) {
     var line = String(cookie || "").split(/;\s*/).filter(function (c) {
       return c.indexOf("StoreCart_PRODUCTION=") === 0;
     })[0];
-    var key = line ? /(?:^|[=&])CK=([0-9a-f]{32})(?:&|$)/i.exec(decodeURIComponent(line.slice(21))) : null;
+    var value = "";
+    try {
+      value = line ? decodeURIComponent(line.slice(21)) : "";
+    } catch (err) {
+      return "";
+    }
+    var key = /(?:^|[=&])CK=([0-9a-f]{32})(?:&|$)/i.exec(value);
     return key ? key[1] : "";
   };
 

@@ -915,5 +915,12 @@
     "find": "shown = away && away.running() ? away : cart();",
     "replace": "shown = cart();",
     "expectFailing": "coming back to the cart while a run goes shows that run"
+  },
+  {
+    "guard": "a cookie that does not decode is no key",
+    "file": "src/cart.js",
+    "find": "    } catch (err) {\n      return \"\";\n    }",
+    "replace": "    } catch (err) {\n      throw err;\n    }",
+    "expectFailing": "a cart cookie that does not decode is no cart key"
   }
 ]
