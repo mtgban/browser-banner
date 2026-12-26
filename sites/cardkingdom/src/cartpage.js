@@ -507,7 +507,9 @@
     if (answer.buy === undefined) {
       return;
     }
-    state.seen[line.productID] = { buy: answer.buy, kept: answer.outcome === "kept" };
+    // A quantity CK changed is put back, but a price it kept stays kept.
+    var kept = answer.outcome === "kept" || (answer.outcome === "quantity" && answer.price < answer.buy);
+    state.seen[line.productID] = { buy: answer.buy, kept: kept };
     var createdAt = state.list.createdAt;
     var seen = state.seen;
     store

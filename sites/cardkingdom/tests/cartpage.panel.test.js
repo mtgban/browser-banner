@@ -523,6 +523,20 @@ describe("Update price", () => {
     expect(it.leaving()).toBe(false);
   });
 
+  test("a price CK kept while it changed the quantity is not offered again", async () => {
+    const idb = new IDBFactory();
+    const it = await marked({
+      idb,
+      writes: (url) => Promise.resolve(url.endsWith("/api/sellcart/add") ? answer({ qty: 2, price: "27.00" }) : { ok: true, status: 200 }),
+    });
+    it.update(206649).click();
+    await it.idle();
+    expect([it.written.length, it.reloads.length]).toEqual([2, 1]);
+    const next = await mountCart({ idb, kept: CKB.reducePrices(moved(), Date.now()) });
+    expect(next.mark(206649)).toMatchObject({ verdict: "kept", badge: "Price kept" });
+    expect(next.updates()).toEqual([]);
+  });
+
   test("a quantity that cannot be put back is said, and locks every other update", async () => {
     const it = await mountCart({
       prices: two(),

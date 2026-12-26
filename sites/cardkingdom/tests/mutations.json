@@ -1398,5 +1398,12 @@
     "find": "panel.mark(gap ? \"failed\" : \"done\");",
     "replace": "panel.mark(\"done\");",
     "expectFailing": "lines short of the Subtotal are a red cross saying by how much"
+  },
+  {
+    "guard": "a price kept with the quantity changed is not offered again",
+    "file": "src/cartpage.js",
+    "find": " || (answer.outcome === \"quantity\" && answer.price < answer.buy);",
+    "replace": ";",
+    "expectFailing": "a price CK kept while it changed the quantity is not offered again"
   }
 ]
