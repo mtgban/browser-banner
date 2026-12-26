@@ -78,6 +78,31 @@ describe("an order's summary", () => {
     expect(read("100001", bad).cost).toEqual({ why: "Shipping does not read" });
   });
 
+  // under is change(doc) adding rows of label and value after the totals.
+  const under = (...pairs) => totals((doc, cells, first) => {
+    pairs.forEach(([label, value]) => {
+      const r = first.cloneNode(true);
+      r.querySelector('[role="rowheader"]').textContent = label;
+      r.querySelector('[role="cell"]').textContent = value;
+      cells.Total.parentNode.after(r);
+    });
+  });
+
+  test("adds up an order's refunds, and its discounts", () => {
+    expect(read("100001", under(["Refunded", "-$1.50"])).cost.refunded).toBe(2650);
+    const off = (d) => {
+      under(["Discount", "-$1.00"], ["Discount", "-$2.00"])(d);
+      totals((doc, cells) => (cells.Total.textContent = "USD$231.00"))(d);
+    };
+    expect(read("100001", off).cost).toMatchObject({ discount: 300, total: 23100 });
+  });
+
+  test("has no amounts where a refund is not a minus, or another total is one", () => {
+    expect(read("100002", under(["Refunded", "$25.00"])).cost).toEqual({ why: "Refunded does not read" });
+    expect(read("100002", under(["Refunded", "$0.00"])).cost.refunded).toBe(0);
+    expect(read("100002", under(["Taxes", "-$1.00"])).cost).toEqual({ why: "Taxes does not read" });
+  });
+
   test("with no totals drawn yet, is no order", () => {
     const it = mount();
     expect(() => it.JEB.summary(it.doc("<h1>Order #1</h1>"), TODAY)).toThrow(it.JEB.NO_ORDER);

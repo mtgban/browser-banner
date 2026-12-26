@@ -151,7 +151,9 @@ nothing; the app is moved back to the list at the end, or on Escape.
   Subtotal, Shipping, Taxes, Discount, Total and Refunded, every amount
   reads, Subtotal, Shipping and Taxes less Discount come to Total, and the
   lines come to the subtotal. Otherwise they are empty and the panel names
-  the order and why. Free is nothing; Refunded is what came back.
+  the order and why. Free is nothing; Refunded is what came back. Refunded and
+  Discount print as a minus and no other does; one printed otherwise does
+  not read. Rows of one label are added up.
 
 ## 6. The panel
 
