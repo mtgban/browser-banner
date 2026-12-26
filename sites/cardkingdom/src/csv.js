@@ -38,6 +38,12 @@ globalThis.CKB = globalThis.CKB || {};
     return cents === null ? "" : Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
   }
 
+  // conditionOf writes CK's lowest grade, G, in the word mtgban's uploader
+  // reads as heavily played; it reads the other grades as CK writes them.
+  function conditionOf(l) {
+    return l.condition === "G" ? "Good" : l.condition;
+  }
+
   // The cart file's columns, named so that mtgban's uploader reads them: the
   // Scryfall id of the line's row in the price list, then the line as the
   // page shows it, prices in plain dollars, and the product id, the row's
@@ -51,7 +57,7 @@ globalThis.CKB = globalThis.CKB || {};
     ["Name", function (l) { return l.name; }],
     ["Edition", function (l) { return l.edition; }],
     ["Foil", function (l, found) { return (found ? found.foil : l.foil) ? "Yes" : "No"; }],
-    ["Condition", function (l) { return l.condition; }],
+    ["Condition", conditionOf],
     ["Quantity", function (l) { return l.qty; }],
     ["Price", function (l) { return decimal(l.each); }],
     ["Total", function (l) { return decimal(l.total); }],

@@ -84,7 +84,7 @@ describe("the cart file", () => {
       "2bff6e03-b6af-4f54-b365-9a6db2dbb595,Baneful Omen,Rise of the Eldrazi,No,NM,1,2.99,2.99,130810",
       "aecd6741-bab2-4921-b961-ea1584213558,Prophetic Prism,Masters 25,Yes,EX,1,0.39,0.39,217590",
       "e7169e26-e700-4e71-b959-4592a03f3c9f,Mana Flare,4th Edition,No,VG,2,1.74,3.48,10202",
-      "56de9727-021e-4b37-b80b-08dcd898aec0,Thunderheads,Guildpact,No,G,1,0.18,0.18,119725",
+      "56de9727-021e-4b37-b80b-08dcd898aec0,Thunderheads,Guildpact,No,Good,1,0.18,0.18,119725",
     ]);
   });
 

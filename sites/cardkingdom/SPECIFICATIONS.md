@@ -374,7 +374,7 @@ mtgban's uploader reads them:
 | `Name` | its title (`.title`), variation and all |
 | `Edition` | its edition (`.edition`), without the rarity after it or a trailing " Foil" |
 | `Foil` | `Yes` when CK's FOIL label is there, else `No` |
-| `Condition` | `NM` on the sell cart; the line's own on the buy cart |
+| `Condition` | `NM` on the sell cart; the line's own on the buy cart, G written `Good`, since the uploader reads no grade in a bare G and heavily played in `Good` |
 | `Quantity` | its quantity |
 | `Price` | its price each, in plain dollars (`1.50`) |
 | `Total` | its line total, the same way |

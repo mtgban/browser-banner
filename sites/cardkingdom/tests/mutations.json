@@ -1384,5 +1384,12 @@
     "find": "state.said = state.locked ? { mark: \"failed\", recap: state.locked } : null;",
     "replace": "state.said = null;",
     "expectFailing": "a refusal still says why once the page redraws the cart"
+  },
+  {
+    "guard": "a G is written as mtgban reads it",
+    "file": "src/csv.js",
+    "find": "return l.condition === \"G\" ? \"Good\" : l.condition;",
+    "replace": "return l.condition;",
+    "expectFailing": "is written as Good on either invoice, the grade mtgban reads"
   }
 ]
