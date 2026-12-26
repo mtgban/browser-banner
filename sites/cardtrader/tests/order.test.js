@@ -72,6 +72,16 @@ describe("an order's cards", () => {
     expect(CTB.orderCSV(CTB.orderLines(o)).split("\n")[0]).toContain(",Price,USD,");
   });
 
+  test("carry dollars but no price paid in a currency whose decimals are not known", async () => {
+    const it = at({ order: changed((o) => { o.buyer_subtotal_currency = "JPY"; o.order_items.forEach((i) => (i.buyer_unit_price_currency = "JPY")); }) });
+    it.csv();
+    await it.done();
+    const rows = (await it.file()).text.split("\n");
+    expect(rows[0]).toContain(",Price,JPY,");
+    expect(rows[1]).toContain(",NM,en,1,0.61,,bab,");
+    expect(it.tip()).toBe("Saved cardtrader-order-20261105test00.csv; left out: 2 lines of other games; no JPY prices, since its decimals are not known");
+  });
+
   test("leave out a removed line, and count it", () => {
     const { CTB } = at();
     const o = changed((o) => { o.order_items[0].deleted_at = "2026-11-06T10:00:00.000+01:00"; o.buyer_subtotal_cents -= 59; })();

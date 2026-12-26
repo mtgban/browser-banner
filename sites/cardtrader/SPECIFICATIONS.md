@@ -72,8 +72,9 @@ One line per order, newest first: `Order` (its code), `Date`
 (`created_at`'s day), `Seller`, `State`, `Cards` (`size`), then `Subtotal`,
 `Shipping`, `Fees` and `Total` in `Currency`, the one paid in, and `Total
 USD` where CardTrader's own total is in dollars. An order whose amounts are
-in two currencies, or whose subtotal and shipping are not its total, has
-its amounts left empty and is named on the panel. A seller's name that
+in two currencies, or in one not known to have two decimals (section 4), or
+whose subtotal and shipping are not its total, has its amounts left empty
+and is named on the panel. A seller's name that
 opens with `=`, `+`, `-`, `@`, a tab or a CR is written with a leading `'`,
 so a spreadsheet does not run it as a formula; a seller names their own
 account.
@@ -100,6 +101,12 @@ over `buyer_subtotal_cents`, rounded to the cent, or the price itself
 where the buyer paid in dollars. Where the items do not add up to the
 subtotal paid, or the order names no dollar amount (the euro orders up to
 2019-04-19), the prices are empty and the panel says why.
+
+Every amount seen was in euros or dollars, in cents. The amounts of a
+currency not in `HUNDREDTHS` (`src/order.js`), the ones with two decimals,
+are left empty in its own column wherever it is written, here, in the
+history and in sections 7 and 8, and the panel says so: whether CardTrader
+counts yen in hundredths is not known. The dollars, a ratio, still stand.
 
 Run through mtgban's upload (`internal/docparse`, datastore of
 2026-11-19), the 1,112 distinct Magic lines of the 34 orders resolve to a

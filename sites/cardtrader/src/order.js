@@ -25,6 +25,21 @@ globalThis.CTB = globalThis.CTB || {};
     return CONDITIONS[word] || word;
   };
 
+  // HUNDREDTHS are the currencies known to be written with two decimals,
+  // which CardTrader's "_cents" amounts are read by. In any other, yen say,
+  // what a cent of it stands for is not known.
+  var HUNDREDTHS = ["USD", "EUR", "GBP", "CHF", "CAD", "AUD", "NZD", "DKK", "SEK", "NOK", "PLN", "CZK", "RON", "BGN"];
+
+  CTB.hundredths = function (currency) {
+    return HUNDREDTHS.indexOf(currency) >= 0;
+  };
+
+  // unwritten says why r's prices in its own currency are left empty, or
+  // "" where they are written.
+  CTB.unwritten = function (r) {
+    return r.currency && !CTB.hundredths(r.currency) ? "; no " + r.currency + " prices, since its decimals are not known" : "";
+  };
+
   // rate answers with what turns a copy's price in the visitor's currency
   // into dollar cents, or { why } where the order gives no rate or its
   // items do not add up to its subtotal.
@@ -112,7 +127,7 @@ globalThis.CTB = globalThis.CTB || {};
       ["Language", function (l) { return l.language; }],
       ["Quantity", function (l) { return l.quantity; }],
       ["Price", function (l) { return l.price === null ? "" : BAN.decimal(l.price); }],
-      [currency || "Paid", function (l) { return l.paid === null ? "" : BAN.decimal(l.paid); }],
+      [currency || "Paid", function (l) { return l.paid === null || !CTB.hundredths(currency) ? "" : BAN.decimal(l.paid); }],
       ["Set Code", function (l) { return l.code; }],
       ["Blueprint", function (l) { return l.blueprint; }],
     ];
