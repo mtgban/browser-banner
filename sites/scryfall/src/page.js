@@ -18,12 +18,17 @@ globalThis.SFB = globalThis.SFB || {};
   var RIM = "M7 0.4a6.6 6.6 0 1 0 0 13.2a6.6 6.6 0 1 0 0 -13.2ZM7 1.65a5.35 5.35 0 1 0 0 10.7a5.35 5.35 0 1 0 0 -10.7Z";
   var GRID = "M5.74 1.25L12.75 8.26L12.08 8.94L5.06 1.92ZM1.25 8.26L8.26 1.25L8.94 1.92L1.92 8.94ZM3.34 2.67L11.33 10.66L10.66 11.33L2.67 3.34ZM2.67 10.66L10.66 2.67L11.33 3.34L3.34 11.33ZM1.92 5.06L8.94 12.08L8.26 12.75L1.25 5.74ZM5.06 12.08L12.08 5.06L12.75 5.74L5.74 12.75Z";
 
+  // LANGUAGES are Scryfall's codes for a printing in another language than
+  // English. No card's name is one of them in an address.
+  var LANGUAGES = ["es", "fr", "de", "it", "pt", "ja", "ko", "ru", "zhs", "zht", "he", "la", "grc", "ar", "sa", "ph", "qya", "dw", "tlh"];
+
   // printing is the set and number an English card page is at, or null. A
   // printing in another language is at /card/<set>/<number>/<lang>/<name>,
-  // and is left alone: mtgban's prices are the English printing's.
+  // or the same with no name, and is left alone: mtgban's prices are the
+  // English printing's.
   SFB.printing = function (pathname) {
-    var parts = /^\/card\/([^/]+)\/([^/]+)(?:\/[^/]+)?\/?$/.exec(pathname);
-    if (!parts) {
+    var parts = /^\/card\/([^/]+)\/([^/]+)(?:\/([^/]+))?\/?$/.exec(pathname);
+    if (!parts || LANGUAGES.indexOf(parts[3]) >= 0) {
       return null;
     }
     try {
