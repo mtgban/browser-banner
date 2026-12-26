@@ -89,6 +89,15 @@ describe("Load ids", () => {
     expect(it.tip()).toBe("Stopped after 3 of 9 expansions: CardTrader answered 500; 6 lines without ids loaded: Load ids first");
   });
 
+  test("an answer that is no list fails, and marks no blueprint as having no id", async () => {
+    const it = at({ exported: () => ({ error: "odd" }) });
+    load(it);
+    await it.done();
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toBe("No ids loaded: CardTrader's API did not answer with a list; 9 lines without ids loaded: Load ids first");
+    expect(it.stored("banner-cardtrader-ids")).toBe(null);
+  });
+
   test("says why when the API asks to slow down", async () => {
     const it = at({ apiStatus: () => 429 });
     load(it);

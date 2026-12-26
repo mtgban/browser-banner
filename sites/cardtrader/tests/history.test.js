@@ -7,6 +7,7 @@ import { mount, fixture, DONE } from "./panel.js";
 const HEADER = "Order,Date,Seller,State,Cards,Subtotal,Shipping,Fees,Total,Currency,Total USD";
 const YEAR = new Date().getFullYear();
 const ORDERS = fixture("list.json").orders;
+const answered = (body, status = 200) => Promise.resolve({ ok: status < 400, status, headers: { get: () => null }, json: () => Promise.resolve(body) });
 
 describe("the history", () => {
   test("saves the year's orders, asked from its first day", async () => {
@@ -111,6 +112,36 @@ describe("the history", () => {
     const rows = (await it.file()).text.trim().split("\n");
     expect(rows[2]).toBe("20261005test01,2026-10-05,Seller B,done,2091,,,,,,9480.73");
     expect(it.tip()).toBe("Saved cardtrader-orders-2026.csv: 3 orders; no amounts for 20261005test01 (subtotal and shipping do not add up to the total)");
+  });
+
+  test("leaves out an order whose date does not read, and counts it", async () => {
+    const orders = ORDERS.map((o, i) => (i === 1 ? { ...o, created_at: null } : o));
+    const it = mount({ orders, answer: () => answered({ orders, order_counts: { buyer_done: 12 } }) });
+    it.choose("2026");
+    it.history();
+    await it.done();
+    expect((await it.file()).text.trim().split("\n").length).toBe(3);
+    expect(it.tip()).toBe("Saved cardtrader-orders-2026.csv: 2 orders; left out: 1 order with no date that reads");
+  });
+
+  test("fails rather than saying there are no orders when none has a date that reads", async () => {
+    const it = mount({ answer: () => answered({ orders: [{ ...ORDERS[0], created_at: "5 Nov" }], order_counts: { buyer_done: 1 } }) });
+    it.history();
+    await it.done();
+    expect(it.saved.length).toBe(0);
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toBe("Nothing saved: 1 order with no date that reads");
+  });
+
+  test("an answer that is not the orders says to sign in", async () => {
+    const page = { ok: true, status: 200, headers: { get: () => null }, json: () => Promise.reject(new SyntaxError("Unexpected token <")) };
+    for (const response of [answered({}), answered(null), answered({ orders: [], order_counts: {} }), Promise.resolve(page), answered({ error: "Sign in" }, 401)]) {
+      const it = mount({ answer: () => response });
+      it.history();
+      await it.done();
+      expect(it.failed()).toBe(true);
+      expect(it.tip()).toBe("CardTrader did not answer with your orders; sign in and try again");
+    }
   });
 
   test("a challenge stops the walk and says so", async () => {

@@ -141,6 +141,14 @@ describe("CSV", () => {
     expect(it.tip()).toBe("CardTrader answered 500");
   });
 
+  test("says the API gave no list rather than that no Magic is listed", async () => {
+    const it = at({ products: { products: [] } });
+    it.csv();
+    await it.done();
+    expect(it.saved.length).toBe(0);
+    expect(it.tip()).toBe("CardTrader's API did not answer with a list");
+  });
+
   test("refuses an inventory with no Magic", async () => {
     const it = at({ products: PRODUCTS.map((p) => ({ ...p, game_id: 5 })) });
     it.csv();
