@@ -52,6 +52,16 @@ describe("reading a purchase", () => {
     ]);
   });
 
+  test("reads a grade off its number, whatever language its tooltip is in", () => {
+    const { cards } = read(text("purchase.html").replaceAll('"Good"', '"Gut"').replaceAll('"Near Mint"', '"Fast neu"'));
+    expect(cards.slice(0, 3).map((c) => c.condition)).toEqual(["MP", "MP", "NM"]);
+  });
+
+  test("a grade whose number is not known is read off its tooltip", () => {
+    const { cards } = read(text("purchase.html").replace('data-condition="4"', 'data-condition="6"').replace('"Good"', '"Played"'));
+    expect(cards[0].condition).toBe("HP");
+  });
+
   test("takes the set from the product link, as the offers' edition column does", () => {
     const pollywog = read().cards[7];
     expect(pollywog.edition).toBe("Ikoria Lair of Behemoths Extras");

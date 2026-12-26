@@ -1,7 +1,8 @@
 <!-- Stands in for a Cardmarket offers page, in the shape a real saved one
      has: the row is a div whose id is stockRow<articleId>, the product link
-     carries the language and a condition floor, the grade is a tooltip, and
-     the product id is the image's own file name.
+     carries the language and a condition floor, the grade is a tooltip,
+     the product id is the image's own file name, and the price is in the
+     row's price-container.
 
      Each row is here for something the parser has to get right. The checks
      in parse.test.js name which. -->
@@ -13,7 +14,9 @@
     <img src="https://product-images.s3.cardmarket.com/1/ULG/10601/10601.jpg" alt="">
     <span class="badge" data-bs-original-title="Near Mint">NM</span>
     <span class="item-count small text-end">3</span>
-    <span class="color-primary">0,45 €</span>
+    <div class="price-container">
+      <span class="color-primary">0,45 €</span>
+    </div>
   </div>
 
   <!-- Foil, and a tooltip Bootstrap has not swapped yet so the grade is
@@ -78,8 +81,10 @@
     <img src="https://product-images.s3.cardmarket.com/1/ULG/10555/10555.jpg" alt="">
     <span class="badge" data-bs-original-title="Good">GD</span>
     <span class="item-count small text-end">1</span>
-    <span class="color-primary small fw-bold">0,05 €</span>
-    <span class="color-primary small fw-bold">0,05 €</span>
+    <div class="price-container">
+      <span class="color-primary small fw-bold">0,05 €</span>
+      <span class="color-primary small fw-bold">0,05 €</span>
+    </div>
   </div>
 
   <!-- A name the slug cannot carry. Cardmarket drops the ligature from the
@@ -90,7 +95,9 @@
     <img src="https://product-images.s3.cardmarket.com/1/EXO/9255/9255.jpg" alt="">
     <span class="badge" data-bs-original-title="Good">GD</span>
     <span class="item-count small text-end">1</span>
-    <span class="color-primary">0,05 €</span>
+    <div class="price-container">
+      <span class="color-primary">0,05 €</span>
+    </div>
   </div>
 
   <!-- Accents and commas, which the slug also loses. -->
@@ -99,7 +106,9 @@
     <img src="https://product-images.s3.cardmarket.com/1/ACR/774672/774672.jpg" alt="">
     <span class="badge" data-bs-original-title="Near Mint">NM</span>
     <span class="item-count small text-end">2</span>
-    <span class="color-primary">0,09 €</span>
+    <div class="price-container">
+      <span class="color-primary">0,09 €</span>
+    </div>
   </div>
 
   <!-- Sealed, in the shape a real one has: filed directly under its
@@ -109,8 +118,10 @@
     <a href="https://www.cardmarket.com/en/Magic/Products/Boosters/Adventures-in-the-Forgotten-Realms-Set-Booster?language=1&amp;minCondition=4">Adventures in the Forgotten Realms Set Booster</a>
     <img src="https://product-images.s3.cardmarket.com/2/565902/565902.png" alt="">
     <span class="item-count small text-end">8</span>
-    <span class="color-primary small fw-bold">10,00 €</span>
-    <span class="color-primary small fw-bold">10,85 €</span>
+    <div class="price-container">
+      <span class="color-primary small fw-bold">10,00 €</span>
+      <span class="color-primary small fw-bold">10,85 €</span>
+    </div>
   </div>
 
   <!-- A British shelf quotes pounds, and the thousands are grouped with the
@@ -119,7 +130,9 @@
     <a href="https://www.cardmarket.com/en/Magic/Products/Sealed-Products/Alpha-Starter-Box?language=1">Alpha Starter Box</a>
     <img src="https://product-images.s3.cardmarket.com/2/999001/999001.png" alt="">
     <span class="item-count small text-end">1</span>
-    <span class="color-primary small fw-bold">1.250,00 £</span>
+    <div class="price-container">
+      <span class="color-primary small fw-bold">1.250,00 £</span>
+    </div>
   </div>
 
   <!-- No product link: nothing to name, so nothing is claimed. -->

@@ -184,9 +184,21 @@ describe("the price as the page wrote it", () => {
     window.document.body.innerHTML =
       '<div id="stockRow1">' +
       '<a href="/en/Magic/Products/Singles/Urzas-Legacy/Fog-Elemental">Fog Elemental</a>' +
-      '<div><span class="item-count">1</span><span>0,05 €</span></div>' +
+      '<div class="price-container"><div><span class="item-count">1</span><span>0,05 €</span></div></div>' +
       "</div>";
     expect(MKM.parseOffers(window.document)[0].price).toBe("0.05");
+  });
+
+  test("a price written elsewhere in the row is not the price", () => {
+    const window = new Window();
+    window.document.body.innerHTML = text("offers-props.html").replaceAll(
+      '<div class="mobile-offer-container',
+      '<div><span>5,00 €</span></div><div class="mobile-offer-container'
+    );
+    const offers = MKM.parseOffers(window.document);
+    expect(offers.length).toBeGreaterThan(0);
+    expect(offers.map((o) => o.price)).not.toContain("5.00");
+    expect(offers.every((o) => o.price)).toBe(true);
   });
 
   test("a row showing no price carries none", () => {
