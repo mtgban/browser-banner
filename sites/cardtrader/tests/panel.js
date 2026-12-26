@@ -20,6 +20,9 @@ export const DOCS = "/en-EU/docs/api/full/reference";
 export const ITEMS = "/en-EU/users/tester";
 export const CART = "/en-EU/cart/edit";
 export const TOKEN = "test-token";
+// KEPT_TOKEN is TOKEN as it is kept for the account the pages' menu names.
+export const KEPT_TOKEN = { account: "tester", token: TOKEN };
+export const MENU = '<div class="dropdown-menu"><a class="dropdown-item" href="/en-EU/users/tester">My items</a></div>';
 export const scryfallOf = (id) => "00000000-0000-4000-8000-" + String(id).padStart(12, "0");
 export const tcgOf = (id) => 700000 + id;
 
@@ -33,21 +36,23 @@ function source(name) {
 
 // mount opens path. orders are the Done tab's, newest first; count is what
 // the tab says it holds, the orders in range by default; order(id), when
-// given, is what an order answers with; answer(url), when given, answers
+// given, is what an order answers with; menu is the account menu of a page
+// whose fixture has none; answer(url), when given, answers
 // instead where it answers at all; perPage is CTB.PER_PAGE; token is what the
-// API page shows and accepts, ids and tcg the Scryfall and TCGplayer ids of
+// API page shows and accepts, docsMenu its account menu; ids and tcg the Scryfall and TCGplayer ids of
 // each blueprint, by id, where the export names them, stored what
 // localStorage holds at load, apiDelay how long the API takes to answer, and
 // apiStatus(expansion) what it answers with where the token is accepted;
 // products and expansions are what the API lists of the account's, and
 // listStatus(path) what it answers those with; cart is the cart page's
 // props, or a string for the page itself.
-export function mount({ cart = fixture("cart.json"), path = DONE, orders = fixture("list.json").orders, count, order, answer, perPage = 50, blockPopups, html, token = TOKEN, ids = scryfallOf, tcg = tcgOf, stored = {}, apiDelay = 50, apiStatus = () => 200, products = fixture("inventory.json"), expansions = fixture("expansions.json"), listStatus = () => 200 } = {}) {
+export function mount({ cart = fixture("cart.json"), path = DONE, orders = fixture("list.json").orders, count, order, answer, perPage = 50, blockPopups, html, menu = MENU, docsMenu = "", token = TOKEN, ids = scryfallOf, tcg = tcgOf, stored = {}, apiDelay = 50, apiStatus = () => 200, products = fixture("inventory.json"), expansions = fixture("expansions.json"), listStatus = () => 200 } = {}) {
   const window = new Window({ url: SITE + path });
   const time = clock(window);
   const asked = [];
   const page = path.includes("/users/") ? "items.html" : path.includes("/cart/") ? null : "orders.html";
   window.document.body.innerHTML = html !== undefined ? html : page ? readFileSync(new URL("./fixtures/" + page, import.meta.url), "utf8") : "";
+  if (page !== "items.html") window.document.body.insertAdjacentHTML("beforeend", menu);
   for (const [key, value] of Object.entries(stored)) window.localStorage.setItem(key, JSON.stringify(value));
   const json = (body, status = 200) => Promise.resolve({ ok: status < 400, status, headers: { get: () => null }, json: () => Promise.resolve(body), text: () => Promise.resolve(typeof body === "string" ? body : JSON.stringify(body)) });
   const api = [];
@@ -86,7 +91,7 @@ export function mount({ cart = fixture("cart.json"), path = DONE, orders = fixtu
       return json(props);
     }
     if (u.pathname === DOCS) {
-      return json('<p>Or just copy it from below.</p><textarea name="token" id="token" readonly>' + (token || "") + "\n</textarea>");
+      return json(docsMenu + '<p>Or just copy it from below.</p><textarea name="token" id="token" readonly>' + (token || "") + "\n</textarea>");
     }
     if (u.pathname === DONE + ".json") {
       const since = u.searchParams.get("filter[created_at_date_gteq]");

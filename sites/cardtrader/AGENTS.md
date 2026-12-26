@@ -65,7 +65,8 @@ tests/           bun + happy-dom, no browser
 - **Send to BAN never waits on the API.** Ids are loaded on their own click
   and kept; a send carries what is kept and says how many lines have none.
 - **The token stays on CardTrader.** It is read off the account's API page,
-  kept in CardTrader's own localStorage, and sent to CardTrader's API alone.
+  kept in CardTrader's own localStorage under its account's name, used for
+  that account alone, and sent to CardTrader's API alone.
 - **Measure a column change against mtgban's upload.** Run every line of the
   saved orders through `internal/docparse` in mtgban-website, before and
   after, and look at every card that moved.

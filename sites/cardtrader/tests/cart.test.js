@@ -2,12 +2,12 @@
 // again on each click, as CSV or sent to BAN, with the ids kept.
 
 import { test, expect, describe } from "bun:test";
-import { mount, fixture, scryfallOf, TOKEN, DOCS, CART } from "./panel.js";
+import { mount, fixture, scryfallOf, TOKEN, KEPT_TOKEN, DOCS, CART } from "./panel.js";
 
 const CARTED = fixture("cart.json");
 const ITEMS = CARTED.subcarts.flatMap((s) => s.cart_items);
 const KEPT = Object.fromEntries(ITEMS.map((i) => [i.blueprint_id, scryfallOf(i.blueprint_id)]));
-const STORED = { "banner-cardtrader-ids": KEPT, "banner-cardtrader-token": TOKEN };
+const STORED = { "banner-cardtrader-ids": KEPT, "banner-cardtrader-token": KEPT_TOKEN };
 const HEADER = "Scryfall or TCGplayer ID,Name,Set,Variant,Finish,Condition,Language,Quantity,Price,EUR,Set Code,Blueprint";
 const at = (opts = {}) => mount({ path: CART, ...opts });
 const rows = async (it, i = 0) => (await it.file(i)).text.trim().split("\n");

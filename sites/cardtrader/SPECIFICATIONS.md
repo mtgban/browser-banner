@@ -133,7 +133,11 @@ the order shown and asks for the expansions whose blueprints are not kept,
 or for all of the order's where every one is, `API_AT_ONCE` (4) at a time,
 each started `API_GAP` (150 ms) after the last; each expansion's ids, "" for a blueprint with neither, are kept in
 localStorage (`banner-cardtrader-ids`) as it answers, with the token
-(`banner-cardtrader-token`). A token the API refuses is read again once.
+(`banner-cardtrader-token`). A token is kept with the name of its account,
+the one profile the account menu links to (section 7), on the API page or
+else on the page in front, and is used only where the page in front names
+the same one; where no page names an account it is read on each click that
+asks the API, and not kept. A token the API refuses is read again once.
 *Send to BAN* and *CSV* carry the ids kept and ask the API nothing; the
 panel counts the lines with none loaded and the lines CardTrader names no
 id for. Once an order is read with every id kept, by any of the three, the

@@ -8,11 +8,10 @@
   CTB.NO_ITEMS = "You list no Magic items";
 
   // ownItems says whether path is the visitor's own items: the profile,
-  // /en-EU/users/<name>, that the account menu links to as theirs. The
-  // menu's Log out, /users/sign_out, is a link sent with data-method.
+  // /en-EU/users/<name>, that the account menu links to as theirs.
   CTB.ownItems = function (doc, path) {
     var bare = path.replace(/\/$/, "");
-    return [].some.call(doc.querySelectorAll(".dropdown-menu a[href]:not([data-method]), .mobile-side-menu__item a[href]:not([data-method])"), function (a) {
+    return [].some.call(CTB.menuLinks(doc), function (a) {
       return a.getAttribute("href") === bare;
     });
   };
