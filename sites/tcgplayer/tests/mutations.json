@@ -16,8 +16,8 @@
   {
     "guard": "a value with a comma is quoted",
     "file": "../../core/csv.js",
-    "find": "if (/[\",\\r\\n]/.test(text)) {",
-    "replace": "if (/[\"\\r\\n]/.test(text)) {",
+    "find": "if (/[\",\\r\\n]/.test(text) ||",
+    "replace": "if (/[\"\\r\\n]/.test(text) ||",
     "expectFailing": "a comma is quoted"
   },
   {

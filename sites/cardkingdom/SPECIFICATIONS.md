@@ -362,7 +362,8 @@ Named `ck-purchases-<year>.csv` or `ck-sales-<year>.csv` (`all` for every
 year), or `ck-purchases-last-30-days-<yyyy-mm-dd>.csv` for the last days,
 dated the day it was read, rows in CK's order. The bytes are what Go's
 `csv.Writer` writes for the same rows: a value is quoted only when it holds a
-comma, a quote or a line break, a quote is doubled, and every row ends in LF.
+comma, a quote or a line break, or opens with a space, a quote is doubled, and
+every row ends in LF.
 No address and nothing from a tracking link.
 
 The carts' *CSV* writes the cart as it stands, one row per line in the

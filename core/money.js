@@ -14,6 +14,10 @@ globalThis.BAN = globalThis.BAN || {};
   // "$1,234.56" or "$0.02": dollars, grouped or not, and exactly two cents.
   var MONEY = /^\$([1-9]\d{0,2}(?:,\d{3})+|\d+)\.(\d{2})$/;
 
+  function whole(cents) {
+    return typeof cents === "number" && isFinite(cents) && Math.floor(cents) === cents;
+  }
+
   // cents reads "$1,234.56" as 123456, and answers null for any other shape.
   BAN.cents = function (text) {
     var m = MONEY.exec(String(text).replace(/\s+/g, " ").trim());
@@ -24,17 +28,26 @@ globalThis.BAN = globalThis.BAN || {};
   };
 
   // dollars writes cents the way a store prints them, with a leading minus
-  // for a difference that goes down.
+  // for a difference that goes down, or "" for what is no whole number of
+  // cents.
   BAN.dollars = function (cents) {
+    if (!whole(cents)) {
+      return "";
+    }
     var sign = cents < 0 ? "-" : "";
     var abs = Math.abs(cents);
-    var whole = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+$)/g, ",");
-    return sign + "$" + whole + "." + String(abs % 100).padStart(2, "0");
+    var units = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+$)/g, ",");
+    return sign + "$" + units + "." + String(abs % 100).padStart(2, "0");
   };
 
-  // decimal writes cents as plain dollars, "0.52", for mtgban's uploader.
+  // decimal writes cents as plain dollars, "0.52" or "-0.52", for mtgban's
+  // uploader, or "" for what is no whole number of cents.
   BAN.decimal = function (cents) {
-    return Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
+    if (!whole(cents)) {
+      return "";
+    }
+    var abs = Math.abs(cents);
+    return (cents < 0 ? "-" : "") + Math.floor(abs / 100) + "." + String(abs % 100).padStart(2, "0");
   };
 
   // daysIn is how many days a month has, month 1 to 12.
