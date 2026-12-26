@@ -27,6 +27,7 @@ describe("reading a sell invoice", () => {
         line("Tainted Pact (Foil Etched - 096 - JPN Alternate Art)", "Strixhaven Mystical Archive JPN", false, "VG", 2, 2400, 4800),
       ],
       unreadable: 0,
+      subtotal: 15440,
     });
   });
 
@@ -138,6 +139,7 @@ describe("reading a purchase invoice", () => {
         bought("Aang, Air Nomad (Avatar: The Last Airbender Eternal-Legal Foil CGC 8.5) #2171", false, "", 1, 49, 49),
       ],
       unreadable: 0,
+      subtotal: 3151,
     });
   });
 
@@ -183,6 +185,36 @@ describe("finding a purchase line in the list", () => {
     // A made-up card "Sidequest" in an edition "Catch a Fish: Final Fantasy".
     body.data.push({ ...body.data.find((r) => r.id === 313182), id: 99999902, sku: "X-2", name: "Sidequest", edition: "Catch a Fish: Final Fantasy" });
     expect(found(CKB.reducePrices(body, NOW))[3]).toBe(null);
+  });
+});
+
+describe("an invoice's lines against its Subtotal", () => {
+  const sold = (edit) => CKB.readSellInvoice(docOf(edit(text("sell-invoice.html"))));
+  const bought = (edit) => CKB.readPurchaseInvoice(docOf(edit(text("purchase-invoice.html"))));
+
+  test("come to it on both fixtures", () => {
+    expect(CKB.invoiceGap(invoice())).toBe("");
+    expect(CKB.invoiceGap(purchase())).toBe("");
+  });
+
+  // Synthetic: a line the reader does not know as one.
+  test("say so when a line is not seen as one", () => {
+    expect(CKB.invoiceGap(sold((h) => h.replace('<td class="Description">Control', "<td>Control")))).toBe("they come to $140.40 of the invoice's $154.40");
+    expect(CKB.invoiceGap(bought((h) => h.replace('<td class="Description">Eldrazi', "<td>Eldrazi")))).toBe("they come to $15.52 of the invoice's $31.51");
+  });
+
+  test("say when there is no Subtotal to read", () => {
+    expect(CKB.invoiceGap(sold((h) => h.replace("Subtotal", "Sum")))).toBe("the invoice's Subtotal could not be read to check them");
+  });
+
+  test("count a sale's line with a cell too many as unreadable", () => {
+    const read = sold((h) => h.replace("<td>1 EX @ $14.00</td>", "<td>1 EX @ $14.00</td> <td>CGC 9</td>"));
+    expect([read.lines.length, read.unreadable, CKB.invoiceGap(read)]).toEqual([5, 1, ""]);
+  });
+
+  test("count a purchase's line with a cell too few as unreadable", () => {
+    const read = bought((h) => h.replace("<td>EX</td>", ""));
+    expect([read.lines.length, read.unreadable]).toEqual([6, 1]);
   });
 });
 

@@ -31,11 +31,12 @@
   var plural = CKB.plural;
 
   function read() {
-    return kind.read(document) || { lines: [], unreadable: 0 };
+    return kind.read(document) || { lines: [], unreadable: 0, subtotal: null };
   }
 
   // say puts how the invoice stands against the list in the tooltip: how
-  // many lines it found, and what it did not.
+  // many lines it found, and what it did not. Lines that do not come to the
+  // invoice's Subtotal are a red cross, since some may be missing.
   function say(invoice) {
     var found = 0;
     for (var i = 0; i < invoice.lines.length; i++) {
@@ -50,8 +51,12 @@
     if (invoice.unreadable) {
       left.push(plural(invoice.unreadable, "line", "lines") + " unreadable, left out");
     }
+    var gap = CKB.invoiceGap(invoice);
+    if (gap) {
+      left.push(gap);
+    }
     panel.word(plural(invoice.lines.length, "line", "lines"));
-    panel.mark("done");
+    panel.mark(gap ? "failed" : "done");
     panel.recap(found + " of " + plural(invoice.lines.length, "line", "lines") + " found in the price list" +
       (left.length ? "; " + left.join("; ") : ""));
   }
