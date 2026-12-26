@@ -37,8 +37,8 @@ The second is for one purchase (section 8). Its script returns unless the
 path is `/<language>/<Game>/Orders/<digits>`, so the purchase lists under
 `/Orders/Purchases/` get no panel from it.
 
-on **every game Cardmarket sells** - twenty-two as of 2026-09-22, read
-off the site's own game menu, of which BAN prices eight. The second
+All three run on **every game Cardmarket sells** - twenty-two as of
+2026-09-22, read off the site's own game menu, of which BAN prices eight. The second
 segment is the game, capitalised as Cardmarket writes it, and the pattern
 no longer names any of them: the offers table, the tooltips, the filters
 and the pager are one layout with a different word in the path, checked
@@ -259,7 +259,7 @@ name.
 filters to the one offer:
 
 ```
-/en/Magic/Users/Lemhast/Offers/Singles
+/en/Magic/Users/Seller/Offers/Singles
   ?name=A%20Tale%20for%20the%20Ages
   &idExpansions=5359
   &isFoil=N&isSigned=N&isAltered=N&sortBy=name_asc
@@ -270,7 +270,7 @@ Every part is read off the page. The **name** is the link's own text, so
 it keeps accents, commas and a version suffix - asked for
 `Adéwalé, Breaker of Chains (V.1)` the live site answered with one row.
 **isSigned** and **isAltered** are always `N` because those rows are never
-exported (§4.4), so saying so narrows without any chance of hiding the row
+exported (§3.5), so saying so narrows without any chance of hiding the row
 being linked to. The **attribution** goes last, behind everything that
 decides which offer is there to visit.
 
@@ -437,7 +437,7 @@ handed-over list reaches the upload handler it is a form post with a
 filled textarea, which is indistinguishable from somebody pasting one - so
 the results said *Results from pasted text* for a list read off a named
 seller on a named site. With it they say *Results from Cardmarket -
-Lemhast* and link back.
+Seller* and link back.
 
 What it is called is the site's to decide, not this end's: that heading is
 rendered and logged, so the site derives the name from the URL's origin
