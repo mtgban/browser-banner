@@ -128,8 +128,8 @@
   {
     "guard": "an item ManaPool does not take out stops the run",
     "file": "src/cart.js",
-    "find": "throw new Error(\"ManaPool did not take out \" + MPB.itemOf(li).name);",
-    "replace": "return [];",
+    "find": "          err.late = function (quiet) {",
+    "replace": "          return [];\n          err.late = function (quiet) {",
     "expectFailing": "an item ManaPool does not take out stops the run and says which"
   },
   {
@@ -205,8 +205,8 @@
   {
     "guard": "Only this seller keeps what it sets aside",
     "file": "src/cartpage.js",
-    "find": "MPB.keepStash(MPB.setAside(MPB.stash(), {",
-    "replace": "(function () {}(MPB.stash(), {",
+    "find": "MPB.keepStash(MPB.setAside(MPB.stash(), { entry",
+    "replace": "(function () {}(MPB.stash(), { entry",
     "expectFailing": "Only this seller sets every other seller's items aside, each with its listing and seller"
   },
   {
@@ -901,5 +901,47 @@
     "find": "        if (run && run.removing) {",
     "replace": "        if (false) {",
     "expectFailing": "no other run starts before the removal Escape stopped is answered"
+  },
+  {
+    "guard": "an item is read before it is taken out",
+    "file": "src/cartpage.js",
+    "find": "var kept = told[items.indexOf(li)];",
+    "replace": "var kept = { seller: told[items.indexOf(li)].seller, item: MPB.itemOf(li) };",
+    "expectFailing": "an item is read before ManaPool empties it"
+  },
+  {
+    "guard": "an item that leaves late is kept",
+    "file": "src/cartpage.js",
+    "find": "              kept(err.item, gone);\n",
+    "replace": "",
+    "expectFailing": "an item that leaves after its time still goes in stash"
+  },
+  {
+    "guard": "a late listing is its item's only once that is off the page",
+    "file": "src/cart.js",
+    "find": "since.length === 1 && !li.isConnected ?",
+    "replace": "since.length === 1 ?",
+    "expectFailing": "a listing that leaves with its item still on the page is not taken for it"
+  },
+  {
+    "guard": "a late listing waits for the run under way",
+    "file": "src/cartpage.js",
+    "find": "return !run && !left && takes === mine;",
+    "replace": "return takes === mine;",
+    "expectFailing": "an item that leaves late during a Put back is in stash after it"
+  },
+  {
+    "guard": "a late listing removed since is not kept",
+    "file": "src/cartpage.js",
+    "find": " && takes === mine",
+    "replace": "",
+    "expectFailing": "an item removed after it did not leave in time is not put in stash"
+  },
+  {
+    "guard": "two listings lost at once are not one item's",
+    "file": "src/cart.js",
+    "find": "if (gone.length !== 1) {",
+    "replace": "if (false) {",
+    "expectFailing": "a cart that lost two listings at once stops the run and says so"
   }
 ]

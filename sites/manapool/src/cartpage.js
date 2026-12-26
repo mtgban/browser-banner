@@ -15,6 +15,8 @@ globalThis.MPB = globalThis.MPB || {};
   MPB.cartPanel = function () {
     var panel = MPB.panel();
     var run = null;
+    var takes = 0;
+    var left = false;
 
     var back = document.createElement("button");
     back.type = "button";
@@ -56,6 +58,7 @@ globalThis.MPB = globalThis.MPB || {};
       }
       var token = { removing: true, stopped: false };
       run = token;
+      var mine = ++takes;
       panel.clear();
       panel.word(what);
       panel.busy(true);
@@ -88,7 +91,22 @@ globalThis.MPB = globalThis.MPB || {};
           }
           stop();
           idle();
-          panel.fail((err && err.message ? err.message : String(err)) + "; " + plural(taken, "item", "items") + " taken out before it");
+          var said = err && err.message ? err.message : String(err);
+          var before = "; " + plural(taken, "item", "items") + " taken out before it";
+          panel.fail(said + before);
+          if (!err || !err.late) {
+            return;
+          }
+          // Another removal since may be of this very item, or lose others.
+          err.late(function () {
+            return !run && !left && takes === mine;
+          }).then(function (gone) {
+            if (gone) {
+              kept(err.item, gone);
+              idle();
+              panel.fail(said + " in time, but has since" + before);
+            }
+          });
         });
     }
 
@@ -130,21 +148,19 @@ globalThis.MPB = globalThis.MPB || {};
       var others = MPB.sellers(document).filter(function (s) {
         return s.slug !== seller.slug;
       });
+      // Each item is read before any is taken out: ManaPool may empty one as
+      // it goes.
       var items = [];
-      var owners = [];
+      var told = [];
       others.forEach(function (s) {
         s.items.forEach(function (li) {
           items.push(li);
-          owners.push(s);
+          told.push({ seller: { slug: s.slug, name: s.name }, item: MPB.itemOf(li) });
         });
       });
       take(items, "setting aside", function (li, gone) {
-        var owner = owners[items.indexOf(li)];
-        MPB.keepStash(MPB.setAside(MPB.stash(), {
-          entry: gone[0],
-          seller: { slug: owner.slug, name: owner.name },
-          item: MPB.itemOf(li),
-        }));
+        var kept = told[items.indexOf(li)];
+        MPB.keepStash(MPB.setAside(MPB.stash(), { entry: gone[0], seller: kept.seller, item: kept.item }));
       }, function (n) {
         return "Set aside " + plural(n, "item", "items") + " from " + plural(others.length, "other seller", "other sellers") +
           "; only " + seller.name + " is left to check out";
@@ -310,6 +326,7 @@ globalThis.MPB = globalThis.MPB || {};
         }
       },
       leave: function () {
+        left = true;
         stop();
         panel.root.remove();
         document.removeEventListener("click", clicked);

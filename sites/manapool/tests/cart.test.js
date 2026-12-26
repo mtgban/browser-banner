@@ -8,6 +8,8 @@ import { mountCart } from "./cart.js";
 const ALL = ["Grim Guardian", "Pinnacle Monk // Mystic Peak", "Alloy Myr", "Pyrrhic Revival"];
 
 describe("the cart", () => {
+  const grim = (quantitySelected) => ({ entry: { inventoryId: "inv-1", quantitySelected }, seller: { slug: "seller-a", name: "Seller A" }, item: { name: "Grim Guardian" } });
+
   test("puts Remove seller and Only this seller at the right of each seller's row, and back after a redraw", async () => {
     const it = mountCart();
     expect(it.rows()).toBe(3);
@@ -210,8 +212,6 @@ describe("the cart", () => {
     expect(it.tip()).toBe("Put back 1 item");
   });
 
-  const grim = (quantitySelected) => ({ entry: { inventoryId: "inv-1", quantitySelected }, seller: { slug: "seller-a", name: "Seller A" }, item: { name: "Grim Guardian" } });
-
   test("a listing set aside again is in stash once, with the larger quantity", async () => {
     const it = mountCart({ stash: { items: [grim(3)] } });
     it.press("Seller B", "Only this seller");
@@ -314,6 +314,74 @@ describe("the cart", () => {
     expect(it.failed()).toBe(true);
     expect(it.tip()).toBe("ManaPool did not take out Pinnacle Monk // Mystic Peak; 1 item taken out before it");
     expect(it.names()).toEqual(["Pinnacle Monk // Mystic Peak", "Alloy Myr", "Pyrrhic Revival"]);
+  });
+
+  test("an item is read before ManaPool empties it", async () => {
+    const it = mountCart({ empties: true });
+    it.press("Seller B", "Only this seller");
+    await it.settle(500);
+    expect(it.stash().items.map((s) => s.item.name)).toEqual(["Grim Guardian", "Pinnacle Monk // Mystic Peak", "Pyrrhic Revival"]);
+  });
+
+  test("an item that leaves after its time still goes in stash", async () => {
+    const it = mountCart({ answer: 100 });
+    it.window.MPB.WAIT = 20;
+    it.press("Seller B", "Only this seller");
+    await it.settle(50);
+    expect(it.tip()).toBe("ManaPool did not take out Grim Guardian; 0 items taken out before it");
+    expect(it.stash()).toBe(null);
+    await it.settle(200);
+    expect(it.stash().items.map((s) => [s.entry.inventoryId, s.item.name])).toEqual([["inv-1", "Grim Guardian"]]);
+    expect(it.tip()).toBe("ManaPool did not take out Grim Guardian in time, but has since; 0 items taken out before it");
+    expect(it.word()).toBe("1 in stash");
+    expect(it.back().disabled).toBe(false);
+  });
+
+  test("a listing that leaves with its item still on the page is not taken for it", async () => {
+    const it = mountCart({ refuse: ["Grim Guardian"] });
+    it.press("Seller B", "Only this seller");
+    await it.settle(300);
+    expect(it.failed()).toBe(true);
+    const cart = JSON.parse(it.window.localStorage.getItem("manapool-cart"));
+    cart.cart.entries = cart.cart.entries.filter((e) => e.inventoryId !== "inv-4");
+    it.window.localStorage.setItem("manapool-cart", JSON.stringify(cart));
+    await it.settle(300);
+    expect(it.stash()).toBe(null);
+  });
+
+  test("an item that leaves late during a Put back is in stash after it", async () => {
+    const it = mountCart({ answer: 100, noSync: true, stash: { items: [{ ...grim(1), entry: { inventoryId: "inv-9", quantitySelected: 1 } }] } });
+    it.window.MPB.WAIT = 20;
+    it.press("Seller B", "Only this seller");
+    await it.settle(50);
+    it.back().click();
+    await it.settle(150);
+    it.focused();
+    await it.settle(300);
+    expect(it.stash().items.map((s) => s.entry.inventoryId)).toEqual(["inv-1"]);
+  });
+
+  test("an item removed after it did not leave in time is not put in stash", async () => {
+    const it = mountCart({ answer: 100 });
+    it.window.MPB.WAIT = 20;
+    it.press("Seller B", "Only this seller");
+    await it.settle(50);
+    expect(it.failed()).toBe(true);
+    it.window.MPB.WAIT = 1000;
+    const item = [...it.doc.querySelectorAll("li")].find((li) => li.textContent.includes("Grim Guardian"));
+    item.querySelector(".ban-item button").click();
+    await it.settle(1000);
+    expect(it.names()).not.toContain("Grim Guardian");
+    expect(it.stash()).toBe(null);
+    expect(it.tip()).toBe("Removed Grim Guardian from Seller A");
+  });
+
+  test("a cart that lost two listings at once stops the run and says so", async () => {
+    const it = mountCart({ takes: ["Pyrrhic Revival"] });
+    it.press("Seller B", "Only this seller");
+    await it.settle(400);
+    expect(it.stash()).toBe(null);
+    expect(it.tip()).toBe("ManaPool's cart lost more than Grim Guardian at once; check what is left in it; 0 items taken out before it");
   });
 
   test("a list with no remove is closed again, and the run stops", async () => {

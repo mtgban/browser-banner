@@ -206,11 +206,15 @@ note where there is a choice, after the price where there is none (read
 Remove seller reads the seller's items when clicked, since ManaPool may
 have redrawn them since the buttons were drawn.
 
-An item ManaPool does not take out, or a list with no "remove", stops the
-run and says which. Escape stops it between items: the panel says
-"stopping" until ManaPool has answered the removal under way, which counts,
-and no other run starts before that. The extension's own key
-presses do not count as the person's Escape.
+An item ManaPool does not take out in 3 seconds, a list with no "remove", or
+a cart that lost more than the one listing stops the run and says which. An
+item not taken out in time is watched for 15 seconds more: once it is off the
+page and the cart has lost one listing alone, that listing is the item's, and
+Only this seller keeps it in the stash like the others. Another removal ends
+that watch, since it may be of the same item. Escape stops a run between
+items: the panel says "stopping" until ManaPool has answered the removal under
+way, which counts, and no other run starts before that. The extension's own
+key presses do not count as the person's Escape.
 
 Run in a signed-in account's cart of 7 listings from 6 sellers: an item
 taken out through its list was its listing gone from the stored cart, and
