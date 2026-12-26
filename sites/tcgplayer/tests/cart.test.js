@@ -263,6 +263,65 @@ describe("Put back", () => {
     expect(it.done()).toBe(true);
   });
 
+  test("says a listing came back but not Direct, and shows it", async () => {
+    const it = mountCart({ items: kept(["Counterspell"]), stash: stashOf(SET_ASIDE), plain: ["Lightning Bolt"] });
+    it.back().click();
+    await it.idle();
+    expect(it.tip()).toBe("Put back 3 items; came back, but not from TCGplayer Direct: Lightning Bolt (Near Mint)");
+    expect(it.failed()).toBe(true);
+    expect(it.stash()).toBe(null);
+    expect(it.reloads()).toBe(1);
+  });
+
+  test("a listing that is all that came back, not Direct, still reloads the page", async () => {
+    const it = mountCart({ items: kept(["Counterspell"]), stash: stashOf(["Lightning Bolt"]), plain: ["Lightning Bolt"] });
+    it.back().click();
+    await it.idle();
+    expect(it.reloads()).toBe(1);
+  });
+
+  const three = () => ({ items: [{ ...stashOf(["Llanowar Elves"]).items[0], quantity: 4 }] });
+
+  test("keeps what came back short in stash, and puts back only the rest", async () => {
+    const short = { "Llanowar Elves": 2 };
+    const it = mountCart({ items: kept(["Counterspell"]), stash: three(), short });
+    it.back().click();
+    await it.idle();
+    expect(it.tip()).toBe("Put back 0 items; came back short, the rest still in stash: Llanowar Elves (Near Mint) from Seller A, 2 of 4");
+    expect(it.failed()).toBe(true);
+    expect(it.reloads()).toBe(1);
+    expect(it.stash().items.map((s) => s.quantity)).toEqual([2]);
+    it.back().click();
+    await it.idle();
+    expect(it.asked.filter((a) => a.path === "items/bulkadd").map((a) => a.body.items[0].requestedQuantity)).toEqual([4, 2]);
+    expect(it.lines()).toEqual(["Counterspell 22 x1", "Llanowar Elves 11 x4"]);
+    expect(it.stash()).toBe(null);
+    expect(it.tip()).toBe("Put back 1 item");
+  });
+
+  test("does not add again what an unchecked add brought", async () => {
+    const it = mountCart({ items: kept(["Counterspell"]), stash: three(), short: { "Llanowar Elves": 3 }, unread: [2] });
+    it.back().click();
+    await it.idle();
+    expect(it.failed()).toBe(true);
+    expect(it.stash().items.map((s) => s.quantity)).toEqual([4]);
+    it.back().click();
+    await it.idle();
+    expect(it.asked.filter((a) => a.path === "items/bulkadd").map((a) => a.body.items[0].requestedQuantity)).toEqual([4, 1]);
+    expect(it.lines()).toEqual(["Counterspell 22 x1", "Llanowar Elves 11 x4"]);
+    expect(it.stash()).toBe(null);
+  });
+
+  test("Only this seller settles an unchecked add before it sets the listing aside again", async () => {
+    const it = mountCart({ items: kept(["Counterspell"]), stash: three(), short: { "Llanowar Elves": 3 }, unread: [2] });
+    it.back().click();
+    await it.idle();
+    it.press("Seller B");
+    await it.idle();
+    expect(it.stash().items.map((s) => s.quantity)).toEqual([4]);
+    expect(it.stash().adding).toBeUndefined();
+  });
+
   test("refused, keeps everything set aside to try again", async () => {
     const it = mountCart({ items: kept(["Counterspell"]), stash: stashOf(SET_ASIDE), refuseAdd: true });
     it.back().click();

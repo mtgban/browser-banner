@@ -203,6 +203,7 @@ globalThis.TCGB = globalThis.TCGB || {};
         sellers[p.key] = p.name;
       });
       var stash = TCGB.stash();
+      TCGB.settle(stash, all);
       stash.items = stash.items.filter(function (s) {
         return !TCGB.holds(all, s);
       });
@@ -367,28 +368,36 @@ globalThis.TCGB = globalThis.TCGB || {};
         .catch(failed);
     }
 
-    // putBack adds again what the cart does not hold, and checks with the
-    // cart what came back: a listing that did not is no longer for sale.
+    // putBack adds again what the cart does not hold, and tells from what
+    // the cart gained what came back: a listing none of which did is no
+    // longer for sale, and one that came back short keeps the rest in stash.
     function putBack() {
       var key = start("reading the cart");
       if (!key) {
         return;
       }
       var stash = TCGB.stash();
+      var total = stash.items.length;
       var refused = null;
-      var missing = [];
+      var before = [];
       TCGB.readCart(key)
         .then(function (items) {
-          missing = stash.items.filter(function (s) {
+          before = items;
+          TCGB.settle(stash, items);
+          stash.items = stash.items.filter(function (s) {
             return !TCGB.holds(items, s);
           });
-          if (!missing.length) {
+          if (!stash.items.length) {
             return items;
           }
-          panel.word("putting back " + plural(missing.length, "item", "items"));
+          // Kept before the add is sent, so an add never checked is not
+          // sent again for the copies it brought.
+          stash.adding = TCGB.counts(items);
+          TCGB.keepStash(stash);
+          panel.word("putting back " + plural(stash.items.length, "item", "items"));
           return TCGB.after(TCGB.PACE)
             .then(function () {
-              return TCGB.addItems(key, missing);
+              return TCGB.addItems(key, stash.items);
             })
             .catch(function (err) {
               refused = err;
@@ -402,51 +411,69 @@ globalThis.TCGB = globalThis.TCGB || {};
             });
         })
         .then(function (after) {
-          var gone = stash.items.filter(function (s) {
-            return !TCGB.holds(after, s);
+          var now = TCGB.counts(after);
+          var got = TCGB.regained(stash.items, TCGB.counts(before), now);
+          var gone = got.filter(function (r) {
+            return !r.back && !r.otherwise;
           });
-          var changed = [];
-          stash.items.forEach(function (s) {
-            if (gone.indexOf(s) >= 0) {
-              return;
-            }
-            var now = after.filter(function (item) {
-              return item.sku === s.sku && item.sellerKey === s.sellerKey && !!item.isDirect === !!s.isDirect;
-            })[0];
-            if (now && Math.round(now.currentPrice * 100) !== Math.round(s.price * 100)) {
-              changed.push({ s: s, now: now.currentPrice });
-            }
+          var short = got.filter(function (r) {
+            return r.left && gone.indexOf(r) < 0;
           });
-          var n = stash.items.length - gone.length;
           // Refused, what did not come back stays set aside to try again;
-          // otherwise TCGplayer took the rest and has none of it to sell.
-          TCGB.keepStash({ items: refused ? gone : [] });
-          var told = (gone.length && !refused ? gone : []).concat(changed.map(function (c) {
-            return c.s;
-          }));
+          // otherwise TCGplayer took the add and has none of it to sell.
+          TCGB.keepStash({ items: TCGB.remaining(refused ? got : short, now) });
+          var changed = [];
+          got.forEach(function (r) {
+            var line = after.filter(function (item) {
+              return item.sku === r.s.sku && item.sellerKey === r.s.sellerKey && !!item.isDirect === !!r.s.isDirect;
+            })[0];
+            if (r.back && line && Math.round(line.currentPrice * 100) !== Math.round(r.s.price * 100)) {
+              changed.push({ s: r.s, now: line.currentPrice });
+            }
+          });
+          var other = got.filter(function (r) {
+            return r.otherwise;
+          });
+          var told = (refused ? [] : gone).concat(short, other, changed).map(function (r) {
+            return r.s.sku;
+          }).filter(function (sku, i, all) {
+            return all.indexOf(sku) === i;
+          });
           var names = !told.length
             ? Promise.resolve({})
             : TCGB.after(TCGB.PACE)
               .then(function () {
                 panel.word("naming the cards");
-                return TCGB.productNames(told.map(function (s) {
-                  return s.sku;
-                }));
+                return TCGB.productNames(told);
               })
               .catch(function () {
                 return {};
               });
           return names.then(function (products) {
-            var text = (refused ? refused.message + "; put back " : "Put back ") + plural(n, "item", "items") +
-              (gone.length && !refused ? "; no longer for sale: " + gone.map(function (s) {
-                return named(s, products);
+            function telling(what, list, each) {
+              return list.length ? "; " + what + ": " + list.map(each).join("; ") : "";
+            }
+            function card(r) {
+              return products[r.s.sku] || "SKU " + r.s.sku;
+            }
+            var text = (refused ? refused.message + "; put back " : "Put back ") +
+              plural(total - gone.length - short.length, "item", "items") +
+              (gone.length && !refused ? "; no longer for sale: " + gone.map(function (r) {
+                return named(r.s, products);
               }).join(", ") : "") +
-              (changed.length ? "; price changed: " + changed.map(function (c) {
+              telling("came back short, the rest still in stash", short, function (r) {
+                return named(r.s, products) + ", " + (r.s.quantity - r.left) + " of " + r.s.quantity;
+              }) +
+              telling("came back, but not from TCGplayer Direct", other.filter(function (r) {
+                return r.s.isDirect;
+              }), card) +
+              telling("came back from TCGplayer Direct", other.filter(function (r) {
+                return !r.s.isDirect;
+              }), card) +
+              telling("price changed", changed, function (c) {
                 return named(c.s, products) + ", " + dollars(c.s.price) + " now " + dollars(c.now);
-              }).join("; ") : "");
-            say(text, !!refused || gone.length > 0, missing.some(function (s) {
-              return TCGB.holds(after, s);
-            }));
+              });
+            say(text, !!refused || gone.length + short.length + other.length > 0, !TCGB.sameCart(before, after));
           });
         })
         .catch(failed);

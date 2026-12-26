@@ -594,12 +594,24 @@ seller and Direct) rather than standing twice.
 
 **Put back**, on the panel, reads the cart, adds in one `bulkadd` what is
 set aside and not in the cart already (the same card from the same seller,
-as many), and reads the cart again. What came back is off the list; what
-did not is no longer for sale and is named, and a price TCGplayer now asks
-that is not the one set aside is named with both. Only then, and only for
-those, does it ask the catalogue for the cards' names; a card it does not
-name is told by its SKU. If the add is refused, everything that did not
-come back stays set aside to try again.
+as many), and reads the cart again. What came back is told by what the cart
+gained of each card from each seller:
+
+- a listing that came back is off the list, and a price TCGplayer now asks
+  that is not the one set aside is named with both;
+- one that came back Direct where it was not, or not Direct where it was, is
+  off the list too, and named;
+- one that came back short is named with how many of how many, and the rest
+  stays set aside, with how many of it the cart then held (`beside`), so
+  those copies do not pass for the rest being back;
+- one none of which came back is no longer for sale, and named.
+
+Only for those does it ask the catalogue for the cards' names; a card it does
+not name is told by its SKU. If the add is refused, everything that did not
+come back stays set aside to try again. The cart's counts from before the add
+are kept with the list (`adding`) until the check is read, so after a check
+that failed the next run first takes off the list what the cart has gained,
+and no copy is added twice.
 
 **Clear**, in red beside it, forgets what is set aside once the visitor says
 yes to the browser's question, and asks TCGplayer nothing: the cart stays as
@@ -636,8 +648,9 @@ is.
 Run on a signed-in cart of six items from five packages, Direct's among
 them, and on one of 52 items from 37 packages (2026-11-28): both buttons in
 each direction, Direct's package kept and set aside, every listing back
-from its seller at its price, and the panel's word kept across the reload. A listing that sold out or changed price while
-set aside has not come up live. Consolidate was run on a cart of 110
+from its seller at its price, and the panel's word kept across the reload. A
+listing that sold out, changed price, or came back short or not Direct has
+not come up live. Consolidate was run on a cart of 110
 items, 13 of them from six sellers outside Direct (2026-11-28): 37 of their
 47 cards moved into Direct from their own sellers at their own prices, and
 the 10 Direct had no room for were set aside, each as the stock answer

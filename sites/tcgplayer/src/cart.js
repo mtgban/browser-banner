@@ -280,16 +280,92 @@ globalThis.TCGB = globalThis.TCGB || {};
     };
   };
 
-  // holds says whether the cart holds a set-aside listing again: its card
-  // from its seller, Direct or not as it was, at least as many.
-  TCGB.holds = function (items, s) {
-    var n = 0;
+  // listing is what the cart counts a card by: its sku, its seller, and
+  // whether Direct ships it.
+  function listing(item, isDirect) {
+    return item.sku + "/" + item.sellerKey + "/" + (isDirect ? "direct" : "seller");
+  }
+
+  // counts is how many copies of each listing the cart holds.
+  TCGB.counts = function (items) {
+    var n = {};
     items.forEach(function (item) {
-      if (item.sku === s.sku && item.sellerKey === s.sellerKey && !!item.isDirect === !!s.isDirect) {
-        n += item.quantity;
-      }
+      var at = listing(item, item.isDirect);
+      n[at] = (n[at] || 0) + item.quantity;
     });
-    return n >= s.quantity;
+    return n;
+  };
+
+  // holds says whether the cart holds a set-aside listing again: its card
+  // from its seller, Direct or not as it was, at least as many, not counting
+  // the copies of it (beside) that an earlier Put back brought.
+  TCGB.holds = function (items, s) {
+    return (TCGB.counts(items)[listing(s, s.isDirect)] || 0) >= s.quantity + (s.beside || 0);
+  };
+
+  // regained is what the cart gained of each set-aside listing between two
+  // counts: { s, back, otherwise, left }, back as it was set aside, otherwise
+  // from the same seller but Direct where it was not or not where it was,
+  // and left how many did not come. No copy stands for two listings.
+  TCGB.regained = function (kept, before, after) {
+    var gained = {};
+    Object.keys(after).forEach(function (at) {
+      gained[at] = Math.max(0, after[at] - (before[at] || 0));
+    });
+    function take(at, want) {
+      var n = Math.min(want, gained[at] || 0);
+      gained[at] -= n;
+      return n;
+    }
+    var got = kept.map(function (s) {
+      var back = take(listing(s, s.isDirect), s.quantity);
+      return { s: s, back: back, otherwise: 0, left: s.quantity - back };
+    });
+    got.forEach(function (r) {
+      r.otherwise = take(listing(r.s, !r.s.isDirect), r.left);
+      r.left -= r.otherwise;
+    });
+    return got;
+  };
+
+  // remaining is the entries that regained's answer leaves in the stash, each
+  // with the copies that did not come.
+  TCGB.remaining = function (got, after) {
+    return got.filter(function (r) {
+      return r.left > 0;
+    }).map(function (r) {
+      var s = {};
+      for (var k in r.s) {
+        s[k] = r.s[k];
+      }
+      s.quantity = r.left;
+      if (r.back) {
+        s.beside = after[listing(r.s, r.s.isDirect)];
+      }
+      return s;
+    });
+  };
+
+  // settle finishes an add whose check never came back: adding is the cart's
+  // counts from before it, kept with the stash, and what the cart has gained
+  // since is off the list.
+  TCGB.settle = function (stash, items) {
+    if (stash.adding) {
+      var now = TCGB.counts(items);
+      stash.items = TCGB.remaining(TCGB.regained(stash.items, stash.adding, now), now);
+      delete stash.adding;
+    }
+  };
+
+  // sameCart says whether two reads of the cart show the same listings, as
+  // many and at the same prices.
+  TCGB.sameCart = function (a, b) {
+    function lines(items) {
+      return items.map(function (item) {
+        return listing(item, item.isDirect) + "/" + item.quantity + "/" + item.currentPrice;
+      }).sort().join(" ");
+    }
+    return lines(a) === lines(b);
   };
 
   // same says whether two set-aside entries are one listing.
@@ -311,6 +387,7 @@ globalThis.TCGB = globalThis.TCGB || {};
     had.quantity += kept.quantity;
     had.price = kept.price;
     had.sellerName = kept.sellerName || had.sellerName;
+    delete had.beside;
   };
 
   // unsetAside takes a kept listing off the stash again, as many as it was.
@@ -324,8 +401,8 @@ globalThis.TCGB = globalThis.TCGB || {};
     });
   };
 
-  // stash is what Only this seller and Consolidate set aside,
-  // { items: [kept] }, in
+  // stash is what Only this seller and Consolidate set aside, { items:
+  // [kept] }, and adding while a Put back is unchecked (settle), in
   // TCGplayer's own localStorage.
   TCGB.stash = function () {
     try {
