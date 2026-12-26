@@ -221,7 +221,7 @@
     "file": "../../core/walk.js",
     "find": "throw new Error(got.count === null ? o.counted.none : o.counted.short(read + unreadable, got.count));",
     "replace": "return found;",
-    "expectFailing": "a page that adds no order, short of the list's count, fails and saves nothing"
+    "expectFailing": "whose pages run out short of its count fails and saves nothing"
   },
   {
     "guard": "a count that does not read saves nothing",
@@ -261,8 +261,8 @@
   {
     "guard": "requests are paced",
     "file": "../../core/walk.js",
-    "find": "return (asked++ ? o.net.after(o.net.PACE) : Promise.resolve()).then(function () {",
-    "replace": "return Promise.resolve().then(function () {",
+    "find": "o.net.after(asked++ ? o.net.PACE : Math.max(0, last + o.net.PACE - Date.now())).then(",
+    "replace": "o.net.after(0).then(",
     "expectFailing": "waits PACE before each request after the first"
   },
   {
@@ -292,5 +292,54 @@
     "find": "fetch(FEED, { cache: \"no-cache\", ",
     "replace": "fetch(FEED, { ",
     "expectFailing": "are priced at a rate the browser checked with the feed, not a week-old copy"
+  },
+  {
+    "guard": "an order read already on a later page fails the walk",
+    "file": "../../core/walk.js",
+    "find": "return seen[key(order)];\n        });",
+    "replace": "return false;\n        });",
+    "expectFailing": "shows an order again on a later page, and nothing is saved"
+  },
+  {
+    "guard": "a count that changes fails the walk",
+    "file": "../../core/walk.js",
+    "find": "if (o.counted && got.count !== null && got.count !== count) {",
+    "replace": "if (false) {",
+    "expectFailing": "changes its count, though every order it reads is new, and nothing is saved"
+  },
+  {
+    "guard": "the list's first page is asked for",
+    "file": "../../core/walk.js",
+    "find": "var first = o.first() || location.href;\n      panel.word",
+    "replace": "var first = o.first();\n      panel.word",
+    "expectFailing": "has its first page asked for, not read from the tab"
+  },
+  {
+    "guard": "orders are told apart by the store's key",
+    "file": "../../core/walk.js",
+    "find": "return o.key ? o.key(order) : order.id;",
+    "replace": "return order.id;",
+    "expectFailing": "orders of one number are told apart by the store's key"
+  },
+  {
+    "guard": "a list that no longer answers fails a walk with unreadable orders",
+    "file": "../../core/walk.js",
+    "find": "        o.readList(doc);\n        return done;",
+    "replace": "        return done;",
+    "expectFailing": "fails the walk when the list no longer answers, as when the session ended"
+  },
+  {
+    "guard": "a run waits out the pace of the one before",
+    "file": "../../core/walk.js",
+    "find": "Math.max(0, last + o.net.PACE - Date.now())",
+    "replace": "0",
+    "expectFailing": "a walk stopped and started again still waits PACE between requests"
+  },
+  {
+    "guard": "a walk stopped at its last request saves nothing",
+    "file": "../../core/walk.js",
+    "find": "if (!doc || run !== token) {\n          return null;\n        }\n        o.readList",
+    "replace": "if (!doc) {\n          return null;\n        }\n        o.readList",
+    "expectFailing": "Escape while the list is asked for again saves nothing"
   }
 ]

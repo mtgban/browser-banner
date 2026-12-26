@@ -8,12 +8,20 @@
 // that many are read, and a walk that stops short of it fails. A list that
 // does not is done when it has no next page, or one already read.
 //
+// A new order pushes every older one down, so one already read turning up on
+// a later page means the list moved while it was read, and the newest order
+// is on a page already past. So does a count that changed. Either fails the
+// walk. The first page is asked for afresh, since the one in front may have
+// been open for hours.
+//
 // A factory and nothing else: each store makes its own panel from it.
 
 globalThis.BAN = globalThis.BAN || {};
 
 (function (BAN) {
   "use strict";
+
+  BAN.MOVED = "The order list changed while it was read; nothing saved, try again";
 
   // walk makes the panel and answers { panel, cancel }. o says what is the
   // store's own:
@@ -23,9 +31,11 @@ globalThis.BAN = globalThis.BAN || {};
   //   stem         the file's name, before its range
   //   net          the store's requests, read at each request: after(ms),
   //                PACE, and fetchPage(url), a page parsed
-  //   first()      the list's first page, or "" for the page in front
+  //   first()      the list's first page, or "" when that is this page
   //   next(doc, href, n)  the page after page n, href, or "" for none
-  //   readList(doc)  { orders: [{ id, date }], unreadable, count }
+  //   readList(doc)  { orders: [{ id, date }], unreadable, count }, or a
+  //                throw that says why for a page with no list on it
+  //   key(order)   what tells one order from another, its id by default
   //   counted      for a list that says how many orders it holds, in count:
   //                { none: what a count that does not read says,
   //                  short(read, count): what a walk short of it says }
@@ -35,19 +45,30 @@ globalThis.BAN = globalThis.BAN || {};
   BAN.walk = function (o) {
     var panel = o.panel;
     var run = null;
+    // When the last request went out, whichever run asked for it.
+    var last = -Infinity;
 
     var picker = BAN.rangeSelect(o.recent, o.firstYear);
     panel.actions.appendChild(picker);
 
     // reader asks for pages, PACE before each after the first, and answers
-    // with null once the run is over.
+    // with null once the run is over. The first waits out what is left of
+    // PACE since a run before it asked for a page.
     function reader(token) {
       var asked = 0;
       return function (url) {
-        return (asked++ ? o.net.after(o.net.PACE) : Promise.resolve()).then(function () {
-          return run === token ? o.net.fetchPage(url) : null;
+        return o.net.after(asked++ ? o.net.PACE : Math.max(0, last + o.net.PACE - Date.now())).then(function () {
+          if (run !== token) {
+            return null;
+          }
+          last = Date.now();
+          return o.net.fetchPage(url);
         });
       };
+    }
+
+    function key(order) {
+      return o.key ? o.key(order) : order.id;
     }
 
     // list reads the order list newest first, and answers with the orders in
@@ -58,6 +79,18 @@ globalThis.BAN = globalThis.BAN || {};
       var visited = Object.create(null);
       var read = 0;
       var unreadable = 0;
+      var count = null;
+
+      // moved says whether a later page shows the list is not the one the
+      // pages before it were read from.
+      function moved(got) {
+        if (o.counted && got.count !== null && got.count !== count) {
+          return true;
+        }
+        return got.orders.some(function (order) {
+          return seen[key(order)];
+        });
+      }
 
       function step(doc, href, n) {
         if (!doc || run !== token) {
@@ -65,14 +98,18 @@ globalThis.BAN = globalThis.BAN || {};
         }
         visited[href] = true;
         var got = o.readList(doc);
+        if (n > 1 && moved(got)) {
+          throw new Error(BAN.MOVED);
+        }
+        count = got.count;
         unreadable += got.unreadable;
         var added = 0;
         var past = false;
         got.orders.forEach(function (order) {
-          if (seen[order.id]) {
+          if (seen[key(order)]) {
             return;
           }
-          seen[order.id] = true;
+          seen[key(order)] = true;
           added++;
           read++;
           if (BAN.before(order.date, c, since)) {
@@ -106,15 +143,27 @@ globalThis.BAN = globalThis.BAN || {};
         });
       }
 
-      var first = o.first();
-      if (!first) {
-        return Promise.resolve().then(function () {
-          return step(document, location.href, 1);
-        });
-      }
+      var first = o.first() || location.href;
       panel.word("page 1");
       return get(first).then(function (fetched) {
         return step(fetched, first, 1);
+      });
+    }
+
+    // signedIn asks for the list again where an order's page did not read. A
+    // session that ended leaves every later page unreadable, and there the
+    // list says so by throwing; a list that reads vouches for the rest.
+    function signedIn(done, get, token) {
+      if (!done || !done.unreadable) {
+        return done;
+      }
+      panel.word("checking");
+      return get(o.first() || location.href).then(function (doc) {
+        if (!doc || run !== token) {
+          return null;
+        }
+        o.readList(doc);
+        return done;
       });
     }
 
@@ -186,9 +235,15 @@ globalThis.BAN = globalThis.BAN || {};
           return open(found.orders, get, token);
         })
         .then(function (done) {
+          return signedIn(done, get, token);
+        })
+        .then(function (done) {
           if (!done) {
             return;
           }
+          // Written first, so a line that cannot be fails the run.
+          var text = done.rows.length ? o.csv(done.rows) : "";
+          var without = blank(done.rows);
           run = null;
           panel.busy(false);
           panel.mark("done");
@@ -206,9 +261,9 @@ globalThis.BAN = globalThis.BAN || {};
             return;
           }
           var name = BAN.rangeFile(o.stem, c, today);
-          BAN.download(o.csv(done.rows), name);
+          BAN.download(text, name);
           panel.word(BAN.plural(done.rows.length, "order", "orders"));
-          panel.recap("Saved " + name + ": " + BAN.plural(done.rows.length, "order", "orders") + left + blank(done.rows));
+          panel.recap("Saved " + name + ": " + BAN.plural(done.rows.length, "order", "orders") + left + without);
         })
         .catch(function (err) {
           if (run !== token) {

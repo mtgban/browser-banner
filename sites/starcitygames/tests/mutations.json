@@ -205,15 +205,15 @@
   {
     "guard": "requests are PACE apart",
     "file": "../../core/walk.js",
-    "find": "return (asked++ ? o.net.after(o.net.PACE) : Promise.resolve()).then(function () {",
-    "replace": "return Promise.resolve().then(function () {",
+    "find": "o.net.after(asked++ ? o.net.PACE : Math.max(0, last + o.net.PACE - Date.now())).then(",
+    "replace": "o.net.after(0).then(",
     "expectFailing": "waits PACE before each request after the first"
   },
   {
     "guard": "a stopped run asks nothing more",
     "file": "../../core/walk.js",
-    "find": "return run === token ? o.net.fetchPage(url) : null;",
-    "replace": "return o.net.fetchPage(url);",
+    "find": "if (run !== token) {\n            return null;\n          }\n          last",
+    "replace": "last",
     "expectFailing": "Escape during the wait asks nothing more"
   },
   {
