@@ -563,8 +563,18 @@
         }
         if (said) {
           // Rows in hand stay in hand, so this is worth another click
-          // rather than another read.
+          // rather than another read. Rows still being read are kept once
+          // they arrive, and the reason is said again over their count.
+          var reading = state.busy;
           say(said);
+          if (reading) {
+            rows.then(function (done) {
+              if (done) {
+                arm(done, true);
+                say(said);
+              }
+            });
+          }
           return;
         }
         // Spent only once they have landed somewhere (the tab answered,

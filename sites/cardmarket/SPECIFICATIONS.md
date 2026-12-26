@@ -507,7 +507,9 @@ Two orderings inside the handover, both invisible until they break:
   "the page is listening" and "the rows are ready" lands second does the
   handing over.
 - **The rows are spent only once they have landed**, so a tab that never
-  answered is worth another click rather than another hundred pages.
+  answered is worth another click rather than another hundred pages. A tab
+  blocked or closed while one page is still being read is the same: the rows
+  are kept when the read ends, and the reason stays on the tooltip.
 
 A read that produced nothing closes the tab again, rather than leaving it
 waiting for a list that is not coming.

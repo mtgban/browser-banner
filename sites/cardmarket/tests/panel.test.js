@@ -573,6 +573,38 @@ describe("nothing under the buttons", () => {
     expect(it.below()).toBe(0);
   });
 
+  test("a pop-up blocked on a one-page send keeps its reason and the rows", async () => {
+    // The tab opens on the click, so it is refused before the page is read.
+    const it = mount();
+    it.toggleScope();
+    const open = it.window.open;
+    it.window.open = () => null;
+    it.send().click();
+    await it.settle();
+    expect(it.busy()).toBe(false);
+    expect(it.markFailed()).toBe(true);
+    expect(it.tip()).toBe("The upload page was blocked; use the CSV");
+    expect(it.scope()).toBe("11 rows");
+    expect(it.send().textContent).toBe("READY");
+
+    it.window.open = open;
+    it.send().click();
+    it.ready();
+    await it.settle();
+    expect(it.posted().length).toBe(1);
+  });
+
+  test("and Escape during that read drops them", async () => {
+    const it = mount();
+    it.toggleScope();
+    it.window.open = () => null;
+    it.send().click();
+    it.escape();
+    await it.settle();
+    expect(it.armed()).toBe(false);
+    expect(it.markShown()).toBe(false);
+  });
+
   test("an upload tab closed while it waits is noticed on coming back", async () => {
     // No timer: coming back to the page is when it can be seen, and it is
     // where the person is.

@@ -831,5 +831,19 @@
     "find": "if (!drawn[id]) {",
     "replace": "if (true) {",
     "expectFailing": "a row seen twice is carried once"
+  },
+  {
+    "guard": "a pop-up blocked mid-read leaves the rows in hand",
+    "file": "src/content.js",
+    "find": "                arm(done, true);\n                say(said);",
+    "replace": "                say(said);",
+    "expectFailing": "a pop-up blocked on a one-page send keeps its reason and the rows"
+  },
+  {
+    "guard": "a pop-up blocked mid-read keeps its reason",
+    "file": "src/content.js",
+    "find": "                arm(done, true);\n                say(said);",
+    "replace": "                arm(done, true);",
+    "expectFailing": "a pop-up blocked on a one-page send keeps its reason and the rows"
   }
 ]
