@@ -324,8 +324,8 @@
   {
     "guard": "a seller ManaPool refunded sent nothing",
     "file": "src/order.js",
-    "find": "if (shipped && shipped.status === \"refunded\") {",
-    "replace": "if (false) {",
+    "find": "        if (whole) {",
+    "replace": "        if (false) {",
     "expectFailing": "are one line per card received, every seller's, and what was left out is counted"
   },
   {
@@ -957,5 +957,33 @@
     "find": "      if (others.length === sellers.length) {",
     "replace": "      if (false) {",
     "expectFailing": "Only this seller takes nothing out when that seller is not on the page"
+  },
+  {
+    "guard": "a refund that names no item is counted",
+    "file": "src/order.js",
+    "find": "        } else if (!whole) {\n          left.unreadable++;\n        }",
+    "replace": "        }",
+    "expectFailing": "count a refund that names no item as unreadable, and keep the items"
+  },
+  {
+    "guard": "a refund that reads does not undo one that did not",
+    "file": "src/order.js",
+    "find": "refundOf[r.order_item_id] === undefined ? 0 : refundOf[r.order_item_id];",
+    "replace": "refundOf[r.order_item_id] || 0;",
+    "expectFailing": "leave out an item with one refund that reads and one that does not, in either order"
+  },
+  {
+    "guard": "an item refunded in no stated quantity is left out",
+    "file": "src/order.js",
+    "find": "(count(r.quantity) ? r.quantity : NaN)",
+    "replace": "(count(r.quantity) ? r.quantity : 0)",
+    "expectFailing": "leave out an item refunded in no stated quantity, as unreadable"
+  },
+  {
+    "guard": "an item replaced in no stated quantity is left out",
+    "file": "src/order.js",
+    "find": "if (swap && !count(swap.quantity)) {",
+    "replace": "if (false) {",
+    "expectFailing": "leave out an item replaced in no stated quantity, as unreadable"
   }
 ]

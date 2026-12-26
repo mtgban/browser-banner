@@ -27,6 +27,47 @@ describe("an order's cards", () => {
     expect(r.left).toEqual({ refunded: 2, away: 1, unnamed: 1, sealed: 1, unreadable: 1 });
   });
 
+  // plain is one seller's order of one item, 3 copies.
+  const plain = (fix) => {
+    const o = detail();
+    const s = o.order_seller_details.find((s) => s.items.some((i) => i.product && i.product.single && !i.replacement));
+    s.items = [{ ...s.items.find((i) => i.product && i.product.single && !i.replacement), quantity: 3 }];
+    s.refunded_items = [];
+    s.fulfillments = [{ status: "shipped" }];
+    o.order_seller_details = [s];
+    fix(s, s.items[0]);
+    const r = lines(o);
+    return { quantities: r.lines.map((l) => l.quantity), unreadable: r.left.unreadable, refunded: r.left.refunded };
+  };
+
+  test("count a refund that names no item as unreadable, and keep the items", () => {
+    for (const refund of [null, { quantity: 1 }, { order_item_id: "another", quantity: 1 }]) {
+      expect(plain((s) => (s.refunded_items = [refund]))).toEqual({ quantities: [3], unreadable: 1, refunded: 0 });
+    }
+  });
+
+  test("leave out an item refunded in no stated quantity, as unreadable", () => {
+    for (const quantity of ["1", null, undefined, -1]) {
+      expect(plain((s, it) => (s.refunded_items = [{ order_item_id: it.order_item_id, quantity }]))).toEqual({ quantities: [], unreadable: 1, refunded: 0 });
+    }
+  });
+
+  test("leave out an item with one refund that reads and one that does not, in either order", () => {
+    for (const quantities of [[null, 1], [1, null]]) {
+      expect(plain((s, it) => (s.refunded_items = quantities.map((quantity) => ({ order_item_id: it.order_item_id, quantity }))))).toEqual({ quantities: [], unreadable: 1, refunded: 0 });
+    }
+  });
+
+  test("leave out an item replaced in no stated quantity, as unreadable", () => {
+    for (const quantity of ["1", null, undefined]) {
+      expect(plain((s, it) => (it.replacement = { quantity, same_package: true, product: null }))).toEqual({ quantities: [], unreadable: 1, refunded: 0 });
+    }
+  });
+
+  test("a seller refunded whole sent nothing, however its refunds read", () => {
+    expect(plain((s) => { s.fulfillments = [{ status: "refunded" }]; s.refunded_items = [null]; })).toEqual({ quantities: [], unreadable: 0, refunded: 3 });
+  });
+
   test("are priced with ManaPool's 4.2% buyer fee, to the cent", () => {
     expect([100, 500, 1250, 4857, 1].map(it.window.MPB.withFee)).toEqual([104, 521, 1303, 5061, 1]);
     const o = detail();
