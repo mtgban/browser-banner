@@ -289,8 +289,8 @@
   {
     "guard": "a page that lands after a stop is dropped",
     "file": "src/pages.js",
-    "find": "if (!fetched || cancelled()) {",
-    "replace": "if (!fetched) {",
+    "find": "if (!fetched || cancelled()) {\n              return;",
+    "replace": "if (!fetched) {\n              return;",
     "expectFailing": "a page already in flight is dropped, not counted"
   },
   {
@@ -768,5 +768,33 @@
     "find": "if (run !== token) {",
     "replace": "if (false) {",
     "expectFailing": "Escape ends the wait for a rate, and a late one writes nothing"
+  },
+  {
+    "guard": "a walk stopped while it waits asks for nothing",
+    "file": "src/pages.js",
+    "find": "return cancelled() ? null : get(first);",
+    "replace": "return get(first);",
+    "expectFailing": "a read started again right after it keeps the pace"
+  },
+  {
+    "guard": "a history walk stopped while it waits asks for nothing",
+    "file": "src/historypage.js",
+    "find": "return run === token ? MKM.fetchPage(first) : null;",
+    "replace": "return MKM.fetchPage(first);",
+    "expectFailing": "keeps the pace when stopped and started again on a later page"
+  },
+  {
+    "guard": "a walk started again keeps the pace",
+    "file": "src/pages.js",
+    "find": "return after(Math.max(0, lastAsked + ms - Date.now()));",
+    "replace": "return after(0);",
+    "expectFailing": "a read started again right after it keeps the pace"
+  },
+  {
+    "guard": "a history walk started again keeps the pace",
+    "file": "src/historypage.js",
+    "find": "return MKM.rested(MKM.PACE)",
+    "replace": "return Promise.resolve()",
+    "expectFailing": "keeps the pace when stopped and started again on a later page"
   }
 ]
