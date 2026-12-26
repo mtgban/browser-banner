@@ -7,7 +7,10 @@
 //   answers with no body;
 // - bulkadd adds a listing back under a new cartItemId, Direct or not as
 //   asked and onto the cart's own line of it, at the seller's price now,
-//   unless the listing is sold out or the add is refused;
+//   unless the listing is sold out or the add is refused; one in `plain`
+//   comes in not Direct whatever was asked, and `short` is how many at most
+//   of a card one add brings;
+// - validatecart answers 503 to the reads numbered in `unread`, from 1;
 // - mp-search-api's getProductForSkus names cards by sku, unless told not to;
 // - its directQuantitiesAtPrice answers from `direct`, Direct's stock by
 //   "<sku>-<price>", unless told to refuse.
@@ -48,7 +51,7 @@ export const CARDS = {
 };
 export const nameOf = (i) => (CARDS[i.sku] ? CARDS[i.sku].productName : i.productName);
 
-export function mountCart({ path = "/cart", items = ITEMS, cookie = "StoreCart_PRODUCTION=CK%3D" + KEY + "%26Ignore%3Dfalse", stash, said, refuseDelete = false, keep = [], refuseAdd = false, soldOut = [], priceNow = {}, unnamed = false, direct = {}, refuseStock = false } = {}) {
+export function mountCart({ path = "/cart", items = ITEMS, cookie = "StoreCart_PRODUCTION=CK%3D" + KEY + "%26Ignore%3Dfalse", stash, said, refuseDelete = false, keep = [], refuseAdd = false, soldOut = [], plain = [], short = {}, unread = [], priceNow = {}, unnamed = false, direct = {}, refuseStock = false } = {}) {
   const window = new Window({
     url: SITE + path,
     settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true, disableIframePageLoading: true },
@@ -62,6 +65,7 @@ export function mountCart({ path = "/cart", items = ITEMS, cookie = "StoreCart_P
 
   let cart = items.map((i) => ({ ...i }));
   let next = 500;
+  let reads = 0;
   const asked = [];
   const json = (status, body) => ({ ok: status < 400, status, headers: { get: () => null }, text: () => Promise.resolve(body === null ? "" : JSON.stringify(body)) });
   window.fetch = (url, init = {}) => {
@@ -83,6 +87,7 @@ export function mountCart({ path = "/cart", items = ITEMS, cookie = "StoreCart_P
     if (!u.startsWith(GATEWAY)) return Promise.resolve(json(404, {}));
     const what = u.slice(GATEWAY.length).replace(/\?.*$/, "");
     if (what === "validatecart" && init.method === "POST") {
+      if (unread.includes(++reads)) return Promise.resolve(json(503, {}));
       return Promise.resolve(json(200, { errors: [], results: [{ cartItems: cart.map((i) => ({ ...i })), saveForLaterItems: [] }] }));
     }
     if (what === "items/bulkdelete" && init.method === "DELETE") {
@@ -97,12 +102,14 @@ export function mountCart({ path = "/cart", items = ITEMS, cookie = "StoreCart_P
         const listed = ITEMS.find((i) => i.sku === add.sku && i.sellerId === add.sellerId);
         const was = listed || (seller && { ...ITEMS.find((i) => i.sku === add.sku), sellerId: add.sellerId, sellerKey: seller.sellerKey });
         if (!was || soldOut.includes(nameOf(was))) continue;
-        const line = cart.find((i) => i.sku === add.sku && i.sellerId === add.sellerId && i.isDirect === add.isDirect && i.currentPrice === add.price);
+        const isDirect = add.isDirect && !plain.includes(nameOf(was));
+        const quantity = Math.min(add.requestedQuantity, short[nameOf(was)] ?? Infinity);
+        const line = cart.find((i) => i.sku === add.sku && i.sellerId === add.sellerId && i.isDirect === isDirect && i.currentPrice === add.price);
         if (line) {
-          line.quantity += add.requestedQuantity;
+          line.quantity += quantity;
           continue;
         }
-        cart.push({ ...was, cartItemId: ++next, quantity: add.requestedQuantity, currentPrice: priceNow[nameOf(was)] ?? add.price, isDirect: add.isDirect });
+        cart.push({ ...was, cartItemId: ++next, quantity, currentPrice: priceNow[nameOf(was)] ?? add.price, isDirect });
       }
       return Promise.resolve(json(200, { errors: [], results: [{ items: [] }] }));
     }

@@ -499,8 +499,8 @@
   {
     "guard": "Put back leaves out what the cart holds",
     "file": "src/cartpage.js",
-    "find": "          missing = stash.items.filter(function (s) {\n            return !TCGB.holds(items, s);",
-    "replace": "          missing = stash.items.filter(function (s) {\n            return true;",
+    "find": "          stash.items = stash.items.filter(function (s) {\n            return !TCGB.holds(items, s);",
+    "replace": "          stash.items = stash.items.filter(function (s) {\n            return true;",
     "expectFailing": "leaves out a listing the cart already holds"
   },
   {
@@ -513,8 +513,8 @@
   {
     "guard": "a refused Put back keeps the list",
     "file": "src/cartpage.js",
-    "find": "TCGB.keepStash({ items: refused ? gone : [] });",
-    "replace": "TCGB.keepStash({ items: [] });",
+    "find": "TCGB.remaining(refused ? got : short, now)",
+    "replace": "TCGB.remaining(short, now)",
     "expectFailing": "refused, keeps everything set aside to try again"
   },
   {
@@ -548,8 +548,8 @@
   {
     "guard": "a changed price is named",
     "file": "src/cartpage.js",
-    "find": "            if (now && Math.round(now.currentPrice * 100) !== Math.round(s.price * 100)) {",
-    "replace": "            if (false) {",
+    "find": "if (r.back && line && Math.round(line.currentPrice * 100) !== Math.round(r.s.price * 100)) {",
+    "replace": "if (false) {",
     "expectFailing": "names a listing whose price changed"
   },
   {
@@ -681,8 +681,8 @@
   {
     "guard": "a set-aside listing is held only Direct or not as it was",
     "file": "src/cart.js",
-    "find": " && !!item.isDirect === !!s.isDirect) {\n        n += item.quantity;",
-    "replace": ") {\n        n += item.quantity;",
+    "find": "var at = listing(item, item.isDirect);",
+    "replace": "var at = listing(item, false);",
     "expectFailing": "takes no more than Direct has room for, and Put back adds the rest as it was"
   },
   {
@@ -817,5 +817,47 @@
     "find": "year: asked[2] || \"\" }",
     "replace": "year: \"\" }",
     "expectFailing": "searches the order in its year, as a click on its number does"
+  },
+  {
+    "guard": "a listing that came back not Direct is no loss",
+    "file": "src/cart.js",
+    "find": "r.otherwise = take(listing(r.s, !r.s.isDirect), r.left);",
+    "replace": "r.otherwise = 0;",
+    "expectFailing": "says a listing came back but not Direct, and shows it"
+  },
+  {
+    "guard": "the page reloads for any change to the cart",
+    "file": "src/cartpage.js",
+    "find": "!TCGB.sameCart(before, after));",
+    "replace": "got.some(function (r) { return r.back; }));",
+    "expectFailing": "a listing that is all that came back, not Direct, still reloads the page"
+  },
+  {
+    "guard": "what came back short stays in stash",
+    "file": "src/cartpage.js",
+    "find": "TCGB.remaining(refused ? got : short, now)",
+    "replace": "refused ? TCGB.remaining(got, now) : []",
+    "expectFailing": "keeps what came back short in stash, and puts back only the rest"
+  },
+  {
+    "guard": "copies an earlier Put back brought do not stand for the rest",
+    "file": "src/cart.js",
+    "find": ">= s.quantity + (s.beside || 0);",
+    "replace": ">= s.quantity;",
+    "expectFailing": "keeps what came back short in stash, and puts back only the rest"
+  },
+  {
+    "guard": "an add is kept before it is sent",
+    "file": "src/cartpage.js",
+    "find": "          stash.adding = TCGB.counts(items);\n",
+    "replace": "",
+    "expectFailing": "does not add again what an unchecked add brought"
+  },
+  {
+    "guard": "Only this seller settles an unchecked add",
+    "file": "src/cartpage.js",
+    "find": "      TCGB.settle(stash, all);\n",
+    "replace": "",
+    "expectFailing": "Only this seller settles an unchecked add before it sets the listing aside again"
   }
 ]
