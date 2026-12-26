@@ -436,6 +436,25 @@ globalThis.TCGB = globalThis.TCGB || {};
     return SELLER_NUMBER.test(text) || DIRECT_NUMBER.test(text);
   };
 
+  // onMessages says whether a path is under the Message Center, read as
+  // TCGplayer's server reads it: any letter case, slashes doubled or not.
+  TCGB.onMessages = function (pathname) {
+    var path = pathname.replace(/\/{2,}/g, "/").replace(/\/$/, "").toLowerCase();
+    return path === "/myaccount/messagecenter" || path.indexOf("/myaccount/messagecenter/") === 0;
+  };
+
+  // fromMessages says whether a referrer is a page of the Message Center,
+  // the one place searchLink's link is written.
+  TCGB.fromMessages = function (referrer) {
+    var from;
+    try {
+      from = new URL(referrer);
+    } catch (err) {
+      return false;
+    }
+    return from.origin === location.origin && TCGB.onMessages(from.pathname);
+  };
+
   // searchLink is the order history's address asking it to search for an
   // order, in the order's year when that is known, and searchAsked reads
   // one back from the address's fragment, or answers null. A fragment stays

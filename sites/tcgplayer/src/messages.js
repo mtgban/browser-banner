@@ -10,13 +10,6 @@ globalThis.TCGB = globalThis.TCGB || {};
 
   var squeeze = TCGB.squeeze;
 
-  // Any path under the Message Center, read as TCGplayer's server reads it:
-  // any letter case, and slashes doubled or not.
-  function onMessages(pathname) {
-    var path = pathname.replace(/\/{2,}/g, "/").replace(/\/$/, "").toLowerCase();
-    return path === "/myaccount/messagecenter" || path.indexOf("/myaccount/messagecenter/") === 0;
-  }
-
   // details is the rows of the thread's Details box, the table under its
   // title.
   function details() {
@@ -52,7 +45,7 @@ globalThis.TCGB = globalThis.TCGB || {};
     return number === id && day ? day[1] : "";
   }
 
-  if (!onMessages(location.pathname)) {
+  if (!TCGB.onMessages(location.pathname)) {
     return;
   }
   var label = document.querySelector('label[for="ThreadType"]');
@@ -70,5 +63,8 @@ globalThis.TCGB = globalThis.TCGB || {};
   link.className = "ban-order";
   link.href = TCGB.searchLink(id, orderYear(id));
   link.textContent = id;
+  // The history searches only for a link from here, so the link says where
+  // it was whatever the page's own referrer policy.
+  link.referrerPolicy = "same-origin";
   node.replaceWith(link);
 })(globalThis.TCGB);
