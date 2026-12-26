@@ -496,7 +496,9 @@ heading holds the count then and takes no click.
 `READY` is the message the handoff page sends when it is listening.)
 Rows in hand are dropped when the table moves underneath them
 (Cardmarket refills it on every filter) and when the scope changes, since
-neither describes what is being asked for any more. Either button can fill
+neither describes what is being asked for any more. A table refilled while a
+read runs drops that read when it ends, and the panel says the list changed;
+the scope cannot be changed during one. Either button can fill
 them and either can spend them, so wanting the file as well does not mean
 walking a hundred pages twice.
 

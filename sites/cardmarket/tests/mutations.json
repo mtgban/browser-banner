@@ -831,5 +831,12 @@
     "find": "                arm(done, true);\n                say(said);",
     "replace": "                arm(done, true);",
     "expectFailing": "a pop-up blocked on a one-page send keeps its reason and the rows"
+  },
+  {
+    "guard": "a table that changes under a read drops it",
+    "file": "src/content.js",
+    "find": "if (tableState() !== table) {",
+    "replace": "if (false) {",
+    "expectFailing": "a read is dropped when the table changes while it runs"
   }
 ]
