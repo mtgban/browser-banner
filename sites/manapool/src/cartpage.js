@@ -138,9 +138,11 @@ globalThis.MPB = globalThis.MPB || {};
       });
       take(items, "setting aside", function (li, gone) {
         var owner = owners[items.indexOf(li)];
-        var stash = MPB.stash();
-        stash.items.push({ entry: gone[0], seller: { slug: owner.slug, name: owner.name }, item: MPB.itemOf(li) });
-        MPB.keepStash(stash);
+        MPB.keepStash(MPB.setAside(MPB.stash(), {
+          entry: gone[0],
+          seller: { slug: owner.slug, name: owner.name },
+          item: MPB.itemOf(li),
+        }));
       }, function (n) {
         return "Set aside " + plural(n, "item", "items") + " from " + plural(others.length, "other seller", "other sellers") +
           "; only " + seller.name + " is left to check out";
