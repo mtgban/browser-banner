@@ -186,6 +186,15 @@ describe("finding a purchase line in the list", () => {
   });
 });
 
+describe("a line graded G", () => {
+  test("is written as Good on either invoice, the grade mtgban reads", () => {
+    const sold = invoice().lines.map((l) => ({ ...l, condition: "G" }));
+    const bought = purchase().lines.map((l) => ({ ...l, condition: "G" }));
+    expect(CKB.invoiceCSV(sold, invoiceList()).split("\n")[1]).toContain(",Portal 3K,No,Good,2,");
+    expect(CKB.purchaseCSV(bought, purchaseList()).split("\n")[1]).toContain(",Commander Anthology,No,Good,1,");
+  });
+});
+
 describe("the purchase invoice's CSV", () => {
   test("writes each found line split into name and edition, with its ids and real foil", () => {
     const rows = CKB.purchaseCSV(purchase().lines, purchaseList()).trimEnd().split("\n");
