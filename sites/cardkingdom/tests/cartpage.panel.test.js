@@ -774,6 +774,65 @@ describe("Update all", () => {
     expect(it.reloads).toEqual([]);
   });
 
+  // held starts Update all and holds each request until let(changes).
+  async function held() {
+    let release;
+    const it = await marked({ writes: (url, options) => new Promise((r) => (release = (changes) => r(ck(changes)(url, options)))) });
+    it.all().querySelector("button").click();
+    await it.settle();
+    it.let = (changes) => release(changes);
+    return it;
+  }
+
+  test("stops at a line the page redrew, and reloads what CK changed", async () => {
+    const it = await held();
+    it.redraw(224590);
+    await it.settle(400);
+    it.let();
+    await it.idle();
+    expect(it.written.length).toBe(1);
+    expect(it.reloads.length).toBe(1);
+    expect(it.tip()).toBe("The page redrew the cart, so Update all stopped; press it again for the rest");
+  });
+
+  test("a line the page redrew, with nothing changed, is marked again to press", async () => {
+    const it = await held();
+    it.redraw(224590);
+    await it.settle(400);
+    // CK keeps the first line's price.
+    it.let({ 206649: { price: "27.00" } });
+    await it.idle();
+    expect(it.written.length).toBe(1);
+    expect(it.reloads).toEqual([]);
+    expect([it.failed(), it.busy()]).toEqual([true, false]);
+    expect(it.tip()).toBe("The page redrew the cart, so Update all stopped; press it again for the rest");
+    expect(it.update(224590).disabled).toBe(false);
+  });
+
+  test("a line redrawn while its own request runs does not stop the others", async () => {
+    const it = await held();
+    it.redraw(206649);
+    await it.settle(400);
+    it.let();
+    await it.settle(400);
+    expect(it.written.length).toBe(2);
+    it.let();
+    await it.idle();
+    expect(it.reloads.length).toBe(1);
+  });
+
+  test("a refusal still says why once the page redraws the cart", async () => {
+    const it = await held();
+    it.redraw(206649);
+    it.let({ 206649: { price: "20.00", product: { price_buy: "20.00" } } });
+    await it.idle();
+    await it.settle(400);
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toContain("Card Kingdom lowered this line to $20.00 each");
+    expect(it.mark(206649).badge).toBe("Keep price");
+    expect(it.update(224590).disabled).toBe(true);
+  });
+
   test("Escape stops it once the request in flight is answered", async () => {
     let release;
     const it = await marked({ writes: (url, options) => new Promise((r) => (release = () => r(ck()(url, options)))) });

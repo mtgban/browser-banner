@@ -265,7 +265,9 @@ after the first. The list must be fresh when it starts. Each answer is read
 as in the table: a repriced line reads green "Updated", a kept one "Price
 kept", one whose quantity was put back amber "Updated". The first line that
 is not updated stops the run and locks every update, as in the table's last
-row. Escape stops it once the request in flight is answered. If CK changed
+row, and the panel goes on saying why when the page redraws the cart. A line
+the page redrew before its turn stops the run too, with nothing locked: the
+rest are marked again to press. Escape stops it once the request in flight is answered. If CK changed
 the cart, the page reloads at the end, the panel busy until it does; if CK
 kept every price, the page stays as it is.
 
