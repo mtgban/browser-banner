@@ -77,17 +77,20 @@ globalThis.MMCB = globalThis.MMCB || {};
 
     // send opens mtgban's tab on the click and gives it the lines; another
     // send takes over from one still waiting. A list that does not read
-    // hands over nothing, which closes the tab.
+    // opens no tab.
     function send() {
       panel.clear();
+      run = null;
+      waiting = false;
+      var r = got();
+      if (!r) {
+        return;
+      }
       var token = {};
       run = token;
-      var r = got();
-      if (r) {
-        panel.recap("Waiting for mtgban's upload page to take the " + o.what);
-        waiting = true;
-      }
-      MMCB.handOff(r ? { csv: MMCB.cardsCSV(r.lines), rows: r.lines.length } : null, function (said) {
+      panel.recap("Waiting for mtgban's upload page to take the " + o.what);
+      waiting = true;
+      MMCB.handOff({ csv: MMCB.cardsCSV(r.lines), rows: r.lines.length }, function (said) {
         if (run !== token) {
           return;
         }
@@ -113,6 +116,7 @@ globalThis.MMCB = globalThis.MMCB || {};
     return {
       panel: panel,
       cancel: function () {
+        MMCB.cancelSend();
         run = null;
         if (waiting) {
           waiting = false;

@@ -445,6 +445,30 @@ describe("a request's panel", () => {
     expect(it.tip()).toBe("The upload page was blocked; allow pop-ups here and try again");
   });
 
+  test("Escape while a send waits closes its tab and hands over nothing, on a request", async () => {
+    const it = open();
+    it.send();
+    await it.settle(30);
+    it.escape();
+    expect(it.tabs[0].closed).toBe(true);
+    it.tabs[0].closed = false;
+    it.ready();
+    await it.settle(30);
+    expect(it.tabs[0].posted).toEqual([]);
+  });
+
+  test("saves the CSV while a send waits, which still goes", async () => {
+    const it = open();
+    it.send();
+    await it.settle();
+    it.csv();
+    await it.done();
+    expect(it.tip()).toStartWith("Saved scg-sale-1000004.csv");
+    it.ready();
+    await it.settle();
+    expect(it.tabs[0].posted.length).toBe(1);
+  });
+
   test("Escape gives up waiting for the upload page", async () => {
     const it = open();
     it.send();

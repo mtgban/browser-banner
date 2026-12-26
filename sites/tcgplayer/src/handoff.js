@@ -27,4 +27,8 @@ globalThis.TCGB = globalThis.TCGB || {};
   TCGB.handOff = function (game, csv, rows, done) {
     sender.handOff(game, { csv: csv, rows: rows }, done);
   };
+
+  // cancelSend withdraws a send still waiting for its tab, and says whether
+  // there was one.
+  TCGB.cancelSend = sender.cancel;
 })(globalThis.TCGB, globalThis.BAN);

@@ -168,6 +168,7 @@ describe("Send to BAN", () => {
     active = false;
     await it.done();
     expect([it.tabs.length, it.failed(), it.tip()]).toEqual([0, false, "Every line is loaded; press Send to BAN again"]);
+    expect(it.heading()).toContain("press again");
     active = true;
     it.send();
     expect(it.tabs.length).toBe(1);
@@ -196,6 +197,31 @@ describe("Send to BAN", () => {
     await it.done();
     expect(it.tabs[0].closed).toBe(true);
     expect(it.tip()).toBe("Journey's End Games' catalogue did not answer; try again");
+  });
+
+  test("Escape while a send waits closes its tab and hands over nothing", async () => {
+    const it = mount({ page: 0 });
+    it.send();
+    await it.settle(1000);
+    it.escape();
+    expect(it.tabs[0].closed).toBe(true);
+    it.tabs[0].closed = false;
+    it.ready();
+    await it.settle(1000);
+    expect(it.tabs[0].posted).toEqual([]);
+  });
+
+  test("saves the CSV while a send waits, which still goes", async () => {
+    const it = mount({ page: 0 });
+    it.send();
+    await it.settle(1000);
+    it.csv();
+    await it.settle(1000);
+    expect(it.saved.length).toBe(1);
+    it.ready();
+    await it.settle();
+    expect(it.tabs[0].posted.length).toBe(1);
+    expect(it.tip()).toStartWith("Saved ");
   });
 
   test("says so when pop-ups are blocked", async () => {

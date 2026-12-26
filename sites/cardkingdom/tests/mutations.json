@@ -1,5 +1,33 @@
 [
   {
+    "guard": "Escape withdraws a waiting send",
+    "file": "src/cartpage.js",
+    "find": "if (CKB.cancelSend()) {",
+    "replace": "if (false) {",
+    "expectFailing": "Escape while a send waits closes its tab and hands over nothing"
+  },
+  {
+    "guard": "Escape withdraws an invoice's waiting send",
+    "file": "src/invoicepage.js",
+    "find": "if (CKB.cancelSend()) {",
+    "replace": "if (false) {",
+    "expectFailing": "Escape while an invoice's send waits closes its tab and hands over nothing"
+  },
+  {
+    "guard": "a withdrawn send's tab is closed",
+    "file": "../../core/handoff.js",
+    "find": "was.opened.close();",
+    "replace": "",
+    "expectFailing": "Escape while a send waits closes its tab and hands over nothing"
+  },
+  {
+    "guard": "a game the store may not send opens no tab",
+    "file": "../../core/handoff.js",
+    "find": "url ? window.open(url, \"_blank\") : null",
+    "replace": "window.open(url, \"_blank\")",
+    "expectFailing": "a game the store does not send opens no tab, and says so"
+  },
+  {
     "guard": "a price with three decimals is refused",
     "file": "../../core/money.js",
     "find": "\\.(\\d{2})$/;",
@@ -1192,8 +1220,8 @@
   {
     "guard": "Escape stops an invoice's read",
     "file": "src/invoicepage.js",
-    "find": "      if (event.key === \"Escape\") {\n        cancel();\n",
-    "replace": "      if (event.key === \"Escape\") {\n",
+    "find": "          panel.clear();\n        }\n        cancel();\n",
+    "replace": "          panel.clear();\n        }\n",
     "expectFailing": "Escape stops the read and leaves the panel as it was"
   },
   {

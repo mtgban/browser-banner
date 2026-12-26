@@ -21,4 +21,8 @@ globalThis.CTB = globalThis.CTB || {};
   CTB.handOff = function (rows, done) {
     sender.handOff("magic", rows, done);
   };
+
+  // cancelSend withdraws a send still waiting for its tab, and says whether
+  // there was one.
+  CTB.cancelSend = sender.cancel;
 })(globalThis.CTB, globalThis.BAN);

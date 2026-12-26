@@ -540,6 +540,19 @@ describe("nothing under the buttons", () => {
     expect(it.send().textContent).toBe("READY");
   });
 
+  test("Escape while a send waits closes its tab and hands over nothing", async () => {
+    const it = mount();
+    it.send().click();
+    await it.settle();
+    it.send().click();
+    it.escape();
+    expect(it.opened.filter((entry) => entry === "closed").length).toBe(1);
+    it.opened.source.closed = false;
+    it.ready();
+    await it.settle();
+    expect(it.posted()).toEqual([]);
+  });
+
   test("a second send closes the first tab, which would wait for good", async () => {
     const it = mount();
     it.send().click();

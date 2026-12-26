@@ -1,5 +1,19 @@
 [
   {
+    "guard": "Escape withdraws a waiting send",
+    "file": "src/listpanel.js",
+    "find": "G4B.cancelSend();",
+    "replace": "",
+    "expectFailing": "Escape while a send waits closes its tab and hands over nothing"
+  },
+  {
+    "guard": "a send being read is not read again",
+    "file": "src/listpanel.js",
+    "find": "      G4B.handOff(rows",
+    "replace": "      waiting = true;\n      G4B.handOff(rows",
+    "expectFailing": "asks once where Send is pressed again while the order is read"
+  },
+  {
     "guard": "an order with no number in the store's shape is unreadable",
     "file": "src/read.js",
     "find": "!/^401-\\d+$/.test(number) || !date",

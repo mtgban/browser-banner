@@ -1,5 +1,12 @@
 [
   {
+    "guard": "Escape withdraws a waiting send",
+    "file": "src/listpanel.js",
+    "find": "MMCB.cancelSend();",
+    "replace": "",
+    "expectFailing": "Escape while a send waits closes its tab and hands over nothing"
+  },
+  {
     "guard": "a date is a day of its month",
     "file": "src/read.js",
     "find": "return date.day >= 1 && date.day <= BAN.daysIn(date.year, month) ? date : null;",

@@ -99,6 +99,18 @@ describe("an order's cards", () => {
 });
 
 describe("Send to BAN", () => {
+  test("Escape while a send waits closes its tab and hands over nothing", async () => {
+    const it = at();
+    it.send();
+    await it.settle(50);
+    it.escape();
+    expect(it.tabs[0].closed).toBe(true);
+    it.tabs[0].closed = false;
+    it.ready();
+    await it.settle(50);
+    expect(it.tabs[0].posted).toEqual([]);
+  });
+
   test("opens mtgban's upload page on the click and hands it the CSV once it listens", async () => {
     const it = at();
     it.send();

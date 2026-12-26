@@ -217,6 +217,18 @@ describe("Send to BAN", () => {
     expect(it.saved.length).toBe(0);
   });
 
+  test("Escape while a send waits closes its tab and hands over nothing", async () => {
+    const it = at({ stored: { "banner-cardtrader-ids": KEPT, "banner-cardtrader-token": TOKEN } });
+    it.send();
+    await it.settle(100);
+    it.escape();
+    expect(it.tabs[0].closed).toBe(true);
+    it.tabs[0].closed = false;
+    it.ready();
+    await it.settle(100);
+    expect(it.tabs[0].posted).toEqual([]);
+  });
+
   test("Escape stops what runs", async () => {
     const it = at({ apiDelay: 500 });
     it.csv();

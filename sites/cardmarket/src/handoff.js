@@ -18,4 +18,8 @@ globalThis.MKM = globalThis.MKM || {};
 
   MKM.handoffURL = sender.handoffURL;
   MKM.handOff = sender.handOff;
+
+  // cancelSend withdraws a send still waiting for its tab, and says whether
+  // there was one.
+  MKM.cancelSend = sender.cancel;
 })(globalThis.MKM, globalThis.BAN);

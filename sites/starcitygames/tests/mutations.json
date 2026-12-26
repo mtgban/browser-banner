@@ -1,5 +1,26 @@
 [
   {
+    "guard": "Escape withdraws a waiting send",
+    "file": "src/page.js",
+    "find": "SCGB.cancelSend();",
+    "replace": "",
+    "expectFailing": "Escape while a send waits closes its tab and hands over nothing"
+  },
+  {
+    "guard": "Escape withdraws a request's waiting send",
+    "file": "src/sellpage.js",
+    "find": "SCGB.cancelSend();",
+    "replace": "",
+    "expectFailing": "Escape while a send waits closes its tab and hands over nothing, on a request"
+  },
+  {
+    "guard": "CSV answers while a request's send waits",
+    "file": "src/sellpage.js",
+    "find": "if (run && !held) {",
+    "replace": "if (run) {",
+    "expectFailing": "saves the CSV while a send waits, which still goes"
+  },
+  {
     "guard": "a date is one of a month's days",
     "file": "src/read.js",
     "find": "return date.day >= 1 && date.day <= BAN.daysIn(date.year, month) ? date : null;",

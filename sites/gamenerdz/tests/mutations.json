@@ -1,5 +1,19 @@
 [
   {
+    "guard": "Escape withdraws a waiting send",
+    "file": "src/listpanel.js",
+    "find": "GNB.cancelSend();",
+    "replace": "",
+    "expectFailing": "Escape while a send waits closes its tab and hands over nothing"
+  },
+  {
+    "guard": "CSV answers while a send waits",
+    "file": "src/listpanel.js",
+    "find": "if (run && !waiting) {\n        return;\n      }\n      var token = {};\n      run = token;\n      waiting = false;\n      panel.clear();\n      panel.busy(true);\n      read",
+    "replace": "if (run) {\n        return;\n      }\n      var token = {};\n      run = token;\n      waiting = false;\n      panel.clear();\n      panel.busy(true);\n      read",
+    "expectFailing": "saves the CSV while a send waits, which still goes"
+  },
+  {
     "guard": "a grade it does not know is no single",
     "file": "src/split.js",
     "find": "if (!GRADES.hasOwnProperty(grade[1])) {\n        return null;\n      }",

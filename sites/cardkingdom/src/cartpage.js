@@ -920,6 +920,9 @@
 
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
+        if (CKB.cancelSend()) {
+          summarize();
+        }
         cancel();
         if (state.run) {
           state.run.stopped = true;

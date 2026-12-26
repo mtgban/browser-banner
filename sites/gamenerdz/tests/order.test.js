@@ -196,6 +196,38 @@ describe("an order's panel", () => {
     expect([p.tabs[0].closed, p.failed()]).toEqual([true, true]);
   });
 
+  test("Escape while a send waits closes its tab and hands over nothing", async () => {
+    const it = mount();
+    it.send();
+    await it.settle(500);
+    it.escape();
+    expect(it.tabs[0].closed).toBe(true);
+    it.tabs[0].closed = false;
+    it.ready();
+    await it.settle(500);
+    expect(it.tabs[0].posted).toEqual([]);
+  });
+
+  test("saves the CSV while a send waits, which still goes", async () => {
+    const it = mount();
+    it.send();
+    await it.settle(500);
+    it.csv();
+    await it.settle(500);
+    expect(it.saved.length).toBe(1);
+    it.ready();
+    await it.settle();
+    expect(it.tabs[0].posted.length).toBe(1);
+  });
+
+  test("takes no second send while the order is read", async () => {
+    const it = mount({ answer: (u) => (u.startsWith(STOREPASS) ? new Promise(() => {}) : null) });
+    it.send();
+    it.send();
+    await it.settle();
+    expect(it.tabs.length).toBe(1);
+  });
+
   test("says so when pop-ups are blocked", async () => {
     const p = mount({ blockPopups: true });
     p.send();

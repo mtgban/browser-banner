@@ -91,7 +91,7 @@ function mount({ url = ORDER, body = text("purchase.html"), rates = { usd: { eur
   const opened = [];
   window.open = (href) => {
     opened.push(href);
-    opened.tab = { closed: false, posted: [], postMessage: (data, origin) => opened.tab.posted.push({ data, origin }), close() {} };
+    opened.tab = { closed: false, posted: [], postMessage: (data, origin) => opened.tab.posted.push({ data, origin }), close: () => (opened.tab.closed = true) };
     return opened.tab;
   };
   const asked = [];
@@ -135,6 +135,7 @@ function mount({ url = ORDER, body = text("purchase.html"), rates = { usd: { eur
     save: () => at(".ban-save"),
     failed: () => !at(".ban-mark").hidden && at(".ban-mark").classList.contains("ban-failed"),
     file: async () => ({ name: saved[0].name, text: await saved[0].blob.text() }),
+    escape: () => window.document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" })),
     ready: () =>
       window.dispatchEvent(Object.assign(new window.Event("message"), { source: opened.tab, origin: "https://mtgban.com", data: { type: "mtgban-handoff-ready" } })),
     settle: (ms = 30) => time.settle(ms),
@@ -197,6 +198,19 @@ describe("the purchase's panel", () => {
     expect(posted.data.source).toBe(ORDER);
     expect(posted.data.csv.split("\r\n")[0]).toBe("mcm_id,card_name,edition,condition,foil,quantity,price_usd,mkm_language,article_id,mkm_notes");
     expect(it.tip()).toBe("Sent 10 articles to BAN");
+  });
+
+  test("Escape while an order's send waits closes its tab and hands over nothing", async () => {
+    const it = mount();
+    it.send().click();
+    await it.settle();
+    it.escape();
+    expect(it.opened.tab.closed).toBe(true);
+    expect(it.tip()).not.toContain("Waiting");
+    it.opened.tab.closed = false;
+    it.ready();
+    await it.settle();
+    expect(it.opened.tab.posted).toEqual([]);
   });
 
   test("says what was left out", async () => {

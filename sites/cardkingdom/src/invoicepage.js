@@ -186,6 +186,9 @@
       .catch(function () {});
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
+        if (CKB.cancelSend()) {
+          panel.clear();
+        }
         cancel();
       }
     });

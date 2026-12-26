@@ -72,6 +72,25 @@ describe("BAN on the carts", () => {
     expect(it.ticked()).toBe(true);
   });
 
+  test("Escape while a send waits closes its tab and hands over nothing", async () => {
+    const it = await loaded();
+    const tip = it.tip();
+    it.ban().click();
+    it.escape();
+    expect(it.tabs[0].closed).toBe(true);
+    expect(it.tip()).toBe(tip);
+    it.tabs[0].closed = false;
+    it.ready();
+    expect(it.tabs[0].posted).toEqual([]);
+  });
+
+  test("a game the store does not send opens no tab, and says so", async () => {
+    const it = await loaded();
+    const said = [];
+    it.window.CKB.handOff("pokemon", "", 0, (word) => said.push(word));
+    expect([it.tabs.length, said]).toEqual([0, ["BAN does not take this game"]]);
+  });
+
   test("listens only to mtgban, from the tab it opened", async () => {
     const it = await loaded();
     it.ban().click();

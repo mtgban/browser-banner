@@ -1,5 +1,19 @@
 [
   {
+    "guard": "Escape withdraws a waiting send",
+    "file": "src/lists.js",
+    "find": "CTB.cancelSend();",
+    "replace": "",
+    "expectFailing": "Escape while a send waits closes its tab and hands over nothing"
+  },
+  {
+    "guard": "Escape withdraws an order's waiting send",
+    "file": "src/page.js",
+    "find": "CTB.cancelSend();",
+    "replace": "",
+    "expectFailing": "Escape while a send waits closes its tab and hands over nothing, on an order"
+  },
+  {
     "guard": "the history is asked from the range's first day",
     "file": "src/read.js",
     "find": "(since ? \"filter%5Bcreated_at_date_gteq%5D=\" + since + \"&\" : \"\")",

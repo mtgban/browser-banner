@@ -99,6 +99,12 @@ globalThis.MKM = globalThis.MKM || {};
     );
   }
 
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && MKM.cancelSend()) {
+      panel.clear();
+    }
+  });
+
   function button(className, text, onClick) {
     var made = document.createElement("button");
     made.type = "button";

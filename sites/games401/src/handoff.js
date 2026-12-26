@@ -21,4 +21,8 @@ globalThis.G4B = globalThis.G4B || {};
   G4B.handOff = function (rows, done) {
     sender.handOff("magic", rows, done);
   };
+
+  // cancelSend withdraws a send still waiting for its tab, and says whether
+  // there was one.
+  G4B.cancelSend = sender.cancel;
 })(globalThis.G4B, globalThis.BAN);

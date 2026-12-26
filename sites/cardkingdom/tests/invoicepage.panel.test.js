@@ -101,6 +101,17 @@ describe("the sell invoice's panel", () => {
     expect(it.tip()).toBe("The upload page was blocked; allow pop-ups here and try again");
   });
 
+  test("Escape while an invoice's send waits closes its tab and hands over nothing", async () => {
+    const it = await loaded();
+    it.ban().click();
+    it.escape();
+    expect(it.tabs[0].closed).toBe(true);
+    expect(it.tip()).not.toContain("Waiting");
+    it.tabs[0].closed = false;
+    it.ready();
+    expect(it.tabs[0].posted).toEqual([]);
+  });
+
   test("Escape stops the read and leaves the panel as it was", async () => {
     const it = await mount({ respond: () => {} });
     it.button().click();

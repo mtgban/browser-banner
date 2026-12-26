@@ -77,11 +77,12 @@ globalThis.JEB = globalThis.JEB || {};
     }
 
     function save() {
-      if (run) {
+      if (run && !waiting) {
         return;
       }
       var token = {};
       run = token;
+      waiting = false;
       panel.clear();
       panel.busy(true);
       read(token)
@@ -131,6 +132,7 @@ globalThis.JEB = globalThis.JEB || {};
         if (navigator.userActivation && !navigator.userActivation.isActive) {
           run = null;
           panel.busy(false);
+          panel.word("press again");
           panel.recap(JEB.AGAIN);
           return;
         }
@@ -150,6 +152,7 @@ globalThis.JEB = globalThis.JEB || {};
           return null;
         }
         r = got;
+        waiting = true;
         panel.busy(false);
         panel.recap("Waiting for mtgban's upload page to take the " + o.what);
         return { csv: JEB.orderCSV(r.lines), rows: r.lines.length };
@@ -157,7 +160,6 @@ globalThis.JEB = globalThis.JEB || {};
         stopped(token, err);
         return null;
       });
-      waiting = true;
       JEB.handOff(rows, function (said) {
         if (run !== token) {
           return;
@@ -195,8 +197,12 @@ globalThis.JEB = globalThis.JEB || {};
 
     return {
       panel: panel,
-      cancel: cancel,
-      // reset starts the panel afresh, for another order.
+      cancel: function () {
+        JEB.cancelSend();
+        cancel();
+      },
+      // reset starts the panel afresh, for another order. A send that has
+      // its lines and waits only for its tab still hands them over.
       reset: function () {
         cancel();
         panel.word("");

@@ -136,6 +136,29 @@ describe("Send to BAN", () => {
     expect(it.tip()).toBe("Send this order's Magic sealed products to BAN, or save them as CSV");
   });
 
+  test("Escape while a send waits closes its tab and hands over nothing", async () => {
+    const it = at("ORDW9000001");
+    it.send();
+    await it.settle(30);
+    it.escape();
+    expect(it.tabs[0].closed).toBe(true);
+    it.tabs[0].closed = false;
+    it.ready();
+    await it.settle(30);
+    expect(it.tabs[0].posted).toEqual([]);
+  });
+
+  test("Escape after a second send still stops waiting", async () => {
+    const it = at("ORDW9000001");
+    it.send();
+    it.send();
+    await it.settle();
+    expect(it.tip()).toBe("Waiting for mtgban's upload page to take the order");
+    it.escape();
+    expect(it.tip()).toBe("Send this order's Magic sealed products to BAN, or save them as CSV");
+    expect(it.tabs.map((t) => t.closed)).toEqual([true, true]);
+  });
+
   test("a second send takes over from one still waiting", async () => {
     const it = at("ORDW9000001");
     it.send();

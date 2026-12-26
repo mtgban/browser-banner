@@ -1,5 +1,12 @@
 [
   {
+    "guard": "Escape withdraws a waiting send",
+    "file": "src/listpanel.js",
+    "find": "JEB.cancelSend();",
+    "replace": "",
+    "expectFailing": "Escape while a send waits closes its tab and hands over nothing"
+  },
+  {
     "guard": "a grade it does not know is no single",
     "file": "src/split.js",
     "find": "if (!condition) {\n      return null;\n    }",

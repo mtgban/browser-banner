@@ -21,4 +21,8 @@ globalThis.GNB = globalThis.GNB || {};
   GNB.handOff = function (rows, done) {
     sender.handOff("magic", rows, done);
   };
+
+  // cancelSend withdraws a send still waiting for its tab, and says whether
+  // there was one.
+  GNB.cancelSend = sender.cancel;
 })(globalThis.GNB, globalThis.BAN);
