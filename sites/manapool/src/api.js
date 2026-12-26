@@ -73,26 +73,36 @@ globalThis.MPB = globalThis.MPB || {};
 
   // listOrders answers with every order placed at or after since, an ISO
   // time or "" for all of them, oldest first as the API gives them: one
-  // request per LIMIT orders, PACE apart, until one comes back short.
-  // going(n) is told before request n and answers false to stop, which
-  // ends the walk with null.
+  // request per LIMIT orders, PACE apart, until one comes back empty, since
+  // the API states no count and may answer with fewer than it was asked for.
+  // An order listed twice is a list that moved, or an offset not followed,
+  // and refuses the walk. going(n) is told before request n and answers
+  // false to stop, which ends the walk with null.
   MPB.listOrders = function (since, going) {
     var orders = [];
+    var seen = {};
 
     function page(n) {
       if (!going(n)) {
         return Promise.resolve(null);
       }
-      var query = "?limit=" + MPB.LIMIT + "&offset=" + (n - 1) * MPB.LIMIT + (since ? "&since=" + encodeURIComponent(since) : "");
+      var query = "?limit=" + MPB.LIMIT + "&offset=" + orders.length + (since ? "&since=" + encodeURIComponent(since) : "");
       return MPB.getJSON(ORDERS + query).then(function (body) {
         var got = body && Array.isArray(body.orders) ? body.orders : null;
         if (!got) {
           throw new Error("ManaPool answered with no orders list");
         }
-        orders = orders.concat(got);
-        if (got.length < MPB.LIMIT) {
+        if (!got.length) {
           return orders;
         }
+        got.forEach(function (o) {
+          var id = o && o.id;
+          if (id && seen[id]) {
+            throw new Error("ManaPool's list of orders moved while it was read; try again");
+          }
+          seen[id] = true;
+        });
+        orders = orders.concat(got);
         return net.after(MPB.PACE).then(function () {
           return page(n + 1);
         });

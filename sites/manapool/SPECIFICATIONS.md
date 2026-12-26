@@ -54,8 +54,10 @@ The range is the other stores': the last 30, 90 or 120 days, every year, or
 one year back to 2024, when ManaPool's first orders were placed. The API
 is asked from the range's first day, in the browser's time, and the lines
 are kept to the range again on arrival. It pages 100 at a time, waiting
-`PACE` before each request after the first, until an answer comes back
-short. Then each order in range has its page's data asked for, newest
+`PACE` before each request after the first, each from where the last one's
+orders ended, until an answer comes back empty: the API states no count, so a
+short one is not taken for the last. An order listed twice means the list
+moved, and nothing is saved. Then each order in range has its page's data asked for, newest
 first, `PACE` before each, the heading counting them ("order 3/12"). The
 file is `mp-orders-<range>.csv`. A refused answer saves nothing and says
 why; a 401, or a page's data sending the visitor to sign in, says to sign

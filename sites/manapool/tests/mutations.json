@@ -35,11 +35,11 @@
     "expectFailing": "an answer with no orders list is refused, not read as none"
   },
   {
-    "guard": "the walk reads on until a short page",
+    "guard": "the walk reads on until an empty page",
     "file": "src/api.js",
-    "find": "if (got.length < MPB.LIMIT) {",
-    "replace": "if (true) {",
-    "expectFailing": "All years reads every order, one page of the API at a time, newest first"
+    "find": "if (!got.length) {",
+    "replace": "if (got.length < MPB.LIMIT) {",
+    "expectFailing": "reads on past a page shorter than was asked"
   },
   {
     "guard": "the walk waits the pace",
@@ -985,5 +985,19 @@
     "find": "if (swap && !count(swap.quantity)) {",
     "replace": "if (false) {",
     "expectFailing": "leave out an item replaced in no stated quantity, as unreadable"
+  },
+  {
+    "guard": "an order listed twice refuses the walk",
+    "file": "src/api.js",
+    "find": "if (id && seen[id]) {",
+    "replace": "if (false) {",
+    "expectFailing": "a list that repeats an order is refused, and nothing is saved"
+  },
+  {
+    "guard": "the walk goes on from what it was given",
+    "file": "src/api.js",
+    "find": "orders.length +",
+    "replace": "(n - 1) * MPB.LIMIT +",
+    "expectFailing": "reads on past a page shorter than was asked"
   }
 ]
