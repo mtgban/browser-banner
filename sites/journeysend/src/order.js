@@ -11,8 +11,9 @@ globalThis.JEB = globalThis.JEB || {};
   JEB.SINGLE = "Magic the Gathering Single";
 
   // orderLines reads an order's lines, with products from JEB.products,
-  // into { lines, left, unpriced }: the lines kept, in the page's order;
-  // what was left out and why; how many lines have no price.
+  // into { lines, left, unpriced, short }: the lines kept, in the page's
+  // order; what was left out and why; how many lines have no price; and
+  // where the lines that read come to less than the subtotal, as orderIn's.
   JEB.orderLines = function (order, products) {
     var left = { other: 0, unlisted: 0, unreadable: order.unreadable || 0 };
     var lines = [];
@@ -54,6 +55,7 @@ globalThis.JEB = globalThis.JEB || {};
       unpriced: lines.filter(function (l) {
         return l.price === null;
       }).length,
+      short: order.short || null,
     };
   };
 

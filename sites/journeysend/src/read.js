@@ -176,9 +176,11 @@ globalThis.JEB = globalThis.JEB || {};
     };
   }
 
-  // orderIn reads the order drawn on doc into { number, lines, unreadable },
-  // having checked the lines against the subtotal: as many items, and the
-  // same amount, so a list not wholly drawn is refused.
+  // orderIn reads the order drawn on doc into { number, lines, unreadable,
+  // short }, having checked the lines against the subtotal: as many items,
+  // and the same amount, so a list not wholly drawn is refused. Where a line
+  // does not read, the others may come to less, and short is then { lines,
+  // subtotal } in cents, or null.
   JEB.orderIn = function (doc) {
     var items = table(doc, "Order items");
     var totals = table(doc, "Order totals");
@@ -225,10 +227,15 @@ globalThis.JEB = globalThis.JEB || {};
     if (!uncounted && copies !== said) {
       throw new Error(JEB.SHORT(copies, said));
     }
-    if (!unreadable && sum !== subtotal) {
+    if (unreadable ? sum > subtotal : sum !== subtotal) {
       throw new Error(JEB.UNEVEN);
     }
-    return { number: number(doc), lines: lines, unreadable: unreadable };
+    return {
+      number: number(doc),
+      lines: lines,
+      unreadable: unreadable,
+      short: sum < subtotal ? { lines: sum, subtotal: subtotal } : null,
+    };
   };
 
   // TID is the tag that carries a product's TCGplayer id.

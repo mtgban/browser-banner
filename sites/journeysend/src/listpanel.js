@@ -30,7 +30,8 @@ globalThis.JEB = globalThis.JEB || {};
       out.push(plural(r.left.unreadable, "unreadable line", "unreadable lines"));
     }
     return (out.length ? "; left out: " + out.join(", ") : "") +
-      (r.unpriced ? "; " + plural(r.unpriced, "line", "lines") + " without a price" + (r.why ? " (" + r.why + ")" : "") : "");
+      (r.unpriced ? "; " + plural(r.unpriced, "line", "lines") + " without a price" + (r.why ? " (" + r.why + ")" : "") : "") +
+      (r.short ? "; the lines that read come to " + BAN.dollars(r.short.lines) + " of the order's " + BAN.dollars(r.short.subtotal) : "");
   };
 
   // listPanel makes the panel, given o: read(alive, progress), answering what

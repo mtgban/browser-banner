@@ -128,6 +128,30 @@ describe("an order's page", () => {
     expect(() => read("100003", short)).toThrow(it.JEB.SHORT(53, 54));
   });
 
+  test("holds the lines that read to the subtotal where one does not", () => {
+    const it = mount();
+    const priced = (words) => (d) => {
+      d.querySelector('[role="row"]').querySelectorAll('[role="cell"]')[2].textContent = words;
+    };
+    expect(read("100003").short).toBe(null);
+    expect(read("100001", priced("soon")).short).toEqual({ lines: 11160, subtotal: 23400 });
+    // A free line leaves the others to come to the whole of it.
+    const free = (d) => {
+      const row = d.querySelector('[role="row"]');
+      const gift = row.cloneNode(true);
+      gift.querySelectorAll('[role="cell"]')[2].textContent = "Free";
+      row.before(gift);
+      const head = [...d.querySelectorAll('[role="rowheader"]')].find((h) => h.textContent.includes("Subtotal"));
+      head.textContent = "Subtotal · 5 items";
+    };
+    expect(read("100001", free)).toMatchObject({ unreadable: 1, short: null });
+    const over = (d) => {
+      priced("soon")(d);
+      [...d.querySelectorAll('[role="rowheader"]')].find((h) => h.textContent.includes("Subtotal")).parentNode.querySelector('[role="cell"]').textContent = "$100.00";
+    };
+    expect(() => read("100001", over)).toThrow(it.JEB.UNEVEN);
+  });
+
   test("is drawn whole by pressing Show more until it goes", async () => {
     const it = mount({ page: 10 });
     expect(it.lines()).toBe(10);
