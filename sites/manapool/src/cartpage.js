@@ -49,18 +49,12 @@ globalThis.MPB = globalThis.MPB || {};
       }
     }
 
-    function going(token) {
-      return function () {
-        return run === token;
-      };
-    }
-
     // take removes items one at a time, calling kept for each one taken.
     function take(items, what, kept, done) {
       if (run) {
         return;
       }
-      var token = {};
+      var token = { removing: true, stopped: false };
       run = token;
       panel.clear();
       panel.word(what);
@@ -69,14 +63,22 @@ globalThis.MPB = globalThis.MPB || {};
       MPB.removeAll(items, function (li, gone) {
         taken++;
         kept(li, gone);
-        panel.word(what + " " + taken + "/" + items.length);
-      }, going(token))
+        if (run === token && !token.stopped) {
+          panel.word(what + " " + taken + "/" + items.length);
+        }
+      }, function () {
+        return run === token && !token.stopped;
+      })
         .then(function () {
           if (run !== token) {
             return;
           }
           stop();
           idle();
+          if (taken < items.length) {
+            panel.clear();
+            return;
+          }
           panel.mark("done");
           panel.recap(done(taken));
         })
@@ -296,7 +298,12 @@ globalThis.MPB = globalThis.MPB || {};
       panel: panel,
       refresh: buttons,
       cancel: function () {
-        if (run) {
+        // The removal under way cannot be taken back: the run ends once
+        // ManaPool has answered it, so no other starts beside it.
+        if (run && run.removing) {
+          run.stopped = true;
+          panel.word("stopping");
+        } else if (run) {
           stop();
           idle();
           panel.clear();

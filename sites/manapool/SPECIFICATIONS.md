@@ -207,7 +207,9 @@ Remove seller reads the seller's items when clicked, since ManaPool may
 have redrawn them since the buttons were drawn.
 
 An item ManaPool does not take out, or a list with no "remove", stops the
-run and says which. Escape stops it between items. The extension's own key
+run and says which. Escape stops it between items: the panel says
+"stopping" until ManaPool has answered the removal under way, which counts,
+and no other run starts before that. The extension's own key
 presses do not count as the person's Escape.
 
 Run in a signed-in account's cart of 7 listings from 6 sellers: an item
