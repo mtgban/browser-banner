@@ -14,7 +14,7 @@ globalThis.JEB = globalThis.JEB || {};
   var DATED = new RegExp("^(.+?) (" + MONTHS.join("|") + ") (\\d{1,2})(?:, (\\d{4}))?$");
 
   // TOTALS are the labels of an order's totals the history reads, by the
-  // column each goes to. Discount and Refunded print as a minus.
+  // column each goes to.
   var TOTALS = {
     Subtotal: "subtotal",
     Shipping: "shipping",
@@ -23,6 +23,9 @@ globalThis.JEB = globalThis.JEB || {};
     Total: "total",
     Refunded: "refunded",
   };
+
+  // TAKEN are the ones printed as a minus, "-$25.00"; no other is.
+  var TAKEN = { discount: true, refunded: true };
 
   JEB.NO_LIST = "No orders on this page yet; wait for them to load and try again";
 
@@ -68,8 +71,8 @@ globalThis.JEB = globalThis.JEB || {};
 
   // summary reads the order drawn on doc into { number, date, status,
   // items, cost }: cost is { subtotal, shipping, taxes, discount, total,
-  // refunded } in cents, or { why } where a total is not known, does not
-  // read, or they do not add up.
+  // refunded } in cents, rows of one label added up, or { why } where a
+  // total is not known, does not read, or they do not add up.
   JEB.summary = function (doc, today) {
     var totals = JEB.table(doc, "Order totals");
     var heading = null;
@@ -103,7 +106,8 @@ globalThis.JEB = globalThis.JEB || {};
       }
     }
 
-    var cost = { subtotal: 0, shipping: 0, taxes: 0, discount: 0, total: null, refunded: 0 };
+    var cost = { subtotal: 0, shipping: 0, taxes: 0, discount: 0, total: 0, refunded: 0 };
+    var totaled = false;
     var why = "";
     var rows = totals.querySelectorAll('[role="rowheader"]');
     for (var r = 0; r < rows.length; r++) {
@@ -115,16 +119,17 @@ globalThis.JEB = globalThis.JEB || {};
         label = "Subtotal";
       }
       var key = TOTALS[label];
+      totaled = totaled || key === "total";
       var value = cell ? money(cell.textContent) : null;
       if (!key) {
         why = why || "a total headed " + label;
-      } else if (value === null) {
+      } else if (value === null || (TAKEN[key] ? value > 0 : value < 0)) {
         why = why || label + " does not read";
       } else {
-        cost[key] = key === "discount" || key === "refunded" ? -value : value;
+        cost[key] += TAKEN[key] ? -value : value;
       }
     }
-    if (!why && (out.items === null || cost.total === null)) {
+    if (!why && (out.items === null || !totaled)) {
       why = "no subtotal or total";
     }
     if (!why && cost.subtotal + cost.shipping + cost.taxes - cost.discount !== cost.total) {

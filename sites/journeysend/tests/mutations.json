@@ -324,7 +324,7 @@
   {
     "guard": "a refund prints as a minus and is kept as what came back",
     "file": "src/history.js",
-    "find": "cost[key] = key === \"discount\" || key === \"refunded\" ? -value : value;",
+    "find": "cost[key] += TAKEN[key] ? -value : value;",
     "replace": "cost[key] = value;",
     "expectFailing": "is its number, date, status, items and totals"
   },
@@ -467,5 +467,19 @@
     "find": "if (JEB.orderIn(document).short) {",
     "replace": "if (JEB.orderIn(document) === null) {",
     "expectFailing": "leaves an order's amounts empty where a line does not read and the others come to less"
+  },
+  {
+    "guard": "a refund is a minus, and no other total is",
+    "file": "src/history.js",
+    "find": "value === null || (TAKEN[key] ? value > 0 : value < 0)",
+    "replace": "value === null",
+    "expectFailing": "has no amounts where a refund is not a minus, or another total is one"
+  },
+  {
+    "guard": "rows of one label add up",
+    "file": "src/history.js",
+    "find": "cost[key] += TAKEN",
+    "replace": "cost[key] = TAKEN",
+    "expectFailing": "adds up an order's refunds, and its discounts"
   }
 ]
