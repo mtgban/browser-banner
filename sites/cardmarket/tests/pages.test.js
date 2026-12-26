@@ -136,9 +136,9 @@ describe("walking the list", () => {
   // from another's.
   function seller() {
     const pages = {
-      [BASE]: pageOf({ offset: 0, next: BASE + "?site=2", total: 42 }),
-      [BASE + "?site=2"]: pageOf({ offset: 100, next: BASE + "?site=3", total: 42 }),
-      [BASE + "?site=3"]: pageOf({ offset: 200, total: 42 }),
+      [BASE]: pageOf({ offset: 0, next: BASE + "?site=2", total: 39 }),
+      [BASE + "?site=2"]: pageOf({ offset: 100, next: BASE + "?site=3", total: 39 }),
+      [BASE + "?site=3"]: pageOf({ offset: 200, total: 39 }),
     };
     const asked = [];
     return {
@@ -154,7 +154,7 @@ describe("walking the list", () => {
 
   test("every page lands in the one list", async () => {
     const site = seller();
-    const walked = await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 42 }), BASE, {
+    const walked = await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 39 }), BASE, {
       fetchPage: site.fetchPage,
       pace: 0,
     });
@@ -166,7 +166,7 @@ describe("walking the list", () => {
     // collapse to one page's worth if the ids had not moved, and that is
     // the failure this is watching for.
     expect(new Set(walked.offers.map((o) => o.articleID)).size).toBe(onePage * 3);
-    expect(walked.expected).toBe(42);
+    expect(walked.expected).toBe(39);
   });
 
   test("it reports how big a page was, for measuring a shortfall in pages", async () => {
@@ -174,39 +174,41 @@ describe("walking the list", () => {
     // that ended before the pages did, and only the second is a failure -
     // so the size of a page is what the difference has to be measured in.
     const site = seller();
-    const walked = await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 42 }), BASE, {
+    const walked = await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 39 }), BASE, {
       fetchPage: site.fetchPage,
       pace: 0,
     });
-    expect(walked.perPage).toBe(MKM.countRows(load("offers.html")));
-    expect(walked.rows).toBe(walked.perPage * 3);
+    expect(walked.perPage).toBe(13);
+    expect(walked.listed).toBe(39);
+    // The fixture draws one of its offers twice.
+    expect(walked.rows).toBe(42);
   });
 
   test("a page with no rows ends the walk, and the count says so", async () => {
     // What Cardmarket serves a visitor it has not signed in, past page
     // one. A link leading to an empty page is where a pager stops, so
     // nothing here fails - the walk simply finishes early, holding one
-    // page and a total that says there were forty-two.
-    const walked = await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 42 }), BASE, {
+    // page and a total that says there were thirty-nine.
+    const walked = await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 39 }), BASE, {
       fetchPage: () => Promise.resolve(docOf("<html><body></body></html>")),
       pace: 0,
     });
 
     expect(walked.pages).toBe(1);
     expect(walked.stopped).toBe("");
-    expect(walked.expected).toBe(42);
-    expect(walked.rows).toBe(walked.perPage);
+    expect(walked.expected).toBe(39);
+    expect(walked.listed).toBe(walked.perPage);
     // Which is the whole difficulty: nothing about this walk announces
     // itself as short, and the caller has to work it out from the
     // numbers.
-    expect(walked.expected - walked.rows).toBeGreaterThanOrEqual(walked.perPage);
+    expect(walked.expected - walked.listed).toBeGreaterThanOrEqual(walked.perPage);
   });
 
   test("it starts at page one however far in the seller's page was left", async () => {
     // Walking forward from page five would drop the first four pages and
     // hand over a file that looks complete.
     const site = seller();
-    const walked = await MKM.walkPages(pageOf({ next: "", total: 42 }), BASE + "?site=3", {
+    const walked = await MKM.walkPages(pageOf({ next: "", total: 39 }), BASE + "?site=3", {
       fetchPage: site.fetchPage,
       pace: 0,
     });
@@ -216,7 +218,7 @@ describe("walking the list", () => {
 
   test("the page in hand is not fetched again when it is already page one", async () => {
     const site = seller();
-    await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 42 }), BASE, {
+    await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 39 }), BASE, {
       fetchPage: site.fetchPage,
       pace: 0,
     });
@@ -226,7 +228,7 @@ describe("walking the list", () => {
   test("progress is reported a page at a time", async () => {
     const site = seller();
     const seen = [];
-    await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 42 }), BASE, {
+    await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 39 }), BASE, {
       fetchPage: site.fetchPage,
       pace: 0,
       onProgress: (at) => seen.push(at.pages + ":" + at.offers),
@@ -239,8 +241,8 @@ describe("walking the list", () => {
     // A sale between two fetches shifts every later offer up a place, and
     // the row on the boundary is shown again on the next page.
     const pages = {
-      [BASE]: pageOf({ offset: 0, next: BASE + "?site=2", total: 42 }),
-      [BASE + "?site=2"]: pageOf({ offset: 0, total: 42 }),
+      [BASE]: pageOf({ offset: 0, next: BASE + "?site=2", total: 39 }),
+      [BASE + "?site=2"]: pageOf({ offset: 0, total: 39 }),
     };
     const walked = await MKM.walkPages(pages[BASE], BASE, {
       fetchPage: (url) => Promise.resolve(pages[url]),
@@ -250,13 +252,14 @@ describe("walking the list", () => {
     expect(walked.pages).toBe(2);
     // Every row was read twice; only the offers behind them are deduped.
     expect(walked.rows).toBe(MKM.countRows(load("offers.html")) * 2);
+    expect(walked.listed).toBe(13);
     expect(walked.offers.length).toBe(onePage);
   });
 
   test("a walk that is refused keeps what it read and says it stopped", async () => {
     // Cardmarket answering 429 half way through is a short list that would
     // otherwise read as the whole inventory.
-    const walked = await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 42 }), BASE, {
+    const walked = await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 39 }), BASE, {
       fetchPage: () => Promise.reject(new Error("Cardmarket answered 429")),
       pace: 0,
     });
@@ -267,7 +270,7 @@ describe("walking the list", () => {
 
   test("a walk refused at page one says it stopped", async () => {
     // Started mid-list, page one is the first fetch; refused, nothing is read.
-    const walked = await MKM.walkPages(pageOf({ next: BASE + "?site=3", total: 42 }), BASE + "?site=2", {
+    const walked = await MKM.walkPages(pageOf({ next: BASE + "?site=3", total: 39 }), BASE + "?site=2", {
       fetchPage: () => Promise.reject(new Error("Cardmarket answered 429")),
       pace: 0,
     });
@@ -278,7 +281,7 @@ describe("walking the list", () => {
 
   test("a page with no rows on it ends the walk", async () => {
     const empty = docOf(text("pager-next.html"));
-    const walked = await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 42 }), BASE, {
+    const walked = await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 39 }), BASE, {
       fetchPage: () => Promise.resolve(empty),
       pace: 0,
     });
@@ -290,7 +293,7 @@ describe("walking the list", () => {
     // Nothing here counts pages, so a loop would otherwise be forever.
     // Refused after a few, so a walk that does loop fails here rather than
     // spinning in microtasks that no test timeout can interrupt.
-    const loop = pageOf({ offset: 0, next: BASE + "?site=2", total: 42 });
+    const loop = pageOf({ offset: 0, next: BASE + "?site=2", total: 39 });
     let fetched = 0;
     const walked = await MKM.walkPages(loop, BASE, {
       fetchPage: () =>
@@ -307,9 +310,9 @@ describe("not looking like a bot", () => {
     // were answered with a challenge rather than a page.
     const at = [];
     const pages = {
-      [BASE]: pageOf({ offset: 0, next: BASE + "?site=2", total: 42 }),
-      [BASE + "?site=2"]: pageOf({ offset: 100, next: BASE + "?site=3", total: 42 }),
-      [BASE + "?site=3"]: pageOf({ offset: 200, total: 42 }),
+      [BASE]: pageOf({ offset: 0, next: BASE + "?site=2", total: 39 }),
+      [BASE + "?site=2"]: pageOf({ offset: 100, next: BASE + "?site=3", total: 39 }),
+      [BASE + "?site=3"]: pageOf({ offset: 200, total: 39 }),
     };
     const started = Date.now();
     await MKM.walkPages(pages[BASE], BASE, {
@@ -372,9 +375,9 @@ describe("not looking like a bot", () => {
 
 describe("being told to stop", () => {
   const three = () => ({
-    [BASE]: pageOf({ offset: 0, next: BASE + "?site=2", total: 42 }),
-    [BASE + "?site=2"]: pageOf({ offset: 100, next: BASE + "?site=3", total: 42 }),
-    [BASE + "?site=3"]: pageOf({ offset: 200, total: 42 }),
+    [BASE]: pageOf({ offset: 0, next: BASE + "?site=2", total: 39 }),
+    [BASE + "?site=2"]: pageOf({ offset: 100, next: BASE + "?site=3", total: 39 }),
+    [BASE + "?site=3"]: pageOf({ offset: 200, total: 39 }),
   });
 
   test("a page already in flight is dropped, not counted", async () => {
@@ -400,14 +403,14 @@ describe("being told to stop", () => {
     // answer that will be thrown away.
     const asked = [];
     const walked = await MKM.walkPages(
-      pageOf({ next: BASE + "?site=2", total: 42 }),
+      pageOf({ next: BASE + "?site=2", total: 39 }),
       BASE,
       {
         pace: 0,
         cancelled: () => true,
         fetchPage: (url) => {
           asked.push(url);
-          return Promise.resolve(pageOf({ total: 42 }));
+          return Promise.resolve(pageOf({ total: 39 }));
         },
       }
     );
@@ -421,12 +424,12 @@ describe("being told to stop", () => {
     // Asked once before the wait and once after it; the second says stop.
     const asked = [];
     let calls = 0;
-    await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 42 }), BASE, {
+    await MKM.walkPages(pageOf({ next: BASE + "?site=2", total: 39 }), BASE, {
       pace: 0,
       cancelled: () => ++calls > 1,
       fetchPage: (url) => {
         asked.push(url);
-        return Promise.resolve(pageOf({ total: 42 }));
+        return Promise.resolve(pageOf({ total: 39 }));
       },
     });
     expect(asked).toEqual([]);

@@ -603,8 +603,9 @@ and 251 over 13 with `idLanguages=1`.
 
 **The count is `.total-count`, not "Page 5 of 13".** That sentence is
 written in whichever of Cardmarket's six languages the visitor reads; the
-number beside it is not. It is used only to say how far along the walk is
-and to label the button - nothing terminates on it.
+number beside it is not. It says how far along the walk is and
+labels the button, and what came back is held to it (§6.5, section 9) -
+nothing terminates on it.
 
 **The walk starts at page one, wherever the seller's page was left.**
 Cardmarket numbers pages with a `site` parameter and omits it on the
@@ -637,7 +638,8 @@ only signal, which is why it is carried rather than parsed away:
 - `totalCount()` still returns 2000, for counting up to while the walk
   runs.
 - `capped()` is the plus, and the walk carries it out to the panel, which
-  says the export is Cardmarket's limit rather than the whole shelf.
+  says the export is Cardmarket's limit rather than the whole shelf. It is
+  still held to the 2000 (§6.5).
 
 The way past it is the seller's own filters, which the walk already
 respects (§6.1): a listing sliced by set, language or condition is a
@@ -738,7 +740,13 @@ reports the size of the first page it read. A row missing is §6.6 - an
 offer sold between two fetches - and is a footnote. A whole page missing
 is not a sale. When one is, no file is written and nothing is armed: the
 panel shows a red **✗** beside the scope and says `Only 14 of 1093 offers
-came back, so nothing was saved`.
+came back, so nothing was saved`. A capped seller (§6.2) is held to the 2000
+the list shows in the same way.
+
+What is counted is offers, by article id and once each, the refused ones
+included: a page answered with an earlier page's rows adds nothing, so it
+cannot stand in for the page it replaced. The panel says how many rows were
+repeats apart from how many offers it skipped.
 
 This is also why a partial export keeps its warning on screen after being
 handed to BAN, where a complete one clears it: the receiving tab cannot

@@ -26,7 +26,7 @@ function fixture(name) {
 export function mount({
   pager = "pager-last.html",
   url = OFFERS,
-  total = 14,
+  total = 13,
   loggedOut = false,
 } = {}) {
   const window = new Window({ url });

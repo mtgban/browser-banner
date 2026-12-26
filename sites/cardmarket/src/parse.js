@@ -281,6 +281,16 @@ globalThis.MKM = globalThis.MKM || {};
     };
   }
 
+  // articleIDs is every offer a page lists, once each, read or refused.
+  MKM.articleIDs = function (root) {
+    var ids = Object.create(null);
+    var rows = root.querySelectorAll(ROW);
+    for (var i = 0; i < rows.length; i++) {
+      ids[rows[i].id] = true;
+    }
+    return Object.keys(ids);
+  };
+
   // parseOffers reads every offer on the page, once each. A row repeated
   // under the same article id is the same offer drawn twice.
   // languages is the page's own language filter, read from the live page

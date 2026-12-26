@@ -1,5 +1,6 @@
 import { test, expect, describe } from "bun:test";
 import { mount, OFFERS } from "./panel.js";
+import { text } from "./helpers.js";
 
 // A game Cardmarket sells and BAN does not price. Its offers pages are the
 // same markup with a different word in the path - checked against the live
@@ -87,7 +88,7 @@ describe("clicking send", () => {
     expect(it.send().disabled).toBe(true);
     // The count takes the heading's word while it reads, and its hint goes
     // quiet: the heading takes no click until the read is over.
-    expect(it.scope()).toBe("11 / 14");
+    expect(it.scope()).toBe("11 / 13");
     expect(it.tip()).toBe("");
     await it.settle();
     expect(it.opened).toEqual([]);
@@ -154,15 +155,15 @@ describe("clicking send", () => {
   });
 
   test("what a read has to say about itself goes on the hover", async () => {
-    // Three of the fixture's fourteen rows name no product, and no rates
-    // were reachable, so this read has something to report. It is a
+    // Two of the fixture's thirteen offers are refused, one is drawn twice,
+    // and no rates were reachable, so this read has something to report. It is a
     // footnote to the count rather than a thing to act on, and the panel
     // is too small to carry a line that is read once and ignored after.
     const it = mount();
     it.send().click();
     await it.settle();
     expect(it.scope()).toBe("11 rows");
-    expect(it.tip()).toBe("3 skipped, 1 non-English, 11 unpriced");
+    expect(it.tip()).toBe("2 skipped, 1 repeated, 1 non-English, 11 unpriced");
   });
 
   test("and sending takes a saved file's tick away", async () => {
@@ -187,18 +188,18 @@ describe("clicking send", () => {
 
     expect(it.markShown()).toBe(true);
     expect(it.scope()).toBe("11 rows");
-    expect(it.tip()).toBe("saved, 3 skipped, 1 non-English, 11 unpriced");
+    expect(it.tip()).toBe("saved, 2 skipped, 1 repeated, 1 non-English, 11 unpriced");
     expect(it.heading()).toBe("CM BANner - 11 rows\u2713");
   });
 
   test("and the hover over it says the results and nothing else", async () => {
     const it = mount();
-    expect(it.tip()).toBe("14 offers listed - click for this page only");
+    expect(it.tip()).toBe("13 offers listed - click for this page only");
 
     it.save().click();
     await it.settle();
 
-    expect(it.tip()).toBe("saved, 3 skipped, 1 non-English, 11 unpriced");
+    expect(it.tip()).toBe("saved, 2 skipped, 1 repeated, 1 non-English, 11 unpriced");
 
     // And the heading gets its own back when the rows are dropped.
     it.toggleScope();
@@ -435,15 +436,42 @@ describe("a walk that ended before the pages did", () => {
     // Past the walk's wait before asking for page two.
     await it.settle(1500);
 
-    // One page of fourteen against the 1093 the page itself advertises.
+    // One page of thirteen against the 1093 the page itself advertises.
     expect(it.tip()).toBe(
-      "Only 14 of 1093 offers came back, so nothing was saved"
+      "Only 13 of 1093 offers came back, so nothing was saved"
     );
     expect(it.markShown()).toBe(true);
     expect(it.mark()).toBe("✗");
     expect(it.markFailed()).toBe(true);
     // And nothing was armed, so the send button cannot spend it either.
     expect(it.send().textContent).toBe("Send to BAN");
+  });
+
+  test("and a capped list is held to the count it shows", async () => {
+    const it = mount({ pager: "pager-next.html", total: "2000+" });
+    it.window.fetch = emptyPage;
+    it.save().click();
+    await it.settle(1500);
+    expect(it.tip()).toBe("Only 13 of 2000 offers came back, so nothing was saved");
+    expect(it.markFailed()).toBe(true);
+    expect(it.armed()).toBe(false);
+  });
+
+  test("and a page read twice does not stand in for the one it replaced", async () => {
+    // Page two answers with page one's rows, and is the last.
+    const it = mount({ pager: "pager-next.html", total: 26 });
+    const again = text("pager-last.html").replace(">1093<", ">26<") + text("offers.html");
+    it.window.fetch = () =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        text: () => Promise.resolve("<html><body>" + again + "</body></html>"),
+      });
+    it.save().click();
+    await it.settle(1500);
+    expect(it.tip()).toBe("Only 13 of 26 offers came back, so nothing was saved");
+    expect(it.armed()).toBe(false);
   });
 
   test("while a page short of one offer still writes the file", async () => {

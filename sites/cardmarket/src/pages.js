@@ -180,19 +180,28 @@ globalThis.MKM = globalThis.MKM || {};
     var visited = Object.create(null);
     var pages = 0;
     var rows = 0;
+    var drawn = Object.create(null);
+    var listed = 0;
     var perPage = 0;
     var stopped = "";
 
     function take(page) {
       pages++;
-      var here = MKM.countRows(page);
+      rows += MKM.countRows(page);
+      // Counted once each, refused offers included: that is what the page's
+      // own count counts, and a page read twice is not two pages.
+      MKM.articleIDs(page).forEach(function (id) {
+        if (!drawn[id]) {
+          drawn[id] = true;
+          listed++;
+        }
+      });
       // The first page's size is the unit a shortfall is measured in
       // later: an offer sold mid-walk costs a row, and only a page that
       // never arrived costs a page.
       if (pages === 1) {
-        perPage = here;
+        perPage = listed;
       }
-      rows += here;
       var found = MKM.parseOffers(page, languages);
       for (var i = 0; i < found.length; i++) {
         if (seen[found[i].articleID]) {
@@ -255,6 +264,7 @@ globalThis.MKM = globalThis.MKM || {};
         offers: offers,
         pages: pages,
         rows: rows,
+        listed: listed,
         perPage: perPage,
         expected: expected,
         // Not "how many were read" but "was there more that Cardmarket
