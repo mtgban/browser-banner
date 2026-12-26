@@ -26,6 +26,13 @@ describe("sealedName", () => {
     }
   });
 
+  test("keeps Magic where it is part of the set's name", () => {
+    expect(MVPB.sealedName("* FIRST FLASH * MTG Magic Origins Booster Box - 36 packs")).toBe("Magic Origins Booster Box");
+    expect(MVPB.sealedName("MTG Magic 2015 Core Set Booster Box - 36 packs")).toBe("Magic 2015 Core Set Booster Box");
+    expect(MVPB.sealedName("MTG Magic the Gathering Magic 2010 Booster Box")).toBe("Magic 2010 Booster Box");
+    expect(MVPB.sealedName("MTG Magic 2019 Holiday Box")).toBe("2019 Holiday Box");
+  });
+
   test("leaves a name that starts with The alone", () => {
     expect(MVPB.sealedName("MTG The Hobbit Bundle")).toBe("The Hobbit Bundle");
   });

@@ -75,7 +75,9 @@ the name up among its sealed products.
   FIRST_FLASH PRICE*`; the brand, `MTG Magic the Gathering`; and the pack
   count, ` - 12 packs`, ` - 6 Booster Packs`, ` - 45 packs / 12 cards`.
   `* FIRST FLASH * MTG The Hobbit Collector Booster Box - 12 packs` is
-  `The Hobbit Collector Booster Box`.
+  `The Hobbit Collector Booster Box`. Magic Origins and the core sets Magic
+  2010 to Magic 2015 keep the word: it is the set's own name there. No title
+  of theirs was among the orders read.
 - **Quantity** is what was ordered, shipped or not; **Price** is the price
   each the line lists, in dollars.
 

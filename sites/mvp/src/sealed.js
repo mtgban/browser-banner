@@ -17,10 +17,11 @@ globalThis.MVPB = globalThis.MVPB || {};
   // The decoration: leading flags, "* ALLOCATED * FIRST FLASH *"; a trailing
   // one, "*LIMITED FIRST FLASH PRICE*"; the brand, "MTG Magic the
   // Gathering"; and the count of packs, " - 12 packs", " - 45 packs / 12
-  // cards".
+  // cards". The brand's Magic stays where it is part of the set's own name:
+  // Magic Origins, and the core sets Magic 2010 to Magic 2015.
   var FLAGS = /^(?:\s*\*\s*[A-Z_][A-Z_ ]*)+\*\s*/;
   var FLAG = /\s*\*[A-Z_][A-Z_ ]*\*\s*$/;
-  var BRAND = /^(?:MTG\s+)?(?:Magic\s+)?(?:the\s+Gathering\s+)?/i;
+  var BRAND = /^(?:MTG\s+)?(?:Magic\s+(?!Origins\b|201[0-5]\b))?(?:the\s+Gathering\s+)?/i;
   var PACKS = /\s+-\s+\d+\s+(?:booster\s+)?packs\b.*$/i;
 
   // sealedName is a title without the store's decoration.
