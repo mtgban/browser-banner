@@ -19,6 +19,9 @@ const SCOPE = "https://www.googleapis.com/auth/chromewebstore";
 const PAUSE = 10000;
 const CHECKS = 30;
 
+// The states of a submission that will not reach anyone.
+const REFUSED = ["ITEM_STATE_UNSPECIFIED", "REJECTED", "CANCELLED"];
+
 function base64url(text) {
   return Buffer.from(text).toString("base64url");
 }
@@ -73,6 +76,9 @@ export async function publish(zip, env, deps) {
   }
 
   const submitted = await answer(await deps.fetch(API + "/v2/" + item + ":publish", { method: "POST", headers: auth }), "the publish");
+  if (!submitted.state || REFUSED.includes(submitted.state)) {
+    throw new Error("the submission ended " + (submitted.state || "with no state"));
+  }
   return submitted.state;
 }
 

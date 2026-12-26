@@ -7,6 +7,12 @@ name: release
 # dev-<version>-<short sha>, unsigned and not sent to the Chrome Web Store. A
 # tag that is not the manifest's version, or not on master, fails before
 # anything is published.
+#
+# A run that failed can be run again: the release is a draft until everything
+# is on it, and one that already holds the signed add-on is not signed twice,
+# which Mozilla refuses for a version it has signed.
+#
+# The actions are pinned to commits, since this job holds the signing keys.
 on:
   push:
     tags: ["v*"]
@@ -28,7 +34,7 @@ jobs:
       AMO_SIGN: ${{ secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != '' }}
       CWS_UPLOAD: ${{ secrets.CWS_SERVICE_ACCOUNT != '' && secrets.CWS_PUBLISHER_ID != '' && secrets.CWS_ITEM_ID != '' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
@@ -51,7 +57,7 @@ jobs:
           echo "SHA=$sha" >> "$GITHUB_ENV"
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: package.json
 
@@ -73,11 +79,22 @@ jobs:
       - name: web-ext lint
         run: bunx web-ext lint --source-dir "dist/banner-$VERSION" --no-config-discovery
 
+      - name: draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" dist/*.zip --draft --target "$SHA" --title "BANner $TAG" --generate-notes ${DEV:+--prerelease}
+          fi
+          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -q '\.xpi$'; then
+            echo "SIGNED=true" >> "$GITHUB_ENV"
+          fi
+
       # Firefox keeps an add-on across restarts only once Mozilla has signed
       # it. Unlisted is signed and not listed on addons.mozilla.org. This
       # runs once the repository has both AMO secrets, which only it is given.
       - name: sign for Firefox
-        if: env.AMO_SIGN == 'true' && env.DEV != 'true'
+        if: env.AMO_SIGN == 'true' && env.DEV != 'true' && env.SIGNED != 'true'
         env:
           AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
           AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
@@ -91,7 +108,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           shopt -s nullglob
-          gh release create "$TAG" dist/*.zip dist/*.xpi --target "$SHA" --title "BANner $TAG" --generate-notes ${DEV:+--prerelease}
+          signed=(dist/*.xpi)
+          if [ ${#signed[@]} -gt 0 ]; then
+            gh release upload "$TAG" "${signed[@]}" --clobber
+          fi
+          gh release edit "$TAG" --draft=false
 
       # Chrome keeps an extension installed from outside its store only in
       # Developer mode. The store item keeps the visibility its dashboard
