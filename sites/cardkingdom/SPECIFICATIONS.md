@@ -335,6 +335,10 @@ many days before the browser's today, by the same dates: 30 days on Feb
   with no sale ordered or received in the year or later. A page read out of
   order makes the walk read every page instead. *All years* reads every
   page.
+- A sale received in the year but ordered long before it can sit below the
+  page a year's walk of sales stops at, and is then not in the file. The list
+  is ordered by order date alone, so only reading every page is sure to
+  find it: *All years* does.
 - The last days are at the top of the list, so their walk reads from page 1
   until a page is past them, by the same rules with the first day in place
   of the year.
@@ -391,8 +395,9 @@ Magic deployment's, in a tab of its own straight from the click, since
 (`mtgban-handoff-ready`), and the rows go to it with `postMessage`
 (`mtgban-handoff-rows`: the CSV, its row count, and the cart's address as
 `source`), answered to the origin that spoke. It is the protocol Cardmarket's
-and TCGplayer's sends speak: only an `https` origin that is `mtgban.com` or
-under it, from the tab this page opened, is heard. Until it speaks the
+and TCGplayer's sends speak: only the `https` origin of one of mtgban's game
+deployments, as `core/handoff.js` names them (`mtgban.com`,
+`pokemon.mtgban.com` and so on), from the tab this page opened, is heard. Until it speaks the
 tooltip says the cart is waiting for it; sent, a tick and `Sent 12 lines to
 BAN`. A blocked tab, or one closed before it listened (seen on coming back
 to the cart), is a red cross saying so. A second click retires the first
@@ -511,8 +516,8 @@ Each step was its own pull request off `master`:
 9. *Update price* on the sell cart.
 10. The CSV cache.
 
-Version 0.1.0 is released only after these have been checked on the live site,
-in Chrome and Firefox: a real price list read from each cart page, signed in
+What the tests cannot show is checked on the live site before a release, in
+Chrome and Firefox: a real price list read from each cart page, signed in
 and out; the history sort and a full sales walk under Cloudflare; a Vue
 re-render re-marking each line once and never the wrong one; IndexedDB from
 the content script; the cart reached by every route; *Update price* on a
