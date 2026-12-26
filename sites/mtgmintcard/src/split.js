@@ -12,8 +12,10 @@ globalThis.MMCB = globalThis.MMCB || {};
   // column says it; no grade is Near Mint.
   MMCB.GRADE_TAGS = ["SP", "Played"];
 
-  // A name the page cuts is 63 or 64 characters long.
+  // A name the page cuts is 63 or 64 characters long: 64, less the space it
+  // may end in.
   var CUT = 63;
+  var CUT_MAX = 64;
 
   // A name written in a script other than Latin, with its English name in
   // its first parentheses.
@@ -58,8 +60,11 @@ globalThis.MMCB = globalThis.MMCB || {};
   // split reads a product name into { name, variant, grade, cut }: the
   // card's name, its faces joined by " // "; the words of its parentheses,
   // each once, in order; the grade its name carries, "" for none; and
-  // whether the page cut the name short, which loses what followed.
+  // whether the page cut the name short, which loses what followed. One of
+  // that length closed on its parentheses may have lost others, so it counts
+  // as cut unless they hold the grade, which is always the last.
   MMCB.split = function (title) {
+    var length = String(title).trim().length;
     var s = String(title).replace(/\s+/g, " ").trim().replace(/([^\s(])\(/g, "$1 (");
     var faces = s.split(" // ");
     var names = [];
@@ -89,7 +94,7 @@ globalThis.MMCB = globalThis.MMCB || {};
         }
       });
     }
-    cut = cut || (s.length >= CUT && s.slice(-1) !== ")");
+    cut = cut || (length >= CUT && (s.slice(-1) !== ")" || (length <= CUT_MAX && !grade)));
     return { name: names.join(" // "), variant: words.join(" "), grade: grade, cut: cut };
   };
 })(globalThis.MMCB);

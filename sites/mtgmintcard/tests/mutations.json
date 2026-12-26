@@ -156,7 +156,7 @@
   {
     "guard": "a name as long as the page cuts, not closed, was cut",
     "file": "src/split.js",
-    "find": "cut = cut || (s.length >= CUT && s.slice(-1) !== \")\");",
+    "find": "cut = cut || (length >= CUT && (s.slice(-1) !== \")\" || (length <= CUT_MAX && !grade)));",
     "replace": "cut = cut;",
     "expectFailing": "says where the page cut the name short"
   },
@@ -362,5 +362,19 @@
     "find": "(r.why ? \"; check the lines against the page: \" + r.why : \"\")",
     "replace": "\"\"",
     "expectFailing": "say so where a row is missing"
+  },
+  {
+    "guard": "a name closed where the page cuts was cut",
+    "file": "src/split.js",
+    "find": "s.slice(-1) !== \")\" || (length <= CUT_MAX && !grade)",
+    "replace": "s.slice(-1) !== \")\"",
+    "expectFailing": "counts a name cut right after a closing parenthesis, but not after its grade"
+  },
+  {
+    "guard": "a name closed on its grade is whole",
+    "file": "src/split.js",
+    "find": "length <= CUT_MAX && !grade",
+    "replace": "length <= CUT_MAX",
+    "expectFailing": "counts a name cut right after a closing parenthesis, but not after its grade"
   }
 ]

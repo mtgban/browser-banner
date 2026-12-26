@@ -46,6 +46,16 @@ describe("split", () => {
     expect(split("Jace, the Mind Sculptor (Borderless) (Extended Art) (Showcase)").cut).toBe(false);
   });
 
+  test("counts a name cut right after a closing parenthesis, but not after its grade", () => {
+    const of = (length, end) => "A".repeat(length - end.length) + end;
+    expect(split(of(63, " (Borderless)")).cut).toBe(true);
+    expect(split(of(64, " (Borderless)")).cut).toBe(true);
+    expect(split(of(62, " (Borderless)")).cut).toBe(false);
+    expect(split(of(65, " (Borderless)")).cut).toBe(false);
+    expect(split(of(64, " (Borderless) (SP)"))).toMatchObject({ grade: "SP", cut: false });
+    expect(split(of(62, "(Borderless)")).cut).toBe(false);
+  });
+
   test("reads no name with words after its parentheses", () => {
     expect(split("Island (441) Retro").name).toBe("");
   });

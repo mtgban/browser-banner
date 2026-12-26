@@ -61,7 +61,8 @@ Cross-Origin-Opener-Policy, so Send to BAN goes by message.
   grade where it is not Near Mint: `Aladdin (SP)`, `Island (441) (Retro
   Frame)`, `Lathiel, the Bounteous Dawn (Halo Foil) (Played)`. A Japanese
   card is `<Japanese name> (<English name> (<words>))`. A card's faces are
-  joined by ` // `. The pages cut a name at 63 or 64 characters, and an
+  joined by ` // `. The pages cut a name at 63 or 64 characters, so one of
+  that length counts as cut unless it closes on its grade, and an
   Edition at 50 ("The Lord of the Rings: Tales of Middle-earth Comma").
 - **No page carries a vendor's id**: no TCGplayer, Scryfall or Cardmarket id,
   on the records, the cart or a product's own page.
