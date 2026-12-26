@@ -49,6 +49,22 @@ describe("CSV", () => {
     expect(it.tip()).toBe("Saved mvp-order-ORDW9000006.csv; the lines come to $117.52 of the order's $118.70");
   });
 
+  test("says where a line is missing from the page, by the order's items and total", async () => {
+    const it = at("ORDW9000018");
+    it.window.document.querySelector("table.table-orders tbody tr").remove();
+    it.csv();
+    await it.done();
+    expect(it.heading()).toBe("MVP BANner - 6 products✓");
+    expect(it.tip()).toBe("Saved mvp-order-ORDW9000018.csv; the lines come to 6 items of the order's 8 and $680.69 of the order's $740.13");
+  });
+
+  test("says where the order's own count and total do not read", async () => {
+    const it = at("ORDW9000018", { body: text("order-ORDW9000018.html").replace(/Total \(\d+ items?\)/, "Sum") });
+    it.csv();
+    await it.done();
+    expect(it.tip()).toBe("Saved mvp-order-ORDW9000018.csv; the lines come to 8 items of the order's count, which does not read and $740.13 of the order's total, which does not read");
+  });
+
   test("says what was left out", async () => {
     const page = text("order-ORDW9000019.html").replace(
       "<tr><td colspan",
@@ -59,7 +75,7 @@ describe("CSV", () => {
     const it = at("ORDW9000019", { body: page });
     it.csv();
     await it.done();
-    expect(it.tip()).toBe("Saved mvp-order-ORDW9000019.csv; left out: 2 singles, which name no set, 1 product of other games, 1 unreadable line");
+    expect(it.tip()).toBe("Saved mvp-order-ORDW9000019.csv; left out: 2 singles, which name no set, 1 product of other games, 1 unreadable line; the lines come to 16 items of the order's 13 and $1,138.32 of the order's $1,137.12");
   });
 
   test("an order with no Magic sealed product saves nothing, and says why", async () => {

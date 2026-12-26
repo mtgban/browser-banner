@@ -61,7 +61,8 @@ tests/           bun + happy-dom, no browser
   read from the line's link, since the store cuts its text short.
 - **An order is read whole or the panel says how not.** Every line must come
   to its count times its price; a line that does not is counted, and where
-  the lines do not come to the order's total the panel gives both amounts.
+  the lines do not come to the order's items or its total the panel gives
+  both figures.
 - **The list is read whole or not at all.** It must come to the count it
   gives, with no order twice, or nothing is saved.
 - **Measure a cleaning change against mtgban's upload.** Run every sealed

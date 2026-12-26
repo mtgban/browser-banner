@@ -28,10 +28,11 @@ globalThis.MVPB = globalThis.MVPB || {};
     return title.replace(FLAGS, "").replace(FLAG, "").replace(BRAND, "").replace(PACKS, "").replace(/\s+/g, " ").trim();
   };
 
-  // orderLines reads an order into { lines, left, short }: one line per
-  // Magic sealed product, at the price each the order lists; how many of
-  // what else were left out; and, where the lines do not come to the
-  // order's total, { lines, total } in cents.
+  // orderLines reads an order into { lines, left, short, miscounted }: one
+  // line per Magic sealed product, at the price each the order lists; how
+  // many of what else were left out; and, where the lines that read do not
+  // come to the order's total or items, { lines, total } of each, total
+  // null where the page gives none.
   MVPB.orderLines = function (order) {
     var left = { singles: 0, other: 0, unreadable: 0 };
     var lines = [];
@@ -62,11 +63,11 @@ globalThis.MVPB = globalThis.MVPB || {};
       }
       lines.push({ name: name, title: l.title, sku: l.sku, quantity: l.ordered, price: l.price });
     });
-    var whole = !left.unreadable && order.total !== null && order.count === count;
     return {
       lines: lines,
       left: left,
-      short: whole && sum !== order.total ? { lines: sum, total: order.total } : null,
+      short: sum !== order.total ? { lines: sum, total: order.total } : null,
+      miscounted: count !== order.count ? { lines: count, total: order.count } : null,
     };
   };
 

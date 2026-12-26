@@ -80,11 +80,12 @@ the name up among its sealed products.
   each the line lists, in dollars.
 
 A line whose SKU, count, price or title does not read, or whose total is not
-its count times its price, is counted and left out. Where every line reads
-and their counts come to the order's items, the lines' totals are compared
-with the order's: two of the six orders read come to less than the order
-($117.52 of $118.70, $674.44 of $681.18), with nothing on the page to say
-why, and the panel gives both amounts. The file is `mvp-order-<id>.csv`.
+its count times its price, is counted and left out. The counts and totals of
+the lines that read are held to the order's items and total, and where
+either parts, or the order's own does not read, the panel gives both, since
+a line may be missing. Every order read comes to its items; two of the six
+come to less than its total ($117.52 of $118.70, $674.44 of $681.18), with
+nothing on the page to say why. The file is `mvp-order-<id>.csv`.
 
 Measured through mtgban-website's `internal/docparse` against the
 2026-12-03 datastore, the account's 36 sealed lines, from 23 orders, read
