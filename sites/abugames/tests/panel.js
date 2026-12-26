@@ -48,8 +48,10 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 // cells; count is what the list says it holds, or count(page); per how
 // many a page. A press
 // draws its page after delay ms, or never where stuck; after leave presses
-// the app goes to its error page instead.
-export function mount({ kind = "orders", path = PATHS[kind], rows = listed(kind), count = rows.length, per = 15, start = 1, delay = 300, stuck = false, leave = Infinity, header = COLUMNS[kind], drawn = true } = {}) {
+// the app goes to its error page instead. A press or, where blank is
+// "start", the page in front first shows its pager over the blank rows of
+// part(n), and its orders blankFor ms later.
+export function mount({ kind = "orders", path = PATHS[kind], rows = listed(kind), count = rows.length, per = 15, start = 1, delay = 300, stuck = false, leave = Infinity, header = COLUMNS[kind], drawn = true, blank = false, part = () => 0, blankFor = 300 } = {}) {
   const window = new Window({ url: SITE + path });
   const time = clock(window);
   const doc = window.document;
@@ -73,8 +75,8 @@ export function mount({ kind = "orders", path = PATHS[kind], rows = listed(kind)
     return bar;
   }
 
-  function draw(n) {
-    const on = rows.slice((n - 1) * per, n * per);
+  function draw(n, held) {
+    const on = rows.slice((n - 1) * per, n * per).slice(0, held);
     app.innerHTML =
       '<section><h5 class="orderAmount">' + (typeof count === "function" ? count(n) : count) + " orders</h5><div class=\"top\"></div>" +
       on.map((cells) => '<div class="panel panel-default"><table class="table borderless"><thead><tr>' + header.map((h) => "<td>" + esc(h) + "</td>").join("") +
@@ -93,11 +95,20 @@ export function mount({ kind = "orders", path = PATHS[kind], rows = listed(kind)
         app.innerHTML = "<p>We are experiencing technical errors, please be patient and come back later.</p>";
         return;
       }
-      draw(n);
+      show(n, blank);
     }, delay);
   }
 
-  if (drawn && /\/list\/?$/.test(path)) draw(start);
+  function show(n, slowly) {
+    if (slowly) {
+      draw(n, part(n));
+      window.setTimeout(() => draw(n), blankFor);
+    } else {
+      draw(n);
+    }
+  }
+
+  if (drawn && /\/list\/?$/.test(path)) show(start, blank === "start");
   const asked = [];
   window.fetch = (url) => {
     asked.push(String(url));

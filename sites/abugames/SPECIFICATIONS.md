@@ -63,9 +63,11 @@ back to 2018. The files are `abu-orders-<range>.csv` and
 The walk starts from the first page, pressing the pager's `1` where another
 is in front, and reads each page as drawn. It stops at the first order older
 than the range; otherwise it presses `NEXT`, `PACE` after the last press,
-and waits for the next page to be drawn, for at most `DRAW_WAIT`. Every page
-must give the same count, its number in the pager, orders newest first and
-none seen before; a walk that finds no `NEXT` must have read the count.
+and waits for the next page to be drawn, for at most `DRAW_WAIT`. A page is
+drawn once it holds all its orders: as many as the first page, or on the last
+what the count leaves, since the app may move its pager before the orders
+come. Every page must be that full, and give the same count, its number in
+the pager, orders newest first and none seen before; a walk that finds no `NEXT` must have read the count.
 Otherwise nothing is saved. An order whose number, date, status, total, or
 points or payment type does not read is left out and counted. The app
 leaving the list, to its error page or anywhere else, stops the walk, and

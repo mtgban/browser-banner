@@ -131,9 +131,9 @@ describe("the walk", () => {
   });
 
   test("a list short of its count fails, and saves nothing", async () => {
-    const it = await save("all", { count: 30 });
+    const it = await save("all", { per: 12, count: 36 });
     expect(it.failed()).toBe(true);
-    expect(it.tip()).toBe("ABU's list holds 30 orders, and 24 could be found; nothing saved");
+    expect(it.tip()).toBe("ABU's list holds 36 orders, and 24 could be found; nothing saved");
     expect(it.saved).toEqual([]);
   });
 
@@ -151,6 +151,45 @@ describe("the walk", () => {
     await it.done();
     expect(it.failed()).toBe(true);
     expect(it.tip()).toBe(it.ABUB.SLOW);
+    expect(it.saved).toEqual([]);
+  });
+
+  // 45 orders, the first 35 of them this year's.
+  const long = () => Array.from({ length: 45 }, (_, i) => [String(9200045 - i), i < 35 ? "2026-06-01 10:00:00" : "2025-06-01 10:00:00", "SHIPPED", "$1.00", "", "0"]);
+
+  test("a page whose orders are not drawn yet is waited for", async () => {
+    const it = await save("2026", { rows: long(), blank: true });
+    expect(it.tip()).toBe("Saved abu-orders-2026.csv: 35 orders");
+  });
+
+  test("a page drawn in part is waited for", async () => {
+    const it = await save("2026", { rows: long(), blank: true, part: () => 4 });
+    expect(it.tip()).toBe("Saved abu-orders-2026.csv: 35 orders");
+  });
+
+  test("a first page not drawn yet is waited for", async () => {
+    const it = await save("2026", { rows: long(), blank: "start" });
+    expect(it.tip()).toBe("Saved abu-orders-2026.csv: 35 orders");
+  });
+
+  test("a page that stays short of its orders fails, and saves nothing", async () => {
+    const it = mount({ rows: long(), blank: true, part: () => 4, blankFor: 60000 });
+    it.ABUB.DRAW_WAIT = 2000;
+    it.choose("2026");
+    it.download();
+    await it.done();
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toBe("ABU's list holds 45 orders, and 19 could be found; nothing saved");
+    expect(it.saved).toEqual([]);
+  });
+
+  test("a last page short of what is left fails, though the range ends on it", async () => {
+    const it = mount({ rows: long().slice(0, 38), count: 45 });
+    it.ABUB.DRAW_WAIT = 2000;
+    it.choose("2026");
+    it.download();
+    await it.done();
+    expect(it.failed()).toBe(true);
     expect(it.saved).toEqual([]);
   });
 

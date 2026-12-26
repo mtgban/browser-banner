@@ -53,13 +53,34 @@ globalThis.ABUB = globalThis.ABUB || {};
       return null;
     }
 
-    // press presses the app's button to page n and waits for it drawn.
-    function press(button, n, from, alive) {
-      button.click();
-      return ABUB.until(function () {
+    // full says whether page n of a list of count holds the orders it must:
+    // per of them, or what is left on the last. Until page 1 has said what
+    // per is, null, a page with a next one is full with any order on it.
+    function full(l, n, per, count) {
+      if (per === null) {
+        return l.next ? l.rows.length > 0 : l.rows.length === count;
+      }
+      return l.rows.length === Math.min(per, count - (n - 1) * per);
+    }
+
+    // settle waits for page n to be drawn full, its orders not those of
+    // from. The app can move its pager, or blank the list, before the orders
+    // come. A page still short when the wait is up is left for step to
+    // refuse, as is one whose list has another count.
+    function settle(n, per, count, from, alive) {
+      function there() {
         var l = look();
-        return !!l && l.page === n && drawn(l) !== from;
-      }, ABUB.DRAW_WAIT, ABUB.SLOW, alive, k.path);
+        return l && l.page === n && l.rows.length && drawn(l) !== from ? l : null;
+      }
+      return ABUB.until(function () {
+        var l = there();
+        return !!l && (l.count !== count || full(l, n, per, count));
+      }, ABUB.DRAW_WAIT, ABUB.SLOW, alive, k.path).catch(function (err) {
+        if (err.message === ABUB.SLOW && there()) {
+          return true;
+        }
+        throw err;
+      });
     }
 
     // walk reads the list from its first page, newest first, and answers
@@ -74,10 +95,17 @@ globalThis.ABUB = globalThis.ABUB || {};
       var unreadable = 0;
       var last = null;
 
+      function short(found) {
+        return "ABU's list holds " + plural(count, w.one, w.many) + ", and " + found + " could be found; nothing saved";
+      }
+
       function step(n) {
         var l = ABUB.listIn(document, kind);
         if (l.page !== n || l.count !== count) {
           throw new Error(ABUB.MOVED);
+        }
+        if (!full(l, n, per, count)) {
+          throw new Error(short(read + l.rows.length));
         }
         per = per || l.rows.length || 1;
         panel.word("page " + n + "/" + Math.max(n, Math.ceil(count / per)));
@@ -105,7 +133,7 @@ globalThis.ABUB = globalThis.ABUB || {};
         }
         if (!l.next || read >= count) {
           if (read !== count) {
-            throw new Error("ABU's list holds " + plural(count, w.one, w.many) + ", and " + read + " could be found; nothing saved");
+            throw new Error(short(read));
           }
           return { rows: rows, unreadable: unreadable };
         }
@@ -122,21 +150,24 @@ globalThis.ABUB = globalThis.ABUB || {};
             if (!next) {
               throw new Error(ABUB.MOVED);
             }
-            return press(next, n + 1, from, alive);
+            next.click();
+            return settle(n + 1, per, count, from, alive);
           })
           .then(function (ok) {
             return ok ? step(n + 1) : null;
           });
       }
 
-      if (start.page === 1) {
-        return step(1);
+      var from = null;
+      if (start.page !== null && start.page !== 1) {
+        var one = pager("1");
+        if (!one) {
+          throw new Error(ABUB.MOVED);
+        }
+        from = drawn(start);
+        one.click();
       }
-      var one = pager("1");
-      if (!one) {
-        throw new Error(ABUB.MOVED);
-      }
-      return press(one, 1, drawn(start), alive).then(function (ok) {
+      return settle(1, per, count, from, alive).then(function (ok) {
         return ok ? step(1) : null;
       });
     }
