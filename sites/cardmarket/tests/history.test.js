@@ -28,9 +28,9 @@ function dmy(d) {
 }
 
 // page is page n of the list, its orders numbered n*100+k and dated AGES,
-// with a next link while there is a next page.
-function page(n, pages = AGES.length) {
-  let html = text("purchases.html");
+// with a next link while there is a next page and the count of all of them.
+function page(n, { pages = AGES.length, total = pages * 5 } = {}) {
+  let html = text("purchases.html").replace('"total-count">10<', '"total-count">' + total + "<");
   for (let k = 0; k < 5; k++) {
     html = html.split(String(2000001 + k)).join(String(n * 100 + k));
   }
@@ -40,10 +40,14 @@ function page(n, pages = AGES.length) {
   return html.replace(/href="[^"]*site=2"( role="button" aria-label="Next page")/, next ? 'href="' + next + '"$1' : "$1");
 }
 
-function mount({ url = LIST, fetchPage } = {}) {
+const answer = (html) =>
+  Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, text: () => Promise.resolve(html) });
+const numbered = (href) => Number(/site=(\d+)/.exec(href)[1]);
+
+function mount({ url = LIST, first = page(1), fetchPage } = {}) {
   const window = new Window({ url });
   const time = clock(window);
-  window.document.body.innerHTML = page(1);
+  window.document.body.innerHTML = first;
   const asked = [];
   window.fetch = (href) => {
     asked.push(String(href));
@@ -185,22 +189,90 @@ describe("the purchase list's panel", () => {
     expect(it.tip()).toBe("Saved cm-purchases-arrived-all.csv: 15 orders. Read 3 pages");
   });
 
-  test("writes an order once when a new one pushes it onto the next page", async () => {
-    // Page 2 opens with page 1's last order, as it does when an order
-    // arrives between the two fetches.
-    const ok = (html) => Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, text: () => Promise.resolve(html) });
-    const it = mount({
-      fetchPage: (href) => {
-        const n = Number(/site=(\d+)/.exec(href)[1]);
-        return ok(n === 2 ? page(2).replace(/\/Orders\/200\b/g, "/Orders/104").replace(/>200</g, ">104<") : page(n));
-      },
-    });
-    it.choose("all");
+  // refused walks every year over what fetchPage answers, and expects the
+  // reason with nothing saved.
+  async function refused(options, reason, range = "all") {
+    const it = mount(options);
+    it.choose(range);
     it.go();
     await it.settle(120);
-    const ids = (await it.file()).text.trimEnd().split("\r\n").slice(1).map((l) => l.split(",")[0]);
-    expect(ids.filter((id) => id === "104").length).toBe(1);
-    expect(ids.length).toBe(14);
+    expect(it.busy()).toBe(false);
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toBe(reason);
+    expect(it.saved).toEqual([]);
+  }
+
+  const NONE = String(dated(1200).getFullYear() - 2);
+
+  test("a page without its orders is refused", async () => {
+    const fetchPage = (href) => answer(numbered(href) === 2 ? "<html><body>Sign in</body></html>" : page(3));
+    await refused({ fetchPage }, "Nothing saved: page 2 came back without its orders");
+  });
+
+  test("a page without its orders is not an empty range", async () => {
+    const fetchPage = () => answer("<html><body>Sign in</body></html>");
+    await refused({ fetchPage }, "Nothing saved: page 2 came back without its orders", NONE);
+  });
+
+  test("a count that changes between pages is refused", async () => {
+    const fetchPage = (href) => answer(page(numbered(href), { total: 14 }));
+    await refused({ fetchPage }, "Nothing saved: the list changed; reload the page and try again");
+  });
+
+  test("a count that changes is refused where an older order ends the range too", async () => {
+    // Page 2 holds the first order older than 120 days.
+    const fetchPage = (href) => answer(page(numbered(href), { total: 16 }));
+    await refused({ fetchPage }, "Nothing saved: the list changed; reload the page and try again", "days:120");
+  });
+
+  test("a list that ends short of its count is refused", async () => {
+    // Page 2 opens with page 1's last order: one arrived and another left,
+    // so the count stands and one order was never seen.
+    const fetchPage = (href) => {
+      const n = numbered(href);
+      return answer(n === 2 ? page(2).replace(/\/Orders\/200\b/g, "/Orders/104").replace(/>200</g, ">104<") : page(n));
+    };
+    await refused({ fetchPage }, "Nothing saved: read 14 of 15 orders");
+    await refused({ fetchPage }, "Nothing saved: read 14 of 15 orders", NONE);
+  });
+
+  test("a list Cardmarket stops short of its end is refused", async () => {
+    const total = "15+";
+    const fetchPage = (href) => answer(page(numbered(href), { total }));
+    await refused({ first: page(1, { total }), fetchPage }, "Nothing saved: Cardmarket lists only the first 15+ orders");
+  });
+
+  test("but a range that ends before that is whole", async () => {
+    const it = mount({ first: page(1, { total: "15+" }) });
+    it.choose("days:30");
+    it.go();
+    await it.settle();
+    expect(it.failed()).toBe(false);
+    expect(it.saved.length).toBe(1);
+  });
+
+  test("several pages that print no count are refused", async () => {
+    const total = "";
+    const fetchPage = (href) => answer(page(numbered(href), { total }));
+    await refused({ first: page(1, { total }), fetchPage }, "Nothing saved: read 15 of an unknown number of orders");
+  });
+
+  test("one page that prints no count is written", async () => {
+    const it = mount({ first: page(1, { pages: 1, total: "" }) });
+    it.choose("all");
+    it.go();
+    await it.settle();
+    expect((await it.file()).text.trimEnd().split("\r\n").length).toBe(6);
+  });
+
+  test("an order drawn twice on a page is written once", async () => {
+    const it = mount({ first: page(1, { pages: 1 }) });
+    const row = it.window.document.querySelector("#StatusTable .table-body > [data-url]");
+    row.parentNode.appendChild(row.cloneNode(true));
+    it.choose("all");
+    it.go();
+    await it.settle();
+    expect((await it.file()).text.trimEnd().split("\r\n").length).toBe(6);
   });
 
   test("writes the NotArrived tab's status as Cardmarket's button says it", async () => {
@@ -282,9 +354,8 @@ describe("the purchase list's panel", () => {
   });
 
   test("a list with no order it can read fails, and does not say it has none", async () => {
-    const it = mount();
+    const it = mount({ first: page(1, { pages: 1 }) });
     for (const cell of it.window.document.querySelectorAll("#StatusTable .table-body .col-price")) cell.textContent = "a lot";
-    it.window.document.querySelector('[aria-label="Next page"]').removeAttribute("href");
     it.go();
     await it.settle();
     expect(it.heading()).toMatch(/^CM BANner - 5 unreadable/);

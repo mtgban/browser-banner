@@ -957,10 +957,19 @@ Quantity, Amount with a decimal point, and Currency. The amount is not
 converted: today's rate is not the one the order was paid at. A seller's
 name that opens with `=`, `+`, `-`, `@`, a tab or a CR is written with a
 leading `'`, so a spreadsheet does not run it as a formula; a seller names
-their own account. An order is written once: one that arrives during the
-walk pushes the rest down, and the order it pushes onto the next page is
-read again. A row that cannot be read whole is left out and counted. When
-no order could be read at all, the panel fails and says how many, rather
+their own account. A row that cannot be read whole is left out and counted.
+
+**The list's own count is what says it was read whole.** Every page must hold
+`#StatusTable` and print the count the first one did, including when an older
+order ends the walk; an order that arrives or leaves meanwhile moves the rest,
+so one could be missed. A walk that reaches the end of the list must have
+seen, each once, as many orders as the count, unreadable ones included, and a
+count with a plus is Cardmarket stopping short (section 6.2). Anything else
+saves nothing and says why, also where the range came out empty. Whether a
+list of one page prints a count has not been seen; one that prints none is
+taken as it is.
+
+When no order could be read at all, the panel fails and says how many, rather
 than that there are none. A refused page saves nothing and says why, and
 Escape stops the walk with nothing saved. The file is
 `cm-purchases-<tab>-<range>.csv`, named as the other stores' are.

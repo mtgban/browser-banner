@@ -711,7 +711,7 @@
     "file": "src/historypage.js",
     "find": "if (seen[o.id]) {",
     "replace": "if (false) {",
-    "expectFailing": "writes an order once when a new one pushes it onto the next page"
+    "expectFailing": "an order drawn twice on a page is written once"
   },
   {
     "guard": "NotArrived is written as its button says it",
@@ -852,5 +852,40 @@
     "find": "if (tableState() !== table) {",
     "replace": "if (false) {",
     "expectFailing": "a read is dropped when the table changes while it runs"
+  },
+  {
+    "guard": "a history page without its table is refused",
+    "file": "src/historypage.js",
+    "find": "if (!doc.querySelector(\"#StatusTable\")) {",
+    "replace": "if (false) {",
+    "expectFailing": "a page without its orders is refused"
+  },
+  {
+    "guard": "a history whose count moves is refused",
+    "file": "src/historypage.js",
+    "find": "} else if (count !== said) {",
+    "replace": "} else if (false) {",
+    "expectFailing": "a count that changes is refused where an older order ends the range too"
+  },
+  {
+    "guard": "a history short of its count is refused",
+    "file": "src/historypage.js",
+    "find": "said ? read !== MKM.totalCount(doc) : pages > 1",
+    "replace": "said ? false : pages > 1",
+    "expectFailing": "a list that ends short of its count is refused"
+  },
+  {
+    "guard": "several history pages without a count are refused",
+    "file": "src/historypage.js",
+    "find": "said ? read !== MKM.totalCount(doc) : pages > 1",
+    "replace": "said ? read !== MKM.totalCount(doc) : false",
+    "expectFailing": "several pages that print no count are refused"
+  },
+  {
+    "guard": "a capped history is refused",
+    "file": "src/historypage.js",
+    "find": "if (MKM.capped(doc)) {",
+    "replace": "if (false) {",
+    "expectFailing": "a list Cardmarket stops short of its end is refused"
   }
 ]
