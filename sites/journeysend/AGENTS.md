@@ -72,7 +72,8 @@ tests/           bun + happy-dom, no browser
   order to another the app shows the old lines under the new heading.
 - **An order is read whole or not at all.** The lines must come to the
   subtotal's items and amount, so a list the app has not finished drawing is
-  refused rather than sent short.
+  refused rather than sent short. Where a line does not read, the panel says
+  what the others come to.
 - **Measure a rule change against mtgban's upload.** Run every line of the
   saved orders through `internal/docparse` in mtgban-website, before and
   after, and look at every card that moved.

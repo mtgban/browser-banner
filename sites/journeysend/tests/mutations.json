@@ -79,7 +79,7 @@
   {
     "guard": "the lines must come to the subtotal",
     "file": "src/read.js",
-    "find": "if (!unreadable && sum !== subtotal) {",
+    "find": "if (unreadable ? sum > subtotal : sum !== subtotal) {",
     "replace": "if (false) {",
     "expectFailing": "is refused where the lines do not come to the subtotal"
   },
@@ -446,5 +446,33 @@
     "find": "        if (!done || run !== token) {\n          return;\n        }",
     "replace": "",
     "expectFailing": "opens no tab if the lines do not load, or if Escape is pressed while they do"
+  },
+  {
+    "guard": "the lines that read are held to the subtotal beside one that does not",
+    "file": "src/read.js",
+    "find": "if (unreadable ? sum > subtotal : sum !== subtotal) {",
+    "replace": "if (!unreadable && sum !== subtotal) {",
+    "expectFailing": "holds the lines that read to the subtotal where one does not"
+  },
+  {
+    "guard": "lines that come to less than the subtotal are said",
+    "file": "src/read.js",
+    "find": "short: sum < subtotal ? {",
+    "replace": "short: false ? {",
+    "expectFailing": "holds the lines that read to the subtotal where one does not"
+  },
+  {
+    "guard": "the panel gives what the lines come to",
+    "file": "src/listpanel.js",
+    "find": "(r.short ? ",
+    "replace": "(false ? ",
+    "expectFailing": "say what the lines that read come to where one does not"
+  },
+  {
+    "guard": "the history holds the lines that read to the subtotal",
+    "file": "src/historypanel.js",
+    "find": "if (JEB.orderIn(document).short) {",
+    "replace": "if (JEB.orderIn(document) === null) {",
+    "expectFailing": "leaves an order's amounts empty where a line does not read and the others come to less"
   }
 ]

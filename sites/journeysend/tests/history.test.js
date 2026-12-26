@@ -197,6 +197,18 @@ describe("the history", () => {
     expect(it.tip()).toBe("Saved journeysend-orders-all.csv: 3 orders; no amounts for #100002 (its lines do not come to its subtotal)");
   });
 
+  test("leaves an order's amounts empty where a line does not read and the others come to less", async () => {
+    const off = (d) => {
+      recent[100001](d);
+      d.querySelector('[role="row"]').querySelectorAll('[role="cell"]')[2].textContent = "soon";
+    };
+    const it = mount({ path: "/orders", orders: { ...recent, 100001: off } });
+    it.choose("all");
+    it.download();
+    await it.done();
+    expect(it.tip()).toBe("Saved journeysend-orders-all.csv: 3 orders; no amounts for #100001 (its lines do not come to its subtotal)");
+  });
+
   test("is refused where the list is not newest first", async () => {
     const it = mount({
       path: "/orders",

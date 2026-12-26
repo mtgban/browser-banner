@@ -136,7 +136,9 @@ globalThis.JEB = globalThis.JEB || {};
             }
             var r = JEB.summary(document, today);
             try {
-              JEB.orderIn(document);
+              if (JEB.orderIn(document).short) {
+                throw new Error(JEB.UNEVEN);
+              }
             } catch (err) {
               r.cost = { why: err.message === JEB.UNEVEN ? "its lines do not come to its subtotal" : "its lines do not read" };
             }

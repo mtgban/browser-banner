@@ -80,7 +80,11 @@ come to the subtotal's items and amount, or nothing is read: a list not
 wholly drawn would pass for the order. Since the app counts the items from
 the lines drawn, the amount is the check that holds. A line whose count,
 title or amounts do not read is counted; the items are checked whenever
-every count reads, and the amount only when every line reads.
+every count reads. Beside such a line the others may come to less than the
+subtotal, and the panel then gives both amounts, but never to more. How the
+page prints a line that costs nothing was not seen: one reading `Free`, as
+Shipping does, is a line that does not read, and takes nothing from the
+amount.
 
 One line per Magic single, in the page's order: TCGplayer Product ID, Name,
 Set, Variant, Finish, Condition, Language, Quantity, Price, Title, headed so

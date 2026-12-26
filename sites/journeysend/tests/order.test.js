@@ -60,6 +60,17 @@ describe("an order's cards", () => {
     expect(JEB.orderLines(order, products).left).toEqual({ other: 1, unlisted: 0, unreadable: 1 });
   });
 
+  test("say what the lines that read come to where one does not", async () => {
+    const it = mount({
+      body: orderBody("100001", (d) => {
+        d.querySelector('[role="row"]').querySelectorAll('[role="cell"]')[2].textContent = "soon";
+      }),
+    });
+    it.csv();
+    await it.done();
+    expect(it.tip()).toBe("Saved journeysend-order-100001.csv; left out: 1 unreadable line; the lines that read come to $111.60 of the order's $234.00");
+  });
+
   test("leave out a line with no product link as one the store no longer lists, without looking it up", () => {
     const it = mount();
     const asked = [];
