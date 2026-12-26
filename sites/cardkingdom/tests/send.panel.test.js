@@ -28,7 +28,7 @@ describe("BAN on the carts", () => {
     expect(it.ban().disabled).toBe(false);
   });
 
-  test("is ready on load with a kept list", async () => {
+  test("BAN is ready on load with a kept list", async () => {
     const it = await mountCart({ kept: CKB.reducePrices(pricelist(), Date.now()) });
     expect(it.ban().disabled).toBe(false);
   });

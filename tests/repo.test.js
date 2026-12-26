@@ -1,3 +1,4 @@
+import { isTest, testsNamed } from "../scripts/mutate.mjs";
 import { test, expect, describe } from "bun:test";
 import { readFileSync, readdirSync, existsSync, statSync } from "fs";
 import { manifest } from "./manifest.js";
@@ -216,7 +217,8 @@ test("CI runs the guards of every site that has them, and no others", () => {
 });
 
 // bun run mutate refuses an entry whose text is no longer in its file once,
-// or whose test no file names, but only after a long run. These are the same
+// or whose test no file names, but only after a long run, and cannot tell
+// two tests of one name apart. These are the same
 // checks, made here, so a guarded line edited without its entry fails at once.
 test("every guard's entry still finds its text once, and names a test", () => {
   const wrong = sites
@@ -239,13 +241,24 @@ test("every guard's entry still finds its text once, and names a test", () => {
         if (found !== 1) {
           return [where + "found " + found + " times in " + m.file];
         }
-        if (!tests.some((text) => text.includes(m.expectFailing))) {
-          return [where + 'no test file names "' + m.expectFailing + '"'];
+        const named = testsNamed(tests, m.expectFailing).length;
+        if (named !== 1) {
+          return [where + named + ' tests are named "' + m.expectFailing + '"'];
         }
         return [];
       });
     });
   expect(wrong).toEqual([]);
+});
+
+test("an entry names one test: its own name, or part of no other's", () => {
+  const sources = ['test("runs", () => {}); test("runs twice", () => {});', 'test("stops here", () => {});'];
+  expect(testsNamed(sources, "runs")).toEqual(["runs"]);
+  expect(testsNamed(sources, "stops")).toEqual(["stops here"]);
+  expect(testsNamed(sources, "s").length).toBe(3);
+  expect(isTest("(fail) the walk > runs [1.20ms]", "runs")).toBe(true);
+  expect(isTest("(fail) the walk > runs twice [1.20ms]", "runs")).toBe(false);
+  expect(isTest("(fail) the walk > it runs", "runs")).toBe(false);
 });
 
 // A wait by the real clock ends early on a slow machine, and the check after
