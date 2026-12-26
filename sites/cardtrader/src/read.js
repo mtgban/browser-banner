@@ -38,16 +38,48 @@ globalThis.CTB = globalThis.CTB || {};
   // fetchPage reads one of CardTrader's pages with the session, parsed.
   CTB.fetchPage = net.fetchPage;
 
+  CTB.NO_ORDERS = "CardTrader did not answer with your orders; sign in and try again";
+
+  // json reads an answer's JSON, and fails with why where it is none, as a
+  // page is.
+  CTB.json = function (response, why) {
+    return response.json().catch(function (err) {
+      throw err && err.name === "SyntaxError" ? new Error(why) : err;
+    });
+  };
+
+  // fetchJSON reads one of the orders' own answers; a 401 that is no
+  // challenge is a visitor signed out.
   CTB.fetchJSON = function (url) {
     return fetch(url, {
       credentials: "same-origin",
       signal: net.deadline(),
       headers: { Accept: "application/json" },
     })
-      .then(net.check)
       .then(function (response) {
-        return response.json();
+        if (response.status === 401 && !net.challenged(response)) {
+          throw new Error(CTB.NO_ORDERS);
+        }
+        return CTB.json(net.check(response), CTB.NO_ORDERS);
       })
       .catch(net.timedOut);
+  };
+
+  // listIn is a tab's answer as { orders, count }, count what the Done tab
+  // holds in range; an answer of any other shape is refused.
+  CTB.listIn = function (got) {
+    var count = got && got.order_counts && got.order_counts.buyer_done;
+    if (!got || !Array.isArray(got.orders) || typeof count !== "number") {
+      throw new Error(CTB.NO_ORDERS);
+    }
+    return { orders: got.orders, count: count };
+  };
+
+  // orderIn is an order's answer, refused where it holds no items.
+  CTB.orderIn = function (got) {
+    if (!got || !Array.isArray(got.order_items)) {
+      throw new Error(CTB.NO_ORDERS);
+    }
+    return got;
   };
 })(globalThis.CTB, globalThis.BAN);

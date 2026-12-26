@@ -82,6 +82,14 @@ describe("an order's cards", () => {
     expect(it.tip()).toBe("Saved cardtrader-order-20261105test00.csv; left out: 2 lines of other games; no JPY prices, since its decimals are not known");
   });
 
+  test("are not read off an answer that holds no items", async () => {
+    const it = at({ order: () => ({ error: "Sign in" }) });
+    it.csv();
+    await it.done();
+    expect(it.saved.length).toBe(0);
+    expect(it.tip()).toBe("CardTrader did not answer with your orders; sign in and try again");
+  });
+
   test("leave out a removed line, and count it", () => {
     const { CTB } = at();
     const o = changed((o) => { o.order_items[0].deleted_at = "2026-11-06T10:00:00.000+01:00"; o.buyer_subtotal_cents -= 59; })();

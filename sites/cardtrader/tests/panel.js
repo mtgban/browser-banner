@@ -44,9 +44,10 @@ function source(name) {
 // localStorage holds at load, apiDelay how long the API takes to answer, and
 // apiStatus(expansion) what it answers with where the token is accepted;
 // products and expansions are what the API lists of the account's, and
-// listStatus(path) what it answers those with; cart is the cart page's
+// listStatus(path) what it answers those with; exported(expansion), when
+// given, is what the API answers for an expansion; cart is the cart page's
 // props, or a string for the page itself.
-export function mount({ cart = fixture("cart.json"), path = DONE, orders = fixture("list.json").orders, count, order, answer, perPage = 50, blockPopups, html, menu = MENU, docsMenu = "", token = TOKEN, ids = scryfallOf, tcg = tcgOf, stored = {}, apiDelay = 50, apiStatus = () => 200, products = fixture("inventory.json"), expansions = fixture("expansions.json"), listStatus = () => 200 } = {}) {
+export function mount({ cart = fixture("cart.json"), path = DONE, orders = fixture("list.json").orders, count, order, answer, perPage = 50, blockPopups, html, menu = MENU, docsMenu = "", token = TOKEN, ids = scryfallOf, tcg = tcgOf, stored = {}, apiDelay = 50, apiStatus = () => 200, products = fixture("inventory.json"), expansions = fixture("expansions.json"), listStatus = () => 200, exported } = {}) {
   const window = new Window({ url: SITE + path });
   const time = clock(window);
   const asked = [];
@@ -70,6 +71,7 @@ export function mount({ cart = fixture("cart.json"), path = DONE, orders = fixtu
       }
       const expansion = Number(u.searchParams.get("expansion_id"));
       if (apiStatus(expansion) !== 200) return later(() => json({}, apiStatus(expansion)));
+      if (exported) return later(() => json(exported(expansion)));
       const held = new Map();
       for (const b of fixture("order.json").order_items.map((i) => i.blueprint)) {
         if (b.expansion.id === expansion) held.set(b.id, b.name);

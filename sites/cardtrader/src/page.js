@@ -98,20 +98,23 @@
 
   // list reads the Done tab newest first from since, CardTrader's only
   // bound, keeping the orders of the year chosen; it ends at a short page
-  // and must then have read every order the tab counts.
+  // and must then have read every order the tab counts. It answers with
+  // { rows, undated }, undated the orders left out for want of a date.
   function list(c, since, get, token) {
     var rows = [];
     var seen = Object.create(null);
     var read = 0;
+    var undated = 0;
 
     function step(page) {
       panel.word("page " + page);
       return get(CTB.listURL(locale, page, since)).then(function (got) {
-        if (!got || run !== token) {
+        if (run !== token) {
           return null;
         }
-        var orders = got.orders || [];
-        var count = got.order_counts && got.order_counts.buyer_done;
+        var answer = CTB.listIn(got);
+        var orders = answer.orders;
+        var count = answer.count;
         orders.forEach(function (o) {
           if (seen[o.id]) {
             return;
@@ -119,6 +122,10 @@
           seen[o.id] = true;
           read++;
           var row = CTB.orderRow(o);
+          if (!row.date) {
+            undated++;
+            return;
+          }
           if (c.year === null || Number(row.date.slice(0, 4)) === c.year) {
             rows.push(row);
           }
@@ -129,7 +136,7 @@
         if (read !== count) {
           throw new Error(CTB.SHORT(read, count));
         }
-        return rows;
+        return { rows: rows, undated: undated };
       });
     }
 
@@ -161,11 +168,18 @@
     panel.clear();
     panel.busy(true);
     list(c, since, reader(token), token)
-      .then(function (rows) {
-        if (!rows) {
+      .then(function (found) {
+        if (!found) {
           return;
         }
+        var rows = found.rows;
+        var undated = plural(found.undated, "order", "orders") + " with no date that reads";
         stop();
+        if (!rows.length && found.undated) {
+          panel.word("");
+          panel.fail("Nothing saved: " + undated);
+          return;
+        }
         panel.mark("done");
         if (!rows.length) {
           panel.word("no orders");
@@ -175,7 +189,8 @@
         var name = BAN.rangeFile("cardtrader-orders", c, today);
         CTB.download(CTB.historyCSV(rows), name);
         panel.word(plural(rows.length, "order", "orders"));
-        panel.recap("Saved " + name + ": " + plural(rows.length, "order", "orders") + blank(rows));
+        panel.recap("Saved " + name + ": " + plural(rows.length, "order", "orders") +
+          (found.undated ? "; left out: " + undated : "") + blank(rows));
       })
       .catch(function (err) {
         if (run !== token) {
@@ -220,7 +235,8 @@
   // readShown fetches the order shown and reads its cards, with the ids
   // kept, refusing an order with none to act on.
   function readShown(id, what) {
-    return CTB.fetchJSON(CTB.orderURL(locale, id)).then(function (order) {
+    return CTB.fetchJSON(CTB.orderURL(locale, id)).then(function (got) {
+      var order = CTB.orderIn(got);
       if (order.state === "cancelled") {
         throw new Error(CTB.CANCELLED);
       }

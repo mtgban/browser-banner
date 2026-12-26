@@ -66,7 +66,10 @@ is read from the range's first day (none for every year), a page at a time,
 `PACE` apart, until a page of fewer than fifty or every order counted; it
 must then have read every order `order_counts.buyer_done` counts, or
 nothing is saved. A year keeps the orders created in it, the tab having
-sent the later ones too.
+sent the later ones too. An order whose `created_at` does not read is left out of
+any range and counted on the panel. An answer that is not JSON, or holds no
+orders or count, and a 401, say to sign in; what a signed-out visitor is
+answered with was not seen.
 
 One line per order, newest first: `Order` (its code), `Date`
 (`created_at`'s day), `Seller`, `State`, `Cards` (`size`), then `Subtotal`,
@@ -145,6 +148,8 @@ the one profile the account menu links to (section 7), on the API page or
 else on the page in front, and is used only where the page in front names
 the same one; where no page names an account it is read on each click that
 asks the API, and not kept. A token the API refuses is read again once.
+All the API is asked for are lists, and any other answer fails as a refused
+one does, so no blueprint is kept as having no id on its word.
 *Send to BAN* and *CSV* carry the ids kept and ask the API nothing; the
 panel counts the lines with none loaded and the lines CardTrader names no
 id for. Once an order is read with every id kept, by any of the three, the

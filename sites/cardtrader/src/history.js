@@ -45,11 +45,17 @@ globalThis.CTB = globalThis.CTB || {};
     return { subtotal: subtotal, shipping: shipping, fees: fees, total: total, currency: currency };
   };
 
-  // orderRow is a list order's line.
+  // day is an ISO time's own date, "2026-11-05", or "" for any other shape.
+  function day(time) {
+    var found = /^(\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01]))T/.exec(String(time));
+    return found ? found[1] : "";
+  }
+
+  // orderRow is a list order's line, its date "" where it does not read.
   CTB.orderRow = function (o) {
     return {
       code: o.code,
-      date: String(o.created_at || "").slice(0, 10),
+      date: day(o.created_at),
       seller: (o.other_user && o.other_user.username) || "",
       state: o.state,
       cards: o.size,

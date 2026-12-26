@@ -30,6 +30,7 @@ globalThis.CTB = globalThis.CTB || {};
   CTB.IDS_KEY = "banner-cardtrader-ids";
   CTB.NO_TOKEN = "CardTrader's API page shows no token";
   CTB.REFUSED = "CardTrader's API refused the token";
+  CTB.NOT_LIST = "CardTrader's API did not answer with a list";
 
   // LOAD and REFRESH are what the button that loads ids says: REFRESH once
   // every id the lines shown want is kept, a click then asking for all again.
@@ -102,7 +103,8 @@ globalThis.CTB = globalThis.CTB || {};
   };
 
   // fromAPI asks the API for url with token, waiting ms at most; a 401 is
-  // REFUSED, which the caller answers by reading the token again.
+  // REFUSED, which the caller answers by reading the token again. All that
+  // is asked of the API are lists, so any other answer fails.
   function fromAPI(url, token, ms) {
     return fetch(url, {
       signal: net.deadline(ms),
@@ -112,7 +114,13 @@ globalThis.CTB = globalThis.CTB || {};
         if (response.status === 401) {
           throw new Error(CTB.REFUSED);
         }
-        return net.check(response).json();
+        return CTB.json(net.check(response), CTB.NOT_LIST);
+      })
+      .then(function (list) {
+        if (!Array.isArray(list)) {
+          throw new Error(CTB.NOT_LIST);
+        }
+        return list;
       })
       .catch(net.timedOut);
   }
@@ -204,7 +212,7 @@ globalThis.CTB = globalThis.CTB || {};
 
     function store(expansion, blueprints) {
       var found = Object.create(null);
-      (Array.isArray(blueprints) ? blueprints : []).forEach(function (b) {
+      blueprints.forEach(function (b) {
         found[b.id] = idOf(b);
       });
       wanted[expansion].forEach(function (id) {
