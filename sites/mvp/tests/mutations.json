@@ -187,5 +187,12 @@
     "find": "if (r.miscounted) {",
     "replace": "if (false) {",
     "expectFailing": "says where a line is missing from the page, by the order's items and total"
+  },
+  {
+    "guard": "the brand is not taken off a set named Magic",
+    "file": "src/sealed.js",
+    "find": "(?!Origins\\b|201[0-5]\\b)",
+    "replace": "",
+    "expectFailing": "keeps Magic where it is part of the set's name"
   }
 ]
