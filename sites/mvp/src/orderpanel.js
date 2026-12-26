@@ -107,6 +107,7 @@ globalThis.MVPB = globalThis.MVPB || {};
     return {
       panel: panel,
       cancel: function () {
+        MVPB.cancelSend();
         if (waiting) {
           sent = null;
           waiting = false;

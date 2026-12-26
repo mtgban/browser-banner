@@ -450,6 +450,17 @@ describe("Send to BAN", () => {
     expect(p.done()).toBe(true);
   });
 
+  test("Escape while a send waits closes its tab and hands over nothing", () => {
+    const p = mount();
+    p.document.querySelector("button.ban-send").click();
+    p.escape();
+    expect(p.tabs[0].closed).toBe(true);
+    expect(p.word()).toBe("");
+    p.tabs[0].closed = false;
+    p.ready();
+    expect(p.tabs[0].posted).toEqual([]);
+  });
+
   test("a BAN tab closed before it listened is noticed on coming back", () => {
     const p = mount();
     p.document.querySelector("button.ban-send").click();

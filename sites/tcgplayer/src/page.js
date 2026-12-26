@@ -162,6 +162,13 @@ globalThis.TCGB = globalThis.TCGB || {};
     });
   }
 
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && TCGB.cancelSend() && !panel.working()) {
+      panel.word("");
+      panel.clear();
+    }
+  });
+
   function sendButton(order, after) {
     var cards = sendable(order);
     if (!cards.lines.length) {

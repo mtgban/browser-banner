@@ -65,11 +65,12 @@ globalThis.GNB = globalThis.GNB || {};
     }
 
     function save() {
-      if (run) {
+      if (run && !waiting) {
         return;
       }
       var token = {};
       run = token;
+      waiting = false;
       panel.clear();
       panel.busy(true);
       read(token)
@@ -101,6 +102,7 @@ globalThis.GNB = globalThis.GNB || {};
       }
       var token = {};
       run = token;
+      waiting = false;
       panel.clear();
       panel.busy(true);
       var r = null;
@@ -109,6 +111,7 @@ globalThis.GNB = globalThis.GNB || {};
           return null;
         }
         r = got;
+        waiting = true;
         panel.busy(false);
         panel.recap("Waiting for mtgban's upload page to take the " + o.what);
         return { csv: GNB.orderCSV(r.lines), rows: r.lines.length };
@@ -116,7 +119,6 @@ globalThis.GNB = globalThis.GNB || {};
         stopped(token, err);
         return null;
       });
-      waiting = true;
       GNB.handOff(rows, function (said) {
         if (run !== token) {
           return;
@@ -144,6 +146,7 @@ globalThis.GNB = globalThis.GNB || {};
     return {
       panel: panel,
       cancel: function () {
+        GNB.cancelSend();
         if (!run) {
           return;
         }

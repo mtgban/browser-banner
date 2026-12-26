@@ -88,7 +88,7 @@ describe("handing the rows over", () => {
     const handOff = coreHandOff();
     expect(handOff).toContain('window.addEventListener("message"');
     expect(handOff.indexOf('window.addEventListener("message"')).toBeLessThan(
-      handOff.indexOf("rows.then(")
+      handOff.indexOf("rows.then(take")
     );
   });
 });

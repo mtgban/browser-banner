@@ -188,6 +188,7 @@
     return {
       panel: panel,
       cancel: function () {
+        HAB.cancelSend();
         run = null;
         panel.busy(false);
         if (waiting) {

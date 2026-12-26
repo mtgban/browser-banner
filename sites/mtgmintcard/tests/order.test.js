@@ -227,11 +227,12 @@ describe("Send to BAN", () => {
     expect(it.tip()).toBe("Sent 34 cards to BAN");
   });
 
-  test("closes the tab it opened when there is nothing to send", async () => {
+  test("opens no tab when there is nothing to send", async () => {
     const it = at(ORDER, "order-cancelled.html");
     it.send();
     await it.settle();
-    expect(it.tabs[0].closed).toBe(true);
+    expect(it.tabs.length).toBe(0);
+    expect(it.failed()).toBe(true);
     expect(it.tip()).toBe("This purchase was cancelled; it has no cards to send");
   });
 
@@ -240,6 +241,18 @@ describe("Send to BAN", () => {
     it.send();
     await it.settle();
     expect(it.tip()).toBe(it.MMCB.BLOCKED);
+  });
+
+  test("Escape while a send waits closes its tab and hands over nothing", async () => {
+    const it = at(SALE, "sale-graded.html");
+    it.send();
+    await it.settle(30);
+    it.escape();
+    expect(it.tabs[0].closed).toBe(true);
+    it.tabs[0].closed = false;
+    it.ready();
+    await it.settle(30);
+    expect(it.tabs[0].posted).toEqual([]);
   });
 
   test("Escape stops waiting for the page", async () => {

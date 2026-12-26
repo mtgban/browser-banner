@@ -101,7 +101,8 @@ heading, one row of controls, and a tooltip the panel draws itself.
   a line, since it sits under the cursor.
 - **While work runs** a spinner turns in the heading, every control in the row
   is disabled, and the page asks before it is left. Escape stops a read, and a
-  stopped read writes nothing.
+  stopped read writes nothing. While a send waits for its tab, Escape closes
+  the tab and hands over nothing.
 - **It styles itself completely**, since the store's own styles reach it.
 
 ## 5. Histories, ranges and files
@@ -164,7 +165,9 @@ Each game has its own deployment (`core/handoff.js`, `HOSTS`); Magic's is
 lists show no cards, sends nothing; the other eleven send Magic alone.
 
 **By message**, every store but ManaPool. The click opens the tab, with
-nothing asynchronous in front of it. The page says it is listening, and the
+nothing asynchronous in front of it; Journey's End Games, whose orders show
+their lines a few at a time, loads them first and asks for a second press
+where that outlasts what the browser lets one click open. The page says it is listening, and the
 rows go to it:
 
 ```

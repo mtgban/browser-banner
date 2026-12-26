@@ -161,9 +161,10 @@
 
     return {
       panel: panel,
-      // cancel stops hearing the send, and clears the panel only while it
-      // still says it is waiting: a CSV saved since keeps what it said.
+      // cancel withdraws the send, and clears the panel only while it still
+      // says it is waiting: a CSV saved since keeps what it said.
       cancel: function () {
+        SCGB.cancelSend();
         run = null;
         if (waiting) {
           waiting = false;

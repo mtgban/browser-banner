@@ -19,6 +19,8 @@ globalThis.BAN = globalThis.BAN || {};
   var READY = "mtgban-handoff-ready";
   var ROWS = "mtgban-handoff-rows";
 
+  var NO_GAME = "BAN does not take this game";
+
   // Each game is served by its own deployment. Magic is the default one and
   // answers at the bare domain: magic.mtgban.com redirects there, which
   // changes the origin on the way, so it is named as it ends up.
@@ -69,9 +71,9 @@ globalThis.BAN = globalThis.BAN || {};
     var words = options.words;
 
     // The handoff still waiting to hear from its tab: {listener, onFocus,
-    // opened, finish}. The page it opens has no deadline, so one at a time is
-    // what keeps a tab that never answers from leaving its listener behind
-    // for the life of the page.
+    // opened, finish, drop}. The page it opens has no deadline, so one at a
+    // time is what keeps a tab that never answers from leaving its listener
+    // behind for the life of the page.
     var awaiting = null;
 
     function handoffURL(game) {
@@ -90,14 +92,14 @@ globalThis.BAN = globalThis.BAN || {};
 
     // handOff opens the game's handoff page and gives it the rows, {csv,
     // rows}, once the page says it is listening and the rows are in hand.
-    // It must be called from a click with nothing asynchronous in front of
-    // it: window.open needs the click. The rows may already be in hand or
+    // It must be called from a click, or within the few seconds a browser
+    // lets one open a tab: window.open needs the click. The rows may already be in hand or
     // be a promise of them, so a read can run after the click; a promise of
     // null is nothing to send after all, and the tab is closed.
     //
     // done(said) is called once: "" when the rows have gone, null when
     // there was nothing to send, one of the store's words, or what a read
-    // that failed said.
+    // that failed said. A send that cancel withdraws never calls it.
     function handOff(game, rows, done) {
       if (awaiting) {
         var replaced = awaiting;
@@ -106,9 +108,14 @@ globalThis.BAN = globalThis.BAN || {};
         }
         replaced.finish(words.replaced);
       }
-      var opened = window.open(handoffURL(game), "_blank");
+      var url = handoffURL(game);
+      var opened = url ? window.open(url, "_blank") : null;
       if (!opened) {
-        done(words.blocked);
+        // The read behind the rows may still fail, with nobody to hear it.
+        if (rows && typeof rows.then === "function") {
+          rows.then(null, function () {});
+        }
+        done(url ? words.blocked : NO_GAME);
         return;
       }
 
@@ -191,7 +198,11 @@ globalThis.BAN = globalThis.BAN || {};
         give();
       }
 
-      mine = { listener: onMessage, onFocus: onFocus, opened: opened, finish: finish };
+      function drop() {
+        finished = true;
+      }
+
+      mine = { listener: onMessage, onFocus: onFocus, opened: opened, finish: finish, drop: drop };
       awaiting = mine;
       window.addEventListener("message", onMessage);
       window.addEventListener("focus", onFocus);
@@ -203,6 +214,21 @@ globalThis.BAN = globalThis.BAN || {};
       } else {
         take(rows);
       }
+    }
+
+    // cancel withdraws the send still waiting: its tab closes and its rows
+    // go nowhere, even if a read of them is still to finish. It answers
+    // whether there was one.
+    function cancel() {
+      if (!awaiting) {
+        return false;
+      }
+      var was = stopWaiting();
+      was.drop();
+      if (!was.opened.closed) {
+        was.opened.close();
+      }
+      return true;
     }
 
     // linkURL is the game's handoff page with the rows in its fragment, for a
@@ -220,6 +246,6 @@ globalThis.BAN = globalThis.BAN || {};
       return page + "#" + ROWS + "=" + encodeURIComponent(JSON.stringify(list));
     }
 
-    return { handOff: handOff, handoffURL: handoffURL, linkURL: linkURL };
+    return { handOff: handOff, cancel: cancel, handoffURL: handoffURL, linkURL: linkURL };
   };
 })(globalThis.BAN);

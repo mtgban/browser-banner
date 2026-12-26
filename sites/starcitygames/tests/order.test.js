@@ -237,6 +237,19 @@ describe("an order's panel", () => {
     it.escape();
     expect(it.tip()).toBe("Send this order's cards to BAN, or save them as CSV");
   });
+
+  test("Escape while a send waits closes its tab and hands over nothing", async () => {
+    const it = open();
+    it.send();
+    await it.settle(30);
+    it.escape();
+    expect(it.tabs[0].closed).toBe(true);
+    it.tabs[0].closed = false;
+    it.ready();
+    await it.settle(30);
+    expect(it.tabs[0].posted).toEqual([]);
+  });
+
   test("Escape after a CSV saved during a wait keeps what the save said", async () => {
     const it = open();
     it.send();

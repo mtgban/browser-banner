@@ -192,6 +192,8 @@
     var panel = SCGB.panel();
     var run = null;
     var waiting = false;
+    // Whether the send that waits has its cards, and so wants only its tab.
+    var held = false;
 
     // read answers with the request's lines, or null having said why there
     // is nothing to act on. A read that fails rejects.
@@ -210,12 +212,16 @@
       });
     }
 
+    // save answers while a send waits for its tab too: that tab has no
+    // deadline, and the send goes on without the panel.
     function save() {
-      if (run) {
+      if (run && !held) {
         return;
       }
       var token = {};
       run = token;
+      waiting = false;
+      held = false;
       panel.clear();
       panel.word("reading");
       panel.busy(true);
@@ -252,12 +258,16 @@
       var token = {};
       run = token;
       waiting = true;
+      held = false;
       panel.clear();
       panel.word("");
       panel.recap("Waiting for mtgban's upload page to take the request");
       var got = null;
       var rows = read("send", token).then(function (r) {
         got = r;
+        if (run === token) {
+          held = !!r;
+        }
         return r ? { csv: SCGB.orderCSV(r.lines), rows: r.lines.length } : null;
       });
       SCGB.handOff(rows, function (said) {
@@ -266,6 +276,7 @@
         }
         run = null;
         waiting = false;
+        held = false;
         if (said === SCGB.REPLACED || said === null) {
           return;
         }
@@ -286,6 +297,8 @@
     return {
       panel: panel,
       cancel: function () {
+        SCGB.cancelSend();
+        held = false;
         if (run && !waiting) {
           run = null;
           panel.busy(false);

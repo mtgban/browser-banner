@@ -21,4 +21,8 @@ globalThis.MMCB = globalThis.MMCB || {};
   MMCB.handOff = function (rows, done) {
     sender.handOff("magic", rows, done);
   };
+
+  // cancelSend withdraws a send still waiting for its tab, and says whether
+  // there was one.
+  MMCB.cancelSend = sender.cancel;
 })(globalThis.MMCB, globalThis.BAN);

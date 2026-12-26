@@ -1,5 +1,12 @@
 [
   {
+    "guard": "Escape withdraws a waiting send",
+    "file": "src/page.js",
+    "find": "TCGB.cancelSend() && ",
+    "replace": "",
+    "expectFailing": "Escape while a send waits closes its tab and hands over nothing"
+  },
+  {
     "guard": "a price with three decimals is refused",
     "file": "../../core/money.js",
     "find": "\\.(\\d{2})$/;",

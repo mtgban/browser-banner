@@ -742,7 +742,8 @@
       if (event.key !== "Escape") {
         return;
       }
-      if (!state.busy && !state.armed) {
+      var sending = MKM.cancelSend();
+      if (!state.busy && !state.armed && !sending) {
         return;
       }
       stopReading();

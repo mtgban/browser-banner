@@ -143,6 +143,18 @@ describe("Send to BAN", () => {
     expect(it.tip()).toBe("No Magic cards to save; left out: 2 lines of other games");
   });
 
+  test("Escape while a send waits closes its tab and hands over nothing, on an order", async () => {
+    const it = at();
+    it.send();
+    await it.settle(100);
+    it.escape();
+    expect(it.tabs[0].closed).toBe(true);
+    it.tabs[0].closed = false;
+    it.ready();
+    await it.settle(100);
+    expect(it.tabs[0].posted).toEqual([]);
+  });
+
   test("says so when the pop-up is blocked", async () => {
     const it = at({ blockPopups: true });
     it.send();

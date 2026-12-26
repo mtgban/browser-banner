@@ -218,6 +218,7 @@ globalThis.CTB = globalThis.CTB || {};
 
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && run) {
+        CTB.cancelSend();
         waiting = false;
         stop();
         panel.word("");

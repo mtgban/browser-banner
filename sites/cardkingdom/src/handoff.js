@@ -27,4 +27,8 @@ globalThis.CKB = globalThis.CKB || {};
   CKB.handOff = function (game, csv, rows, done) {
     sender.handOff(game, { csv: csv, rows: rows }, done);
   };
+
+  // cancelSend withdraws a send still waiting for its tab, and says whether
+  // there was one.
+  CKB.cancelSend = sender.cancel;
 })(globalThis.CKB, globalThis.BAN);

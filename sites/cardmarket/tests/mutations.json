@@ -1,5 +1,19 @@
 [
   {
+    "guard": "Escape withdraws a waiting send",
+    "file": "src/content.js",
+    "find": "MKM.cancelSend();",
+    "replace": "false;",
+    "expectFailing": "Escape while a send waits closes its tab and hands over nothing"
+  },
+  {
+    "guard": "Escape withdraws an order's waiting send",
+    "file": "src/orderpage.js",
+    "find": "MKM.cancelSend()",
+    "replace": "false",
+    "expectFailing": "Escape while an order's send waits closes its tab and hands over nothing"
+  },
+  {
     "guard": "a currency quoted at zero converts nothing",
     "file": "src/rates.js",
     "find": "if (typeof rate === \"number\" && rate > 0) {",
@@ -366,8 +380,8 @@
   {
     "guard": "a blocked pop-up is said",
     "file": "../../core/handoff.js",
-    "find": "      if (!opened) {\n        done(words.blocked);",
-    "replace": "      if (false) {\n        done(words.blocked);",
+    "find": "done(url ? words.blocked : NO_GAME);",
+    "replace": "",
     "expectFailing": "a blocked pop-up is a cross, with the rows still in hand"
   },
   {
@@ -394,7 +408,7 @@
   {
     "guard": "Escape does nothing with nothing to stop",
     "file": "src/content.js",
-    "find": "if (!state.busy && !state.armed) {",
+    "find": "if (!state.busy && !state.armed && !sending) {",
     "replace": "if (false) {",
     "expectFailing": "it is inert when there is nothing of ours to stop"
   },

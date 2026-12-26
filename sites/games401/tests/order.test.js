@@ -175,6 +175,27 @@ describe("an order's Send to BAN", () => {
     expect([p.tabs[0].closed, p.failed(), recap(p)]).toEqual([true, true, p.G4B.SHORT]);
   });
 
+  test("Escape while a send waits closes its tab and hands over nothing", async () => {
+    const it = mount();
+    it.orderSend();
+    await it.settle(500);
+    it.escape();
+    expect(it.tabs[0].closed).toBe(true);
+    it.tabs[0].closed = false;
+    it.ready();
+    await it.settle(500);
+    expect(it.tabs[0].posted).toEqual([]);
+  });
+
+  test("asks once where Send is pressed again while the order is read", async () => {
+    const it = mount();
+    it.orderSend();
+    it.orderSend();
+    await it.settle(500);
+    expect(it.tabs.length).toBe(1);
+    expect(it.asked.filter((u) => u === LIST + "1").length).toBe(1);
+  });
+
   test("says so when pop-ups are blocked", async () => {
     const p = mount({ blockPopups: true });
     p.orderSend();

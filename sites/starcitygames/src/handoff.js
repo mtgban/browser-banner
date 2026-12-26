@@ -22,4 +22,8 @@ globalThis.SCGB = globalThis.SCGB || {};
   SCGB.handOff = function (rows, done) {
     sender.handOff("magic", rows, done);
   };
+
+  // cancelSend withdraws a send still waiting for its tab, and says whether
+  // there was one.
+  SCGB.cancelSend = sender.cancel;
 })(globalThis.SCGB, globalThis.BAN);
