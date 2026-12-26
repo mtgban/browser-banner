@@ -23,9 +23,37 @@
   {
     "guard": "a value with a comma is quoted",
     "file": "../../core/csv.js",
-    "find": "if (/[\",\\r\\n]/.test(text)) {",
-    "replace": "if (/[\"\\r\\n]/.test(text)) {",
+    "find": "if (/[\",\\r\\n]/.test(text) ||",
+    "replace": "if (/[\"\\r\\n]/.test(text) ||",
     "expectFailing": "a comma is quoted"
+  },
+  {
+    "guard": "a value that opens with a space is quoted",
+    "file": "../../core/csv.js",
+    "find": " || SPACED.test(text)",
+    "replace": "",
+    "expectFailing": "a value that opens with a space, or is \\. alone, is quoted"
+  },
+  {
+    "guard": "a value that is \\. alone is quoted",
+    "file": "../../core/csv.js",
+    "find": " || text === \"\\\\.\"",
+    "replace": "",
+    "expectFailing": "a value that opens with a space, or is \\. alone, is quoted"
+  },
+  {
+    "guard": "cents below nothing are written with their sign",
+    "file": "../../core/money.js",
+    "find": "    var abs = Math.abs(cents);\n    return",
+    "replace": "    var abs = cents;\n    return",
+    "expectFailing": "writes cents as plain dollars, less than nothing included"
+  },
+  {
+    "guard": "what is no whole number of cents is written empty",
+    "file": "../../core/money.js",
+    "find": "Math.floor(cents) === cents",
+    "replace": "true",
+    "expectFailing": "writes nothing for what is no whole number of cents"
   },
   {
     "guard": "only the page's finished status is exported",

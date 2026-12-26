@@ -1,6 +1,8 @@
 import { test, expect, describe } from "bun:test";
 import { CKB } from "./helpers.js";
 
+const BAN = globalThis.BAN;
+
 describe("money", () => {
   test("reads dollars and cents into cents", () => {
     expect(CKB.cents("$312.47")).toBe(31247);
@@ -29,6 +31,16 @@ describe("money", () => {
     expect(CKB.dollars(123456)).toBe("$1,234.56");
     expect(CKB.dollars(100000000)).toBe("$1,000,000.00");
     expect(CKB.dollars(-520)).toBe("-$5.20");
+  });
+
+  test("writes cents as plain dollars, less than nothing included", () => {
+    expect([52, 0, 123456, -1250, -5].map(BAN.decimal)).toEqual(["0.52", "0.00", "1234.56", "-12.50", "-0.05"]);
+  });
+
+  test("writes nothing for what is no whole number of cents", () => {
+    const wrong = [1.5, NaN, Infinity, null, undefined, "52"];
+    expect(wrong.map(BAN.decimal)).toEqual(wrong.map(() => ""));
+    expect(wrong.map(CKB.dollars)).toEqual(wrong.map(() => ""));
   });
 
   test("reads back what it writes", () => {

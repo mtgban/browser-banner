@@ -266,7 +266,8 @@ is walked each time, since it moves on as the days do.
 ## 5. The CSVs
 
 Bytes as Go's `csv.Writer` writes them: quoted only when a value holds a
-comma, a quote or a line break, quotes doubled, every row ending in LF.
+comma, a quote or a line break, or opens with a space, quotes doubled, every
+row ending in LF.
 The orders file is for a spreadsheet, so a seller's name is written with a
 leading `'` when it starts with `=`, `+`, `-`, `@`, a tab or a CR, which a
 spreadsheet would run as a formula; a seller names their own store. The

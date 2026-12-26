@@ -39,6 +39,12 @@ describe("the writing", () => {
     expect(csv).toContain('"a ""b""","two\nlines",');
   });
 
+  test("a value that opens with a space, or is \\. alone, is quoted", () => {
+    // As csv.Writer does; a zero-width space is no space to it.
+    const csv = CKB.toCSV([{ ...shipped, orderID: " a", status: "\\.", orderDate: "\u00a0b", completedOn: "\u200bc", amount: "\\.d" }]);
+    expect(csv.split("\n")[1]).toBe('" a","\\.","\u00a0b",\u200bc,\\.d');
+  });
+
   test("a missing value is an empty field", () => {
     expect(CKB.toCSV([{ ...shipped, completedOn: undefined }])).toContain(',"Mar 14, 2026 10:36 AM",,"$1,234.56"\n');
   });
