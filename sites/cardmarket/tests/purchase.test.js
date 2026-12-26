@@ -105,8 +105,11 @@ function mount({ url = ORDER, body = text("purchase.html"), rates = { usd: { eur
     return opened.tab;
   };
   const asked = [];
-  window.fetch = (href) => {
+  const signals = [];
+  window.fetch = (href, options) => {
     asked.push(String(href));
+    signals.push(options.signal);
+    if (rates && rates.then) return rates;
     return rates ? Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(rates) }) : Promise.reject(new Error("offline"));
   };
   const saved = [];
@@ -139,6 +142,10 @@ function mount({ url = ORDER, body = text("purchase.html"), rates = { usd: { eur
     panel,
     opened,
     asked,
+    signals,
+    saved,
+    busy: () => panel.classList.contains("ban-busy"),
+    escape: () => window.document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" })),
     heading: () => [...at(".ban-label").childNodes].filter((n) => !n.hidden).map((n) => n.textContent).join(""),
     tip: () => at(".ban-tip").textContent,
     send: () => at(".ban-send"),
@@ -192,6 +199,28 @@ describe("the purchase's panel", () => {
     await it.settle();
     expect((await it.file()).text.split("\r\n")[2]).toContain(",MP,foil,1,,English,");
     expect(it.tip()).toBe("Saved cm-purchase-1000001.csv; 10 prices left empty: no exchange rate");
+  });
+
+  test("asks for the rate with a deadline on it", () => {
+    const it = mount();
+    it.save().click();
+    expect(it.signals.map((s) => !!s && typeof s.aborted)).toEqual(["boolean"]);
+  });
+
+  test("Escape ends the wait for a rate, and a late one writes nothing", async () => {
+    let answer = null;
+    const it = mount({ rates: new Promise((done) => (answer = done)) });
+    it.save().click();
+    await it.settle();
+    expect(it.busy()).toBe(true);
+    it.escape();
+    expect(it.busy()).toBe(false);
+    answer({ ok: true, status: 200, json: () => Promise.resolve({ usd: { eur: 0.9 } }) });
+    await it.settle();
+    expect(it.saved).toEqual([]);
+    it.save().click();
+    await it.settle();
+    expect(it.saved.length).toBe(1);
   });
 
   test("Send to BAN opens the game's upload at once and hands it the CSV's rows", async () => {

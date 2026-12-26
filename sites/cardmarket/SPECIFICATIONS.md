@@ -911,7 +911,9 @@ There is nothing to walk: the order page holds every article. The panel
 counts the cards and offers *Send to BAN* and *CSV*; the one request either
 makes is the exchange rate (section 4.3), on the click, so *Send to BAN*
 opens its tab at once and hands the rows over once they are written. A
-rate that cannot be read leaves the prices empty and says so. *CSV* saves
+rate that cannot be read, or does not come within the deadline of section 6.3,
+leaves the prices empty and says so; Escape ends a *CSV* waiting for one, with
+nothing saved. *CSV* saves
 `cm-purchase-<id>.csv`. A game BAN does not price gets *CSV* and no send.
 
 Three saved orders, of 5, 14 and 10 articles, read whole: every row was

@@ -12,11 +12,14 @@
 
 globalThis.MKM = globalThis.MKM || {};
 
-(function (MKM) {
+(function (MKM, BAN) {
   "use strict";
 
   var FEED =
     "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json";
+
+  // Bound here, since an order's page loads this and not pages.js.
+  var deadline = BAN.net("Cardmarket").deadline;
 
   // The symbols Cardmarket prices in, as its pages write them.
   var CURRENCIES = { "€": "eur", "£": "gbp", $: "usd" };
@@ -76,7 +79,7 @@ globalThis.MKM = globalThis.MKM || {};
   // The feed says a copy keeps for a week, so the browser is asked to check
   // it with jsDelivr first rather than price with a rate days old.
   MKM.fetchRates = function () {
-    return fetch(FEED, { cache: "no-cache", signal: MKM.deadline ? MKM.deadline() : undefined })
+    return fetch(FEED, { cache: "no-cache", signal: deadline() })
       .then(function (response) {
         if (!response.ok) {
           throw new Error("rates: HTTP " + response.status);
@@ -105,4 +108,4 @@ globalThis.MKM = globalThis.MKM || {};
     }
     return (value * rate).toFixed(2);
   };
-})(globalThis.MKM);
+})(globalThis.MKM, globalThis.BAN);
