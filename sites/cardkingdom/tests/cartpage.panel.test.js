@@ -970,6 +970,51 @@ describe("checking the list with CK before updating", () => {
     expect(it.tip().endsWith("Price list of 2026-09-17 05:04")).toBe(true);
   });
 
+  // slow opens a cart whose kept list CK has a newer one of, and holds what
+  // CK's answers said while it is read, as a slow IndexedDB does.
+  async function slow() {
+    const two = () => pricelist({ 206649: { price_buy: "28.50" }, 224590: { price_buy: "0.20" } });
+    const newer = two();
+    newer.meta.created_at = "2026-09-17 05:04:00";
+    const it = await mountCart({
+      kept: CKB.reducePrices(two(), Date.now()),
+      prices: newer,
+      writes: () => new Promise(() => {}),
+    });
+    await it.idle();
+    const read = it.window.CKB.keptSeen;
+    it.window.CKB.keptSeen = (store, at) => new Promise((resolve) => (it.release = () => resolve(read(store, at))));
+    return it;
+  }
+
+  test("no second update starts while the first waits for the list it read", async () => {
+    const it = await slow();
+    it.update(206649).click();
+    await it.settle(100);
+    expect(it.busy()).toBe(true);
+    expect(it.updates().every((b) => b.disabled)).toBe(true);
+    const second = it.update(224590);
+    second.disabled = false;
+    second.click();
+    await it.settle(100);
+    it.release();
+    await it.settle(200);
+    expect(it.asked.length).toBe(2);
+    expect(it.written.map((w) => JSON.parse(w.body).product_id)).toEqual(["206649"]);
+  });
+
+  test("Escape while the list read is being marked sends nothing", async () => {
+    const it = await slow();
+    it.update(206649).click();
+    await it.settle(100);
+    it.escape();
+    it.release();
+    await it.idle();
+    expect(it.written).toEqual([]);
+    expect([it.busy(), it.failed()]).toEqual([false, false]);
+    expect(it.tip()).toContain("Price list of 2026-09-17 04:04");
+  });
+
   test("a list read a while ago is checked before sending", async () => {
     const it = await mountCart({ prices: listed(), writes: () => Promise.resolve(answer) });
     it.button().click();

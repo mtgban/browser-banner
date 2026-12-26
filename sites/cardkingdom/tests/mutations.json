@@ -366,8 +366,8 @@
   {
     "guard": "a list arriving after Escape is not used",
     "file": "src/cartpage.js",
-    "find": "        if (state.reading !== controller) {\n          return null;\n        }",
-    "replace": "        if (false) {\n          return null;\n        }",
+    "find": "            if (state.reading !== controller) {\n              return null;\n            }",
+    "replace": "",
     "expectFailing": "a list that arrives after Escape is not used or kept"
   },
   {
@@ -1297,8 +1297,8 @@
   {
     "guard": "a cart the list cannot mark says why",
     "file": "src/cartpage.js",
-    "find": "        if (!state.reading) {\n          fail(",
-    "replace": "        if (false) {\n          fail(",
+    "find": "if (!state.reading && !controller.signal.aborted) {",
+    "replace": "if (false) {",
     "expectFailing": "a cart that cannot be marked with the list read says why"
   },
   {
@@ -1321,5 +1321,19 @@
     "find": "    if (!working) {\n      button.disabled",
     "replace": "    if (true) {\n      button.disabled",
     "expectFailing": "nothing in the row works while the list is read"
+  },
+  {
+    "guard": "the read holds the panel until the update it was for starts",
+    "file": "src/cartpage.js",
+    "find": "        return store.then(function (s) {\n          return CKB.keptSeen(s, fetched.createdAt)",
+    "replace": "        state.reading = null;\n        controller = null;\n        return store.then(function (s) {\n          return CKB.keptSeen(s, fetched.createdAt)",
+    "expectFailing": "no second update starts while the first waits for the list it read"
+  },
+  {
+    "guard": "Escape stops a read whose list is being marked",
+    "file": "src/cartpage.js",
+    "find": "            if (state.reading !== controller) {",
+    "replace": "            if (state.reading !== controller && !controller.signal.aborted) {",
+    "expectFailing": "Escape while the list read is being marked sends nothing"
   }
 ]
