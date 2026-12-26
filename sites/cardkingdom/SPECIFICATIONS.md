@@ -553,7 +553,9 @@ a foil group's: "Apocalypse Foil". A line is a row whose first cell has class
 ("Orcus, Prince of Undeath (Extended Art)"), then "2 NM @ $19.00" and the
 line's total. Subtotal, the store-credit bonus and "Total (before grading)"
 follow. A line of any other shape, or whose total is not its quantity times
-its price, is unreadable: left out of the file and counted.
+its price, is unreadable: left out of the file and counted. With none
+unreadable, lines that do not come to the Subtotal are a red cross, the
+tooltip giving both amounts, since a line may have gone unseen.
 
 The invoice names no product, so each line is found in the price list by its
 edition, name and foil, as a signed-out cart line is (section 6): the one row
@@ -586,8 +588,9 @@ Qty, Price, Total. A line's Description writes its card as "Name
 says Foil ("Rafiq of the Many: Double Masters 2022 Foil", "Sterling Grove
 (Judge Foil): Promotional"); Style is its condition. Graded cards are a
 "PRODUCT" section with no Style, written "Name (Edition Foil CGC 8.5)
-#0000"; the price list does not carry them. A line is unreadable as a sell
-line is, or when its Style is none of NM, EX, VG and G and not empty.
+#0000"; the price list does not carry them. Subtotal is printed without a
+dollar sign, and is held to as a sell invoice's is. A line is unreadable as a
+sell line is, or when its Style is none of NM, EX, VG and G and not empty.
 
 Card names and editions both hold ": " ("Sidequest: Catch a Fish: Final
 Fantasy", "Bitter Downfall: The Lord of the Rings: Tales of Middle-earth"),

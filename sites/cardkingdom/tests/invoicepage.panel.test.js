@@ -60,6 +60,15 @@ describe("the sell invoice's panel", () => {
     );
   });
 
+  test("lines short of the Subtotal are a red cross saying by how much", async () => {
+    // Synthetic: a line the reader does not know as one.
+    const body = text("sell-invoice.html").replace('<td class="Description">Control', "<td>Control");
+    const it = await loaded({ body });
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toBe("5 of 5 lines found in the price list; they come to $140.40 of the invoice's $154.40");
+    expect(it.csv().disabled).toBe(false);
+  });
+
   test("uses a fresh kept list at once, with no request", async () => {
     const it = await mount({ kept: CKB.reducePrices(invoiceBody(), Date.now()) });
     expect(it.asked).toEqual([]);

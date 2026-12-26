@@ -29,12 +29,40 @@ globalThis.CKB = globalThis.CKB || {};
     return found;
   }
 
-  // readSellInvoice answers { lines, unreadable }, or null on a page with no
-  // invoice table. Each line is { name, edition, foil, condition, qty, each,
-  // total, productID }, in the page's order: the name as printed, variation
-  // and all, and productID null, as the invoice names no product. A line
-  // that cannot be read whole, or whose total is not its quantity times its
-  // price, is counted in unreadable and not kept.
+  // subtotalOf is the Subtotal an invoice's table prints, in cents, or null.
+  // A purchase's has no dollar sign.
+  function subtotalOf(rows) {
+    for (var i = 0; i < rows.length; i++) {
+      var td = cells(rows[i]);
+      if (td.length === 2 && text(td[0]) === "Subtotal") {
+        return BAN.cents("$" + text(td[1]).replace(/^\$/, ""));
+      }
+    }
+    return null;
+  }
+
+  // invoiceGap says how an invoice's lines differ from its Subtotal, or "".
+  // Lines counted unreadable already say the file is short.
+  CKB.invoiceGap = function (invoice) {
+    if (invoice.unreadable) {
+      return "";
+    }
+    if (invoice.subtotal === null) {
+      return "the invoice's Subtotal could not be read to check them";
+    }
+    var sum = invoice.lines.reduce(function (n, l) {
+      return n + l.total;
+    }, 0);
+    return sum === invoice.subtotal ? "" : "they come to " + CKB.dollars(sum) + " of the invoice's " + CKB.dollars(invoice.subtotal);
+  };
+
+  // readSellInvoice answers { lines, unreadable, subtotal }, or null on a
+  // page with no invoice table. Each line is { name, edition, foil,
+  // condition, qty, each, total, productID }, in the page's order: the name
+  // as printed, variation and all, and productID null, as the invoice names
+  // no product. A line that cannot be read whole, or whose total is not its
+  // quantity times its price, is counted in unreadable and not kept.
+  // subtotal is the one the page prints, in cents, or null.
   CKB.readSellInvoice = function (doc) {
     var table = doc.querySelector("table.orderContents");
     if (!table) {
@@ -53,7 +81,11 @@ globalThis.CKB = globalThis.CKB || {};
         edition = foil ? heading.slice(0, -" Foil".length) : heading;
         continue;
       }
-      if (td.length !== 3 || !td[0].classList.contains("Description")) {
+      if (!td.length || !td[0].classList.contains("Description")) {
+        continue;
+      }
+      if (td.length !== 3) {
+        unreadable++;
         continue;
       }
       var name = text(td[0]);
@@ -75,7 +107,7 @@ globalThis.CKB = globalThis.CKB || {};
         productID: null,
       });
     }
-    return { lines: lines, unreadable: unreadable };
+    return { lines: lines, unreadable: unreadable, subtotal: subtotalOf(rows) };
   };
 
   // invoiceRow is the list's one row for an invoice line, { row, foil }, or
@@ -101,8 +133,8 @@ globalThis.CKB = globalThis.CKB || {};
   var QTY = /^\d+$/;
   var CONDITION = /^(NM|EX|VG|G)?$/;
 
-  // readPurchaseInvoice answers { lines, unreadable }, or null on a page
-  // with no invoice table. Each line is { card, name, edition, foil,
+  // readPurchaseInvoice answers { lines, unreadable, subtotal }, or null on a
+  // page with no invoice table. Each line is { card, name, edition, foil,
   // condition, qty, each, total, productID }, in the page's order: card is
   // the description as printed, and name and edition are card and "" until
   // purchaseRow finds where one ends and the other starts. foil is whether
@@ -119,7 +151,11 @@ globalThis.CKB = globalThis.CKB || {};
     var rows = table.querySelectorAll("tr");
     for (var i = 0; i < rows.length; i++) {
       var td = cells(rows[i]);
-      if (td.length !== 5 || !td[0].classList.contains("Description")) {
+      if (!td.length || !td[0].classList.contains("Description")) {
+        continue;
+      }
+      if (td.length !== 5) {
+        unreadable++;
         continue;
       }
       var card = text(td[0]);
@@ -144,7 +180,7 @@ globalThis.CKB = globalThis.CKB || {};
         productID: null,
       });
     }
-    return { lines: lines, unreadable: unreadable };
+    return { lines: lines, unreadable: unreadable, subtotal: subtotalOf(rows) };
   };
 
   // purchaseRow is the list's one row for a purchase line, { row, foil,

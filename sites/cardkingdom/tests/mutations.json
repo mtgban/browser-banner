@@ -1391,5 +1391,40 @@
     "find": "return l.condition === \"G\" ? \"Good\" : l.condition;",
     "replace": "return l.condition;",
     "expectFailing": "is written as Good on either invoice, the grade mtgban reads"
+  },
+  {
+    "guard": "an invoice with no Subtotal to read says so",
+    "file": "src/invoice.js",
+    "find": "if (invoice.subtotal === null) {",
+    "replace": "if (false) {",
+    "expectFailing": "say when there is no Subtotal to read"
+  },
+  {
+    "guard": "a sale's line of another shape is counted",
+    "file": "src/invoice.js",
+    "find": "      if (td.length !== 3) {\n        unreadable++;\n",
+    "replace": "      if (td.length !== 3) {\n",
+    "expectFailing": "count a sale's line with a cell too many as unreadable"
+  },
+  {
+    "guard": "a purchase's line of another shape is counted",
+    "file": "src/invoice.js",
+    "find": "      if (td.length !== 5) {\n        unreadable++;\n",
+    "replace": "      if (td.length !== 5) {\n",
+    "expectFailing": "count a purchase's line with a cell too few as unreadable"
+  },
+  {
+    "guard": "an invoice's lines are held to its Subtotal",
+    "file": "src/invoice.js",
+    "find": "return sum === invoice.subtotal ? \"\" :",
+    "replace": "return true ? \"\" :",
+    "expectFailing": "say so when a line is not seen as one"
+  },
+  {
+    "guard": "an invoice short of its Subtotal is a red cross",
+    "file": "src/invoicepage.js",
+    "find": "panel.mark(gap ? \"failed\" : \"done\");",
+    "replace": "panel.mark(\"done\");",
+    "expectFailing": "lines short of the Subtotal are a red cross saying by how much"
   }
 ]
