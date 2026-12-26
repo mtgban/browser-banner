@@ -50,7 +50,7 @@ globalThis.MKM = globalThis.MKM || {};
   //
   // The href is resolved against the page it was read from, because the two
   // places it can be read from disagree: the server writes it relative
-  // ("/en/Magic/Users/Lemhast/Offers/Singles?site=3") and a page saved out
+  // ("/en/Magic/Users/Seller/Offers/Singles?site=3") and a page saved out
   // of a browser carries it absolute. Only the first of those is what a
   // fetch will actually be handed.
   //
