@@ -214,7 +214,7 @@
   }
 
   function left(r) {
-    return leftOut(r) + (r.why ? "; no prices, since " + r.why : "") + ids(r);
+    return leftOut(r) + (r.why ? "; no prices, since " + r.why : "") + CTB.unwritten(r) + ids(r);
   }
 
   // readShown fetches the order shown and reads its cards, with the ids

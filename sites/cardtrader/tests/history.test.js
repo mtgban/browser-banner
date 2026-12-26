@@ -130,6 +130,16 @@ describe("an order's cost", () => {
     expect(cost).toEqual({ subtotal: 127723, shipping: 2100, fees: 150, total: 129823, currency: "EUR" });
   });
 
+  test("is not read in a currency whose decimals are not known", async () => {
+    const yen = { ...base, buyer_subtotal_cents: 8000, buyer_total_cents: 8500, order_shipping_method: { buyer_price_cents: 500, buyer_price_currency: "JPY" }, buyer_subtotal_currency: "JPY", buyer_total_currency: "JPY" };
+    const it = mount({ orders: [yen] });
+    it.choose("2026");
+    it.history();
+    await it.done();
+    expect((await it.file()).text.trim().split("\n")[1]).toBe("20261105test00,2026-11-05,Seller A,done,551,,,,,,1354.41");
+    expect(it.tip()).toBe("Saved cardtrader-orders-2026.csv: 1 order; no amounts for 20261105test00 (amounts in JPY, whose decimals are not known)");
+  });
+
   test("refuses a fee in another currency", () => {
     expect(CTB.orderCost({ ...base, buyer_safeguard_fee_amount_cents: 15, buyer_safeguard_fee_amount_currency: "USD" })).toEqual({ why: "amounts in more than one currency" });
   });

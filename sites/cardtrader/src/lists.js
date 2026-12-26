@@ -82,7 +82,7 @@ globalThis.CTB = globalThis.CTB || {};
     }
 
     function left(r) {
-      return CTB.leftOut(r) + (r.why ? "; no dollar prices, since " + r.why : "") + ids(r);
+      return CTB.leftOut(r) + (r.why ? "; no dollar prices, since " + r.why : "") + CTB.unwritten(r) + ids(r);
     }
 
     function failing(token) {

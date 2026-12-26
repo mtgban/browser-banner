@@ -107,6 +107,14 @@ describe("CSV", () => {
     expect((await rows(it)).slice(1).map((r) => r.split(",")[0])).toEqual(PRODUCTS.map((p) => scryfallOf(p.blueprint_id)));
   });
 
+  test("writes no price in a currency whose decimals are not known", async () => {
+    const it = at({ products: PRODUCTS.map((p) => ({ ...p, price_currency: "JPY" })), stored: { "banner-cardtrader-ids": KEPT } });
+    it.csv();
+    await it.done();
+    expect((await rows(it))[1]).toContain(",NM,en,2,,,plist2,");
+    expect(it.tip()).toContain("; no dollar prices, since they are listed in JPY; no JPY prices, since its decimals are not known");
+  });
+
   test("lists the signed-in account's items, whoever's token is kept", async () => {
     const it = at({ stored: { "banner-cardtrader-token": { account: "someone-else", token: "their-token" } } });
     it.csv();

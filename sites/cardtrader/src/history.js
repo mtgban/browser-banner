@@ -36,6 +36,9 @@ globalThis.CTB = globalThis.CTB || {};
     if (o.buyer_subtotal_currency !== currency || (shipping && ship.buyer_price_currency !== currency) || mixed) {
       return { why: "amounts in more than one currency" };
     }
+    if (!CTB.hundredths(currency)) {
+      return { why: "amounts in " + currency + ", whose decimals are not known" };
+    }
     if (subtotal + shipping !== total) {
       return { why: "subtotal and shipping do not add up to the total" };
     }

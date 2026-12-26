@@ -586,5 +586,33 @@
     "find": "return names.length === 1 ? names[0] : \"\";",
     "replace": "return names[0] || \"\";",
     "expectFailing": "the account is the one profile the menu links to, or none"
+  },
+  {
+    "guard": "a history amount in a currency of unknown decimals is not written",
+    "file": "src/history.js",
+    "find": "if (!CTB.hundredths(currency)) {",
+    "replace": "if (false) {",
+    "expectFailing": "is not read in a currency whose decimals are not known"
+  },
+  {
+    "guard": "a price paid in a currency of unknown decimals is not written",
+    "file": "src/order.js",
+    "find": "l.paid === null || !CTB.hundredths(currency) ? \"\"",
+    "replace": "l.paid === null ? \"\"",
+    "expectFailing": "carry dollars but no price paid in a currency whose decimals are not known"
+  },
+  {
+    "guard": "an order's panel says why no price paid is written",
+    "file": "src/page.js",
+    "find": "\"; no prices, since \" + r.why : \"\") + CTB.unwritten(r)",
+    "replace": "\"; no prices, since \" + r.why : \"\")",
+    "expectFailing": "carry dollars but no price paid in a currency whose decimals are not known"
+  },
+  {
+    "guard": "a list's panel says why no price is written",
+    "file": "src/lists.js",
+    "find": "\"; no dollar prices, since \" + r.why : \"\") + CTB.unwritten(r)",
+    "replace": "\"; no dollar prices, since \" + r.why : \"\")",
+    "expectFailing": "writes no price in a currency whose decimals are not known"
   }
 ]
