@@ -81,7 +81,22 @@ describe("a purchase's cards", () => {
     });
     it.csv();
     expect((await lines(it)).length).toBe(2);
-    expect(it.tip()).toBe("Saved mintcard-order-700001.csv; left out: 4 unreadable lines");
+    expect(it.tip()).toBe("Saved mintcard-order-700001.csv; left out: 4 unreadable lines; check the lines against the page: its lines do not come to its Sub Total");
+  });
+
+  test("say so where a row does not read as a card or a total", async () => {
+    for (const change of [(r) => (r.cells[0].textContent = "B313313"), (r) => r.appendChild(r.ownerDocument.createElement("td"))]) {
+      const it = at(ORDER, "order-plain.html", (x) => change(x.querySelectorAll("tr")[1]));
+      it.csv();
+      expect(it.heading()).toContain("26 cards");
+      expect(it.tip()).toBe("Saved mintcard-order-700001.csv; check the lines against the page: a row that does not read");
+    }
+  });
+
+  test("say so where a row is missing", async () => {
+    const it = at(ORDER, "order-plain.html", (x) => x.querySelectorAll("tr")[1].remove());
+    it.csv();
+    expect(it.tip()).toBe("Saved mintcard-order-700001.csv; check the lines against the page: its lines do not come to its Sub Total");
   });
 
   test("are none of a cancelled or refunded purchase's", async () => {
@@ -147,7 +162,16 @@ describe("a sale's cards", () => {
       cell(x, "P19064").parentNode.cells[7].textContent = "Mint";
     });
     it.csv();
-    expect(it.tip()).toBe("Saved mintcard-sale-700004.csv; left out: 3 copies the store found missing, 2 unreadable lines; 1 line whose name or set the page cut short");
+    expect(it.tip()).toBe("Saved mintcard-sale-700004.csv; left out: 3 copies the store found missing, 2 unreadable lines; 1 line whose name or set the page cut short; check the lines against the page: its lines do not come to its offer");
+  });
+
+  test("say so where a row is missing or does not read", async () => {
+    const it = at(SALE, "sale-graded.html", (x) => (cell(x, "P19064").textContent = "B19064"));
+    it.csv();
+    expect(it.tip()).toEndWith("; check the lines against the page: a row that does not read");
+    const short = mount({ path: SALE + "?order_id=700003", here: record(SALE, "700003", (x) => cell(x, "P658459").parentNode.remove()) });
+    short.csv();
+    expect(short.tip()).toEndWith("; check the lines against the page: its lines do not come to its offer");
   });
 
   test("say so where none was bought", async () => {

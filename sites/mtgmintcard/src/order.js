@@ -24,6 +24,13 @@ globalThis.MMCB = globalThis.MMCB || {};
   // VOID are the statuses of a record that came to nothing.
   MMCB.VOID = ["Cancelled", "Refund"];
 
+  // sum adds up each line's field, or is null where one does not read.
+  MMCB.sum = function (lines, field) {
+    return lines.reduce(function (n, l) {
+      return n === null || l[field] === null ? null : n + l[field];
+    }, 0);
+  };
+
   function count(n) {
     return typeof n === "number" && Math.floor(n) === n && n > 0;
   }
@@ -71,10 +78,40 @@ globalThis.MMCB = globalThis.MMCB || {};
     return t.percent && Math.round((t.subtotal * t.percent) / 100) === t.discount ? t.percent : null;
   }
 
-  // orderLines reads a purchase into { lines, left, unpriced, cut }: one
-  // line per row, at what a copy cost after the coupon; what was left out;
-  // how many lines have no price, their coupon not known; and how many
-  // carry a name or set the page cut short.
+  // orderWhy says why a purchase's lines are not known to be all of them, or
+  // "" where every row reads and they come to its Sub Total, copies and
+  // amount.
+  MMCB.orderWhy = function (order) {
+    if (order.why) {
+      return order.why;
+    }
+    var t = order.totals;
+    if (t.subtotal === undefined) {
+      return "no Sub Total";
+    }
+    var short = MMCB.sum(order.lines, "total") !== t.subtotal || MMCB.sum(order.lines, "quantity") !== t.copies;
+    return short ? "its lines do not come to its Sub Total" : "";
+  };
+
+  // saleWhy says the same of a sale, whose lines come to its offer's Sub
+  // Total.
+  MMCB.saleWhy = function (sale) {
+    if (sale.why) {
+      return sale.why;
+    }
+    if (sale.offer.subtotal === undefined) {
+      return "no Sub Total";
+    }
+    var offered = sale.lines.reduce(function (n, l) {
+      return n === null || l.offer === null || l.quantity === null ? null : n + l.offer * l.quantity;
+    }, 0);
+    return offered !== sale.offer.subtotal ? "its lines do not come to its offer" : "";
+  };
+
+  // orderLines reads a purchase into { lines, left, unpriced, cut, why }:
+  // one line per row, at what a copy cost after the coupon; what was left
+  // out; how many lines have no price, their coupon not known; how many
+  // carry a name or set the page cut short; and orderWhy's word.
   MMCB.orderLines = function (order) {
     var left = { unreadable: 0 };
     var lines = [];
@@ -89,11 +126,13 @@ globalThis.MMCB = globalThis.MMCB || {};
       c.price = off === null ? null : Math.round((row.unit * (100 - off)) / 100);
       lines.push(c);
     });
-    return result(lines, left);
+    var r = result(lines, left);
+    r.why = MMCB.orderWhy(order);
+    return r;
   };
 
   // saleLines reads a buylist sale into { lines, left, pending, unpriced,
-  // cut }: one line per card and grade, at what the store paid for a copy
+  // cut, why }, why saleWhy's word: one line per card and grade, at what the store paid for a copy
   // of that grade. A copy not yet graded goes at the offer with no grade,
   // and pending counts them; a missing copy, or one the store graded
   // nothing, was not bought and is left out. A row that does not read, or
@@ -151,6 +190,7 @@ globalThis.MMCB = globalThis.MMCB || {};
     });
     var r = result(lines, left);
     r.pending = pending;
+    r.why = MMCB.saleWhy(sale);
     return r;
   };
 

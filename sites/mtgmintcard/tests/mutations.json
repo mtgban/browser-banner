@@ -268,15 +268,15 @@
   {
     "guard": "a purchase's page that does not read has no amounts",
     "file": "src/history.js",
-    "find": "      return { why: order.why };",
-    "replace": "",
+    "find": "var why = MMCB.orderWhy(order);",
+    "replace": "var why = \"\";",
     "expectFailing": "names a record whose page does not add up, and saves it with no amounts"
   },
   {
     "guard": "a purchase's lines come to its Sub Total",
-    "file": "src/history.js",
-    "find": "if (sum(order.lines, \"total\") !== t.subtotal || sum(order.lines, \"quantity\") !== t.copies) {",
-    "replace": "if (false) {",
+    "file": "src/order.js",
+    "find": "return short ? \"its lines do not come to its Sub Total\" : \"\";",
+    "replace": "return \"\";",
     "expectFailing": "names a record whose page does not add up, and saves it with no amounts"
   },
   {
@@ -288,9 +288,9 @@
   },
   {
     "guard": "a sale's offers come to its offer",
-    "file": "src/history.js",
-    "find": "if (offered !== o.subtotal) {",
-    "replace": "if (false) {",
+    "file": "src/order.js",
+    "find": "return offered !== sale.offer.subtotal ? \"its lines do not come to its offer\" : \"\";",
+    "replace": "return \"\";",
     "expectFailing": "names a record whose page does not add up, and saves it with no amounts"
   },
   {
@@ -341,5 +341,26 @@
     "find": "if (MMCB.VOID.indexOf(record.status) >= 0) {",
     "replace": "if (false) {",
     "expectFailing": "are none of a cancelled or refunded purchase's"
+  },
+  {
+    "guard": "a purchase's cards say where its page does not read whole",
+    "file": "src/order.js",
+    "find": "r.why = MMCB.orderWhy(order);",
+    "replace": "",
+    "expectFailing": "say so where a row does not read as a card or a total"
+  },
+  {
+    "guard": "a sale's cards say where its page does not read whole",
+    "file": "src/order.js",
+    "find": "r.why = MMCB.saleWhy(sale);",
+    "replace": "",
+    "expectFailing": "say so where a row is missing or does not read"
+  },
+  {
+    "guard": "the panel gives why a page does not read whole",
+    "file": "src/listpanel.js",
+    "find": "(r.why ? \"; check the lines against the page: \" + r.why : \"\")",
+    "replace": "\"\"",
+    "expectFailing": "say so where a row is missing"
   }
 ]

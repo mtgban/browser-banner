@@ -61,7 +61,8 @@ tests/           bun + happy-dom, no browser
 - **A record is read whole or not at all.** A purchase's lines must come to
   its Sub Total, copies and amount, and its totals to its Total; a sale's
   offers to its offer, its grades to its graded Sub Total. One that does not
-  is saved with no amounts and named in the panel.
+  is saved with no amounts and named in the panel, and its cards go with a
+  word to check them against the page.
 - **A grade is the store's.** A purchase's Condition column, a sale's grade
   for each copy, the grade the cart's name carries: each goes to the word
   mtgban reads, and nothing else is a condition.
