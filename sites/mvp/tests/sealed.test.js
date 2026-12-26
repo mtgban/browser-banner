@@ -82,16 +82,19 @@ describe("orderLines", () => {
     expect(MVPB.orderLines(order("ORDW9000006")).short).toEqual({ lines: 11752, total: 11870 });
   });
 
-  test("says nothing of the total where the order does not read whole", () => {
+  test("says where the lines that read do not come to the order's items or total", () => {
     const unread = order("ORDW9000006");
-    unread.lines.push(null);
-    expect(MVPB.orderLines(unread).short).toBe(null);
-    const miscounted = order("ORDW9000006");
-    miscounted.count = 3;
-    expect(MVPB.orderLines(miscounted).short).toBe(null);
-    const untotaled = order("ORDW9000006");
-    untotaled.total = null;
-    expect(MVPB.orderLines(untotaled).short).toBe(null);
+    unread.lines[0] = null;
+    expect(MVPB.orderLines(unread)).toMatchObject({ short: { lines: 0, total: 11870 }, miscounted: { lines: 0, total: 2 } });
+    const missing = order("ORDW9000018");
+    missing.lines.shift();
+    expect(MVPB.orderLines(missing)).toMatchObject({ short: { lines: 68069, total: 74013 }, miscounted: { lines: 6, total: 8 } });
+    const unsaid = order("ORDW9000006");
+    unsaid.total = null;
+    unsaid.count = null;
+    expect(MVPB.orderLines(unsaid)).toMatchObject({ short: { lines: 11752, total: null }, miscounted: { lines: 2, total: null } });
+    const whole = MVPB.orderLines(order("ORDW9000018"));
+    expect([whole.short, whole.miscounted]).toEqual([null, null]);
   });
 });
 

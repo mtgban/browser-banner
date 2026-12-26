@@ -126,11 +126,11 @@
     "expectFailing": "counts a line that does not read, or names nothing, as unreadable"
   },
   {
-    "guard": "the total is compared only on an order read whole",
+    "guard": "the lines' total is held to the order's, whatever did not read",
     "file": "src/sealed.js",
-    "find": "var whole = !left.unreadable && order.total !== null && order.count === count;",
-    "replace": "var whole = true;",
-    "expectFailing": "says nothing of the total where the order does not read whole"
+    "find": "short: sum !== order.total ? {",
+    "replace": "short: !left.unreadable && order.total !== null && order.count === count && sum !== order.total ? {",
+    "expectFailing": "says where the lines that read do not come to the order's items or total"
   },
   {
     "guard": "a listed order with no status does not read",
@@ -180,5 +180,19 @@
     "find": "/^\\/OrderDetails\\/([A-Z0-9]+)\\/?$/i",
     "replace": "/^\\/OrderDetails\\/([A-Z0-9]+)/i",
     "expectFailing": "shows on an order's page alone"
+  },
+  {
+    "guard": "the lines' items are held to the order's",
+    "file": "src/sealed.js",
+    "find": "miscounted: count !== order.count ? {",
+    "replace": "miscounted: false ? {",
+    "expectFailing": "says where a line is missing from the page, by the order's items and total"
+  },
+  {
+    "guard": "the panel gives the items the lines come to",
+    "file": "src/orderpanel.js",
+    "find": "if (r.miscounted) {",
+    "replace": "if (false) {",
+    "expectFailing": "says where a line is missing from the page, by the order's items and total"
   }
 ]

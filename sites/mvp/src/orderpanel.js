@@ -14,8 +14,21 @@ globalThis.MVPB = globalThis.MVPB || {};
     }, 0);
   }
 
+  // uneven says where the lines that read part from what the order says of
+  // itself, its items and its total.
+  function uneven(r) {
+    var out = [];
+    if (r.miscounted) {
+      out.push(plural(r.miscounted.lines, "item", "items") + " of the order's " + (r.miscounted.total === null ? "count, which does not read" : r.miscounted.total));
+    }
+    if (r.short) {
+      out.push(BAN.dollars(r.short.lines) + " of the order's " + (r.short.total === null ? "total, which does not read" : BAN.dollars(r.short.total)));
+    }
+    return out.length ? "; the lines come to " + out.join(" and ") : "";
+  }
+
   // left says what was left out, and where the lines do not come to the
-  // order's total.
+  // order.
   MVPB.left = function (r) {
     var out = [];
     if (r.left.singles) {
@@ -27,8 +40,7 @@ globalThis.MVPB = globalThis.MVPB || {};
     if (r.left.unreadable) {
       out.push(plural(r.left.unreadable, "unreadable line", "unreadable lines"));
     }
-    return (out.length ? "; left out: " + out.join(", ") : "") +
-      (r.short ? "; the lines come to " + BAN.dollars(r.short.lines) + " of the order's " + BAN.dollars(r.short.total) : "");
+    return (out.length ? "; left out: " + out.join(", ") : "") + uneven(r);
   };
 
   // orderPanel makes the panel for order id, and answers with it and what
