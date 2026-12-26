@@ -369,5 +369,12 @@
     "find": "length <= CUT_MAX && !grade",
     "replace": "length <= CUT_MAX",
     "expectFailing": "counts a name cut right after a closing parenthesis, but not after its grade"
+  },
+  {
+    "guard": "a pager with no next page and no end is refused",
+    "file": "src/read.js",
+    "find": "if (doc.querySelector(\".pagination\") && !doc.querySelector(\".pagination > li.disabled:last-child\")) {",
+    "replace": "if (false) {",
+    "expectFailing": "saves nothing where the pager is not one it knows"
   }
 ]
