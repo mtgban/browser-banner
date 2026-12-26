@@ -109,13 +109,14 @@ globalThis.MKM = globalThis.MKM || {};
     return text.trim();
   }
 
-  // priceOf finds the element whose whole text is a price. Read off the
-  // row's flattened text instead, a quantity sitting beside the price is
-  // glued to the front of it, and "1" before "0,05 EUR" reads as ten euros
+  // priceOf finds the element whose whole text is a price, in the row's own
+  // price container: anywhere else, a price is something the seller wrote.
+  // Read off the flattened text instead, a quantity sitting beside the price
+  // is glued to the front of it, and "1" before "0,05 EUR" reads as ten euros
   // and five cents. The row shows the unit price before any line total, so
   // the first one found is the asking price.
   function priceOf(row) {
-    var elements = row.querySelectorAll("*");
+    var elements = row.querySelectorAll(".price-container *");
     for (var i = 0; i < elements.length; i++) {
       var found = MKM.readAmount(ownText(elements[i]));
       if (found) {
@@ -498,10 +499,14 @@ globalThis.MKM = globalThis.MKM || {};
     return href + (href.indexOf("?") === -1 ? "?" : "&") + query.join("&");
   };
 
+  // A purchase's row carries its grade as a number too, which no locale
+  // rewords. Only the two seen beside their words on a saved order are here.
+  var GRADES = { 2: "NM", 4: "MP" };
+
   // purchaseRow reads one article of the visitor's own order, in the same
   // shape as an offer, or null. Its product, amount, language and price are
-  // data- attributes; its grade and flags are tooltips, as on an offer. An
-  // altered, signed or inked card is null, as an offer is, and so is a row
+  // data- attributes; its flags are tooltips, as on an offer, and so is a
+  // grade whose number is not in GRADES. An altered, signed or inked card is null, as an offer is, and so is a row
   // whose product, amount or price is not a number.
   function purchaseRow(row) {
     var link = row.querySelector('a[href*="/Products/"]');
@@ -527,7 +532,7 @@ globalThis.MKM = globalThis.MKM || {};
       cardName: nameOf(link, nameSlug),
       edition: editionSlug.replace(/-/g, " "),
       expansionName: row.getAttribute("data-expansion-name") || "",
-      condition: conditionOf(titles),
+      condition: GRADES[row.getAttribute("data-condition")] || conditionOf(titles),
       foil: titles.indexOf("Foil") !== -1 ? "foil" : "",
       quantity: quantity,
       articleID: row.getAttribute("data-article-id") || "",

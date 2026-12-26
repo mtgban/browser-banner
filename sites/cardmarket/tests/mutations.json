@@ -726,5 +726,26 @@
     "find": "return c[1] === \"seller\" ? BAN.csvText(o.seller) : o[c[1]];",
     "replace": "return o[c[1]];",
     "expectFailing": "does not let a seller's name run as a formula"
+  },
+  {
+    "guard": "a price outside the price container is not the price",
+    "file": "src/parse.js",
+    "find": "row.querySelectorAll(\".price-container *\")",
+    "replace": "row.querySelectorAll(\"*\")",
+    "expectFailing": "a price written elsewhere in the row is not the price"
+  },
+  {
+    "guard": "a purchase's known grade is read off its number",
+    "file": "src/parse.js",
+    "find": "GRADES[row.getAttribute(\"data-condition\")] || conditionOf(titles)",
+    "replace": "conditionOf(titles)",
+    "expectFailing": "reads a grade off its number, whatever language its tooltip is in"
+  },
+  {
+    "guard": "a purchase's other grades are read off the tooltip",
+    "file": "src/parse.js",
+    "find": "GRADES[row.getAttribute(\"data-condition\")] || conditionOf(titles)",
+    "replace": "GRADES[row.getAttribute(\"data-condition\")] || \"\"",
+    "expectFailing": "a grade whose number is not known is read off its tooltip"
   }
 ]

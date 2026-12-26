@@ -38,8 +38,8 @@ path is `/<language>/<Game>/Orders/<digits>`, so the purchase lists under
 `/Orders/Purchases/` get no panel from it.
 
 All three run on **every game Cardmarket sells** - twenty-two as of
-2026-09-22, read off the site's own game menu, of which BAN prices eight. The second
-segment is the game, capitalised as Cardmarket writes it, and the pattern
+2026-09-22, read off the site's own game menu, of which BAN prices eight.
+The second segment is the game, capitalised as Cardmarket writes it, and the pattern
 no longer names any of them: the offers table, the tooltips, the filters
 and the pager are one layout with a different word in the path, checked
 against a live Digimon seller's page, so the read and the CSV are the same
@@ -183,8 +183,10 @@ Sealed rows carry **no grade at all**, and none is invented for them.
 
 ### 3.6 The price is in its own element
 
-Read off the element whose whole text is a price, never off the row's
-flattened text. A real row's `textContent` is:
+Read off the element whose whole text is a price inside the row's
+`.price-container`, never off the row's flattened text, and never from
+elsewhere in the row, where a price can be the seller's own words. A row with
+no such container carries no price. A real row's `textContent` is:
 
 ```
 "Thornwind FaeriesGD10,05 €0,05 €1"
@@ -891,10 +893,11 @@ Stated plainly so nobody takes them as tested:
 articles are rows of a table, `tr[data-article-id]`, and each row says
 what it is in data- attributes: `data-product-id` is the product, the
 `mcm_id`; `data-amount` the quantity; `data-language` Cardmarket's
-language id; `data-price` the price each, with a decimal point. The grade,
-Foil and the flags are tooltips, as on an offer, in the same words ("Near
-Mint", "Foil", "Signed"), and are read and folded the same way (section
-4.2). The name and the edition slug come from the row's product link, as
+language id; `data-price` the price each, with a decimal point; and `data-condition` the
+grade, of which 2 (Near Mint) and 4 (Good) have been seen beside their words
+and are read. Any other grade, Foil and the flags are tooltips, as on an
+offer, in the same words ("Played", "Foil", "Signed"), and are read and folded
+the same way (section 4.2). The name and the edition slug come from the row's product link, as
 an offer's do, so the CSV is the offers' own, column for column. The
 currency is the symbol in the price cell.
 
