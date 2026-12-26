@@ -662,7 +662,9 @@ extension can send answers it. So:
 
 - The walk **paces itself**, one page at a time with a wait between them
   (`PACE`, 1200ms). The wait goes before each fetch rather than after, so
-  a one-page seller pays nothing for it.
+  a one-page seller pays nothing for it. The first page of a walk started on
+  a later one waits out what is left of `PACE` since the last request, so
+  Escape and another click do not send two in a row.
 - Every request carries a **deadline** (`TIMEOUT`, 30s). A connection
   accepted and then left quiet is the one failure with no symptom - the
   walk waits, the spinner turns, and nothing arrives to stop it - so it

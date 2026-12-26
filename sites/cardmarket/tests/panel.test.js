@@ -346,6 +346,25 @@ describe("Escape", () => {
     expect(it.busy()).toBe(false);
   });
 
+  test("a read started again right after it keeps the pace", async () => {
+    // From a later page, page one is the first thing asked for.
+    const it = mount({ url: OFFERS + "?site=4", pager: "pager-next.html", total: 1093 });
+    const asked = [];
+    it.window.fetch = (href) => {
+      asked.push(String(href));
+      return new Promise(() => {});
+    };
+    for (let i = 0; i < 3; i++) {
+      it.save().click();
+      await it.settle(10);
+      it.escape();
+    }
+    expect(asked).toEqual([OFFERS]);
+    it.save().click();
+    await it.settle(1200);
+    expect(asked).toEqual([OFFERS, OFFERS]);
+  });
+
   test("it is inert when there is nothing of ours to stop", async () => {
     const it = mount();
     it.escape();

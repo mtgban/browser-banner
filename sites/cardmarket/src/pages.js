@@ -134,7 +134,19 @@ globalThis.MKM = globalThis.MKM || {};
   // no permission and carries the session. That is also what makes it
   // acceptable to Cardmarket: the same request made from outside a browser
   // is answered with a 403.
-  var fetchPage = net.fetchPage;
+  function fetchPage(url) {
+    lastAsked = Date.now();
+    return net.fetchPage(url);
+  }
+
+  // lastAsked is when this tab last asked for a page. It belongs to no walk,
+  // so one started right after another was stopped still keeps its distance.
+  var lastAsked = 0;
+
+  // rested waits out what is left of ms since the last page was asked for.
+  function rested(ms) {
+    return after(Math.max(0, lastAsked + ms - Date.now()));
+  }
 
   // walkPages reads the seller's whole list, from the first page to the
   // last, and answers with the offers and what it cost to get them.
@@ -263,9 +275,12 @@ globalThis.MKM = globalThis.MKM || {};
     }
 
     visited[first] = true;
-    return get(first)
+    return rested(pace)
+      .then(function () {
+        return cancelled() ? null : get(first);
+      })
       .then(function (fetched) {
-        if (cancelled()) {
+        if (!fetched || cancelled()) {
           return;
         }
         take(fetched);
@@ -284,4 +299,5 @@ globalThis.MKM = globalThis.MKM || {};
   MKM.totalSaid = totalSaid;
   MKM.capped = capped;
   MKM.fetchPage = fetchPage;
+  MKM.rested = rested;
 })(globalThis.MKM, globalThis.BAN);

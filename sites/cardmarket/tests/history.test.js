@@ -237,6 +237,20 @@ describe("the purchase list's panel", () => {
     it.escape();
   });
 
+  test("keeps the pace when stopped and started again on a later page", async () => {
+    const it = mount({ url: LIST + "?site=2", fetchPage: () => new Promise(() => {}) });
+    it.window.MKM.PACE = 1000;
+    for (let i = 0; i < 3; i++) {
+      it.go();
+      await it.settle(10);
+      it.escape();
+    }
+    expect(it.asked).toEqual([LIST]);
+    it.go();
+    await it.settle(1000);
+    expect(it.asked).toEqual([LIST, LIST]);
+  });
+
   test("starts from the first page when opened on a later one", async () => {
     const it = mount({ url: LIST + "?site=2" });
     it.choose("days:30");

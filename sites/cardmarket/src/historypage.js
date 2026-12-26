@@ -83,9 +83,13 @@
       return Promise.resolve(step(document, location.href));
     }
     panel.word("page 1");
-    return MKM.fetchPage(first).then(function (fetched) {
-      return step(fetched, first);
-    });
+    return MKM.rested(MKM.PACE)
+      .then(function () {
+        return run === token ? MKM.fetchPage(first) : null;
+      })
+      .then(function (fetched) {
+        return fetched ? step(fetched, first) : null;
+      });
   }
 
   function save() {
