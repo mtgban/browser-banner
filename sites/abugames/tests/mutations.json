@@ -107,8 +107,8 @@
   {
     "guard": "the walk starts from the first page",
     "file": "src/historypanel.js",
-    "find": "if (start.page === 1) {",
-    "replace": "if (true) {",
+    "find": "if (start.page !== null && start.page !== 1) {",
+    "replace": "if (false) {",
     "expectFailing": "starts from the first page, whichever the app shows"
   },
   {
@@ -138,5 +138,19 @@
     "find": "return l.sign;",
     "replace": "return l.rows.map(function (r) { return r ? r.number : \"?\"; }).join(\",\");",
     "expectFailing": "every order unreadable fails rather than saying there are none"
+  },
+  {
+    "guard": "a page short of its orders is refused",
+    "file": "src/historypanel.js",
+    "find": "if (!full(l, n, per, count)) {",
+    "replace": "if (false) {",
+    "expectFailing": "a page that stays short of its orders fails, and saves nothing"
+  },
+  {
+    "guard": "a page not drawn yet is waited for",
+    "file": "src/historypanel.js",
+    "find": "return !!l && (l.count !== count || full(l, n, per, count));",
+    "replace": "return !!l;",
+    "expectFailing": "a page drawn in part is waited for"
   }
 ]
