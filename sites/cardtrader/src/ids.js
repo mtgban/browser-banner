@@ -36,6 +36,9 @@ globalThis.CTB = globalThis.CTB || {};
   CTB.LOAD = "Load ids";
   CTB.REFRESH = "Refresh ids";
 
+  // PROFILE is a profile's path, its account's name in it.
+  var PROFILE = /^(?:\/[a-z]{2}-[A-Z]{2})?\/users\/([^/?#]+)\/?$/;
+
   function load(key, fallback) {
     try {
       var got = JSON.parse(localStorage.getItem(key));
@@ -53,12 +56,34 @@ globalThis.CTB = globalThis.CTB || {};
     }
   }
 
-  // token answers with the account's API token, kept or read off its API
-  // page, again when fresh says the kept one was refused.
+  // menuLinks are the links of the account menu, on the page and on a
+  // phone. Its Log out, /users/sign_out, is a link sent with data-method.
+  CTB.menuLinks = function (doc) {
+    return doc.querySelectorAll(".dropdown-menu a[href]:not([data-method]), .mobile-side-menu__item a[href]:not([data-method])");
+  };
+
+  // account is the name of the account doc is shown to, the profile its
+  // menu links to, or "" where the menu links to none or to more than one.
+  CTB.account = function (doc) {
+    var names = [];
+    [].forEach.call(CTB.menuLinks(doc), function (a) {
+      var found = PROFILE.exec(a.getAttribute("href"));
+      if (found && names.indexOf(found[1]) < 0) {
+        names.push(found[1]);
+      }
+    });
+    return names.length === 1 ? names[0] : "";
+  };
+
+  // token answers with the account's API token: the one kept, where it was
+  // kept for the account this page is shown to, or else the one its API
+  // page shows; fresh says the kept one was refused. A token is kept with
+  // its account's name, and not at all where no page names one.
   CTB.token = function (locale, fresh) {
-    var kept = fresh ? "" : load(CTB.TOKEN_KEY, "");
-    if (typeof kept === "string" && kept) {
-      return Promise.resolve(kept);
+    var account = CTB.account(document);
+    var kept = fresh ? null : load(CTB.TOKEN_KEY, null);
+    if (account && kept && kept.account === account && typeof kept.token === "string" && kept.token) {
+      return Promise.resolve(kept.token);
     }
     return net.fetchPage(locale + "/docs/api/full/reference").then(function (doc) {
       var field = doc.querySelector("textarea#token");
@@ -66,7 +91,12 @@ globalThis.CTB = globalThis.CTB || {};
       if (!token) {
         throw new Error(CTB.NO_TOKEN);
       }
-      keep(CTB.TOKEN_KEY, token);
+      // The API page is the session's own, so a name on it outranks this
+      // page's, which another tab may have signed out of since.
+      var owner = CTB.account(doc) || account;
+      if (owner) {
+        keep(CTB.TOKEN_KEY, { account: owner, token: token });
+      }
       return token;
     });
   };

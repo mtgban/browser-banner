@@ -2,7 +2,7 @@
 // CSV or sent to BAN, with the ids kept.
 
 import { test, expect, describe } from "bun:test";
-import { mount, fixture, scryfallOf, TOKEN, DOCS, ITEMS } from "./panel.js";
+import { mount, fixture, scryfallOf, TOKEN, KEPT_TOKEN, DOCS, ITEMS } from "./panel.js";
 
 const PRODUCTS = fixture("inventory.json");
 const EXPANSIONS = [...new Set(PRODUCTS.map((p) => String(p.expansion.id)))].sort((a, b) => a - b);
@@ -99,7 +99,7 @@ describe("CSV", () => {
   });
 
   test("carries the ids kept, and asks for no more", async () => {
-    const it = at({ stored: { "banner-cardtrader-ids": KEPT, "banner-cardtrader-token": TOKEN } });
+    const it = at({ stored: { "banner-cardtrader-ids": KEPT, "banner-cardtrader-token": KEPT_TOKEN } });
     it.csv();
     await it.done();
     expect(it.asked).toEqual([]);
@@ -107,8 +107,16 @@ describe("CSV", () => {
     expect((await rows(it)).slice(1).map((r) => r.split(",")[0])).toEqual(PRODUCTS.map((p) => scryfallOf(p.blueprint_id)));
   });
 
+  test("lists the signed-in account's items, whoever's token is kept", async () => {
+    const it = at({ stored: { "banner-cardtrader-token": { account: "someone-else", token: "their-token" } } });
+    it.csv();
+    await it.done();
+    expect(it.api.map((a) => a.auth)).toEqual(["Bearer " + TOKEN, "Bearer " + TOKEN]);
+    expect(it.asked.map((a) => a.path)).toEqual([DOCS]);
+  });
+
   test("reads the token again when the one kept is refused", async () => {
-    const it = at({ stored: { "banner-cardtrader-token": "old-token" } });
+    const it = at({ stored: { "banner-cardtrader-token": { account: "tester", token: "old-token" } } });
     it.csv();
     await it.done();
     expect(it.api.map((a) => a.auth)).toEqual(["Bearer old-token", "Bearer " + TOKEN, "Bearer " + TOKEN]);
@@ -157,7 +165,7 @@ describe("Load ids", () => {
   });
 
   test("asks them all again where every one is kept", async () => {
-    const it = at({ stored: { "banner-cardtrader-ids": KEPT, "banner-cardtrader-token": TOKEN } });
+    const it = at({ stored: { "banner-cardtrader-ids": KEPT, "banner-cardtrader-token": KEPT_TOKEN } });
     it.button(".ban-ids").click();
     await it.done();
     expect(it.api.slice(2).map((a) => a.expansion)).toEqual(EXPANSIONS);
@@ -185,7 +193,7 @@ describe("the button's word", () => {
   });
 
   test("is Refresh ids once a CSV finds every id kept", async () => {
-    const it = at({ stored: { "banner-cardtrader-ids": KEPT, "banner-cardtrader-token": TOKEN } });
+    const it = at({ stored: { "banner-cardtrader-ids": KEPT, "banner-cardtrader-token": KEPT_TOKEN } });
     expect(it.button(".ban-ids").textContent).toBe("Load ids");
     it.csv();
     await it.done();
@@ -195,7 +203,7 @@ describe("the button's word", () => {
 
 describe("Send to BAN", () => {
   test("opens mtgban's page on the click and hands it the products", async () => {
-    const it = at({ stored: { "banner-cardtrader-ids": KEPT, "banner-cardtrader-token": TOKEN } });
+    const it = at({ stored: { "banner-cardtrader-ids": KEPT, "banner-cardtrader-token": KEPT_TOKEN } });
     it.send();
     expect(it.tabs.map((t) => t.url)).toEqual(["https://mtgban.com/upload/handoff"]);
     await it.settle();

@@ -198,7 +198,7 @@
   {
     "guard": "the token is kept",
     "file": "src/ids.js",
-    "find": "if (typeof kept === \"string\" && kept) {",
+    "find": "if (account && kept && kept.account === account && typeof kept.token === \"string\" && kept.token) {",
     "replace": "if (false) {",
     "expectFailing": "asks only for blueprints not kept, with the token kept"
   },
@@ -330,7 +330,7 @@
   },
   {
     "guard": "the menu's Log out is not a profile",
-    "file": "src/items.js",
+    "file": "src/ids.js",
     "find": "\".dropdown-menu a[href]:not([data-method]), .mobile-side-menu__item a[href]:not([data-method])\"",
     "replace": "\".dropdown-menu a[href], .mobile-side-menu__item a[href]\"",
     "expectFailing": "and not another's profile, nor a page under one"
@@ -572,5 +572,33 @@
     "find": "return BAN.csvText(r.seller);",
     "replace": "return r.seller;",
     "expectFailing": "does not let a seller's name run as a formula"
+  },
+  {
+    "guard": "a kept token is used only for the account it was kept for",
+    "file": "src/ids.js",
+    "find": "if (account && kept && kept.account === account && typeof",
+    "replace": "if (account && kept && typeof",
+    "expectFailing": "a token kept for another account is not used, and the one read is kept in its place"
+  },
+  {
+    "guard": "a page that names no account uses no kept token",
+    "file": "src/ids.js",
+    "find": "if (account && kept && kept.account === account && typeof",
+    "replace": "if (kept && (!account || kept.account === account) && typeof",
+    "expectFailing": "where the page names no account the token is read afresh, and not kept"
+  },
+  {
+    "guard": "a token is kept under the API page's own account",
+    "file": "src/ids.js",
+    "find": "var owner = CTB.account(doc) || account;",
+    "replace": "var owner = account;",
+    "expectFailing": "keeps a token under the account its API page names"
+  },
+  {
+    "guard": "two profiles in the menu name no account",
+    "file": "src/ids.js",
+    "find": "return names.length === 1 ? names[0] : \"\";",
+    "replace": "return names[0] || \"\";",
+    "expectFailing": "the account is the one profile the menu links to, or none"
   }
 ]
