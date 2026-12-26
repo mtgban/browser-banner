@@ -271,7 +271,7 @@
     }
     var controls = document.querySelectorAll(".ban-update, .ban-update-all");
     for (var i = 0; i < controls.length; i++) {
-      controls[i].disabled = state.writing || state.peeking || state.locked;
+      controls[i].disabled = working || state.locked;
     }
     clearTimeout(expiry);
     if (left > 0) {
@@ -785,7 +785,8 @@
   }
 
   // check reads the list and marks the cart with it, and then, once the
-  // cart is marked, calls then when given.
+  // cart is marked, calls then when given. The read holds the panel until
+  // then, so no other update starts in between.
   function check(then) {
     if (state.writing) {
       return;
@@ -796,13 +797,14 @@
     render();
     CKB.fetchList({ signal: controller.signal })
       .then(function (fetched) {
-        if (state.reading !== controller) {
-          return null;
-        }
-        state.reading = null;
-        state.list = fetched;
         return store.then(function (s) {
           return CKB.keptSeen(s, fetched.createdAt).then(function (prices) {
+            // Escape stopped the read, and nothing of it is kept.
+            if (state.reading !== controller) {
+              return null;
+            }
+            state.reading = null;
+            state.list = fetched;
             state.seen = prices;
             state.checked = Date.now();
             state.newer = false;
@@ -826,8 +828,11 @@
       })
       .catch(function (err) {
         // The list came, and marking the cart with it failed; a read begun
-        // since holds the panel.
-        if (!state.reading) {
+        // since holds the panel, and one Escape stopped has nothing to say.
+        if (state.reading === controller) {
+          state.reading = null;
+        }
+        if (!state.reading && !controller.signal.aborted) {
           fail(err && err.message ? err.message : String(err));
         }
       });

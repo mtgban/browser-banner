@@ -245,7 +245,8 @@ Before *Update price* or *Update all* sends anything, the list in hand must
 be the one CK serves: a list checked with CK in the last five minutes is
 taken as such; otherwise a peek (section 5) checks it while the heading says
 `checking API`. A newer list is read first and the cart marked again, and
-the update goes on only for the lines still *better*. A peek that fails
+the update goes on only for the lines still *better*. That read holds the
+panel until the update starts, so no other can start in between. A peek that fails
 tells nothing, and the update goes ahead, CK's answer still deciding.
 
 While a request runs, every *Update price* and *Refresh* is disabled, the
