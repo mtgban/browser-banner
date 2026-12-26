@@ -153,9 +153,41 @@ globalThis.MPB = globalThis.MPB || {};
     }) : [];
   }
 
+  // pickRemove picks "remove" in a quantity list that is the browser's own
+  // select, and answers whether it has one.
+  function pickRemove(select) {
+    var remove = Array.prototype.filter.call(select.options, function (o) {
+      return text(o).toLowerCase() === "remove";
+    })[0];
+    if (!remove) {
+      return false;
+    }
+    remove.selected = true;
+    ["input", "change"].forEach(function (type) {
+      select.dispatchEvent(new Event(type, { bubbles: true }));
+    });
+    return true;
+  }
+
+  // keyRemove picks "remove" in a list ManaPool draws itself, by keyboard,
+  // and answers whether it opened with one.
+  function keyRemove(box) {
+    box.focus();
+    key(box, "ArrowDown");
+    return waitFor(function () {
+      // This box's own list: an item just taken out leaves its list on the
+      // page for a moment, open beside this one.
+      var list = box.ownerDocument.getElementById(box.getAttribute("aria-controls") || "");
+      return list && list.querySelector('[role="option"][data-value="0"][data-highlighted]');
+    }, MPB.OPEN, MPB.TICK).then(function (remove) {
+      key(box, remove ? "Enter" : "Escape");
+      return !!remove;
+    });
+  }
+
   // removeItem takes one item out through its quantity list, as a person
-  // would by keyboard, and answers with the stored listings it took: one,
-  // with its quantity. Where ManaPool took none in time, the error's
+  // would, and answers with the stored listings it took: one, with its
+  // quantity. Where ManaPool took none in time, the error's
   // late(quiet) goes on watching while quiet() says that nothing else is
   // changing the cart, and answers with the listing once the cart has lost
   // that one alone and the item is off the page, or with null.
@@ -167,20 +199,11 @@ globalThis.MPB = globalThis.MPB || {};
     if (!before || !box) {
       return Promise.reject(new Error("ManaPool's cart could not be read"));
     }
-    box.focus();
-    key(box, "ArrowDown");
-    return waitFor(function () {
-      // This box's own list: an item just taken out leaves its list on the
-      // page for a moment, open beside this one.
-      var list = box.ownerDocument.getElementById(box.getAttribute("aria-controls") || "");
-      return list && list.querySelector('[role="option"][data-value="0"][data-highlighted]');
-    }, MPB.OPEN, MPB.TICK)
-      .then(function (remove) {
-        if (!remove) {
-          key(box, "Escape");
+    return Promise.resolve(box.tagName === "SELECT" ? pickRemove(box) : keyRemove(box))
+      .then(function (picked) {
+        if (!picked) {
           throw new Error("ManaPool offered no remove for " + name);
         }
-        key(box, "Enter");
         return waitFor(function () {
           var gone = lost(before);
           return gone.length ? gone : null;

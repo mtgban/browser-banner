@@ -419,6 +419,29 @@ describe("the cart", () => {
     expect(it.names()).toEqual(ALL);
   });
 
+  test("Only this seller takes items out through a quantity list that is a select, and Put back returns them", async () => {
+    const it = mountCart({ select: true });
+    it.press("Seller B", "Only this seller");
+    await it.settle(500);
+    expect(it.picks).toEqual([["Grim Guardian", "remove"], ["Pinnacle Monk // Mystic Peak", "remove"], ["Pyrrhic Revival", "remove"]]);
+    expect(it.stored()).toEqual(["inv-3"]);
+    expect(it.stash().items.map((s) => s.entry.inventoryId)).toEqual(["inv-1", "inv-2", "inv-4"]);
+    expect(it.done()).toBe(true);
+    it.back().click();
+    await it.settle(500);
+    expect(it.stored().sort()).toEqual(["inv-1", "inv-2", "inv-3", "inv-4"]);
+    expect(it.stash()).toBe(null);
+  });
+
+  test("a select with no remove is left as it is, and the run stops", async () => {
+    const it = mountCart({ select: true, noRemove: ["Grim Guardian"] });
+    it.press("Seller A", "Remove seller");
+    await it.settle(400);
+    expect(it.tip()).toBe("ManaPool offered no remove for Grim Guardian; 0 items taken out before it");
+    expect(it.picks).toEqual([]);
+    expect(it.names()).toEqual(ALL);
+  });
+
   test("takes the next item as soon as the last is out of the stored cart, its list still on the page", async () => {
     const it = mountCart({ linger: 400 });
     const before = it.doc.querySelectorAll("li").length;

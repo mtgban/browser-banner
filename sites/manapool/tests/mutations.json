@@ -135,9 +135,23 @@
   {
     "guard": "a list with no remove is closed again",
     "file": "src/cart.js",
-    "find": "key(box, \"Escape\");\n          throw",
-    "replace": "throw",
+    "find": "key(box, remove ? \"Enter\" : \"Escape\");",
+    "replace": "remove && key(box, \"Enter\");",
     "expectFailing": "a list with no remove is closed again, and the run stops"
+  },
+  {
+    "guard": "a quantity list that is a select is picked from, not keyed",
+    "file": "src/cart.js",
+    "find": "box.tagName === \"SELECT\" ? pickRemove(box) : keyRemove(box)",
+    "replace": "keyRemove(box)",
+    "expectFailing": "Only this seller takes items out through a quantity list that is a select, and Put back returns them"
+  },
+  {
+    "guard": "only a select's remove is picked",
+    "file": "src/cart.js",
+    "find": "return text(o).toLowerCase() === \"remove\";",
+    "replace": "return true;",
+    "expectFailing": "a select with no remove is left as it is, and the run stops"
   },
   {
     "guard": "an item is taken out through its own list, not the last one's",

@@ -7,6 +7,9 @@
 //   cart at once and off the page, its list with it, a moment later (or, with
 //   listLinger, the list later still); with empties, the item loses its text
 //   as it goes, and takes names listings that leave the cart with it;
+// - with select, each quantity list is the browser's own select instead, its
+//   options with no value of their own, and picking "remove" takes the item
+//   out the same way;
 // - a write to the stored cart announced by a storage event is synced: new
 //   listings come back under their seller, unless marked sold out.
 
@@ -18,7 +21,7 @@ import { text } from "./panel.js";
 
 const SITE = "https://manapool.com";
 
-export function mountCart({ path = "/cart", refuse = [], noRemove = [], soldOut = [], stash, noSync = false, answer = 2, linger = 80, listLinger = linger, empties = false, takes = [] } = {}) {
+export function mountCart({ path = "/cart", refuse = [], noRemove = [], soldOut = [], stash, noSync = false, answer = 2, linger = 80, listLinger = linger, empties = false, takes = [], select = false } = {}) {
   const window = new Window({ url: SITE + path });
   const time = clock(window);
   window.document.body.innerHTML = text("cart.html");
@@ -32,6 +35,38 @@ export function mountCart({ path = "/cart", refuse = [], noRemove = [], soldOut 
 
   const read = () => JSON.parse(window.localStorage.getItem("manapool-cart"));
   const write = (s) => window.localStorage.setItem("manapool-cart", JSON.stringify(s));
+  // removed is ManaPool taking a listing out, once "remove" is picked.
+  const removed = (listing) => {
+    if (refuse.includes(listing.name)) return;
+    window.setTimeout(() => listing.li.remove(), linger);
+    window.setTimeout(() => {
+      const s = read();
+      const also = listings.filter((l) => takes.includes(l.name)).map((l) => l.id);
+      s.cart.entries = s.cart.entries.filter((e) => e.inventoryId !== listing.id && !also.includes(e.inventoryId));
+      if (empties) listing.li.textContent = "";
+      write(s);
+    }, answer);
+  };
+  const picks = [];
+  if (select) {
+    for (const listing of listings) {
+      const box = doc.createElement("select");
+      box.setAttribute("aria-label", "Update Quantity");
+      for (const v of noRemove.includes(listing.name) ? ["1", "2"] : ["remove", "1", "2"]) {
+        const o = doc.createElement("option");
+        o.textContent = v;
+        o.selected = v === "1";
+        box.appendChild(o);
+      }
+      listing.li.querySelector('[aria-label="Update Quantity"]').replaceWith(box);
+    }
+    doc.addEventListener("change", (event) => {
+      if (event.target.getAttribute("aria-label") !== "Update Quantity") return;
+      const listing = listings.find((l) => l.li === event.target.closest("li"));
+      picks.push([listing.name, event.target.value]);
+      if (event.target.value === "remove") removed(listing);
+    });
+  }
   let lists = 0;
   doc.addEventListener("keydown", (event) => {
     const box = event.target.closest && event.target.closest('[aria-label="Update Quantity"]');
@@ -62,16 +97,7 @@ export function mountCart({ path = "/cart", refuse = [], noRemove = [], soldOut 
       const highlighted = open.querySelector("[data-highlighted]");
       box.removeAttribute("aria-controls");
       window.setTimeout(() => open.remove(), listLinger);
-      if (highlighted.getAttribute("data-value") === "0" && !refuse.includes(listing.name)) {
-        window.setTimeout(() => listing.li.remove(), linger);
-        window.setTimeout(() => {
-          const s = read();
-          const also = listings.filter((l) => takes.includes(l.name)).map((l) => l.id);
-          s.cart.entries = s.cart.entries.filter((e) => e.inventoryId !== listing.id && !also.includes(e.inventoryId));
-          if (empties) listing.li.textContent = "";
-          write(s);
-        }, answer);
-      }
+      if (highlighted.getAttribute("data-value") === "0") removed(listing);
     }
   });
   const announced = [];
@@ -124,6 +150,7 @@ export function mountCart({ path = "/cart", refuse = [], noRemove = [], soldOut 
     doc,
     listings,
     announced,
+    picks,
     // focused is ManaPool's tab coming back into focus, and syncing.
     focused: () => {
       noSync = false;

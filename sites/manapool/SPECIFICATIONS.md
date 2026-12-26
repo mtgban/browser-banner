@@ -144,21 +144,25 @@ events on the key and checks nothing but the key and the new value.
 The cart page lists each seller's items as a `ul` of `li` under one
 seller's links, the seller named in an `h3`. An item shows its name, set,
 finish and condition, and a quantity list (`aria-label="Update Quantity"`)
-whose first option is "remove", value 0. No listing's id is on the page.
+whose first option is "remove". No listing's id is on the page.
 
 The buttons are drawn at the right of the row across a seller's section,
 its name at the left: Remove seller red, Only this seller the panel's blue.
 Where they do not fit beside the name they wrap under it.
 
 - **Remove seller** takes each of that seller's items out in turn, through
-  its own quantity list as a person would by keyboard: focus, ArrowDown
+  its own quantity list as a person would. ManaPool draws that list one of
+  two ways. Where it is the browser's own `select`, its "remove" is picked,
+  known by its word, and the select says it changed (read 2026-12-26 in a
+  live cart of 20). Where it is a button that opens a list of ManaPool's
+  own, it is by keyboard: focus, ArrowDown
   (the list opens with "remove" highlighted), Enter. The next goes as soon
   as the stored cart has lost exactly one listing, a few milliseconds on.
   The item and its list stay on the page some 0.3 s more, so each item's
   list is found by its own button's `aria-controls`, and the run ends once
   the items are off the page. Taken out this quickly, ManaPool asks for one
   new checkout preview for the lot; a second apart, for one each.
-  None of those lists is seen: while a run goes the root carries
+  None of ManaPool's own lists is seen: while a run goes the root carries
   `ban-quiet`, and every `role="listbox"` under it is transparent and out
   of the cursor's way, which would otherwise move the highlight off
   "remove". The class stays until the last list is off the page. The list
