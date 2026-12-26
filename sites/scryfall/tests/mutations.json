@@ -2,7 +2,7 @@
   {
     "guard": "a printing in another language gets no button",
     "file": "src/page.js",
-    "find": "(?:\\/[^/]+)?\\/?$/.exec(pathname);",
+    "find": "(?:\\/([^/]+))?\\/?$/.exec(pathname);",
     "replace": "(?:\\/.*)?$/.exec(pathname);",
     "expectFailing": "a printing in another language is left alone"
   },
@@ -54,5 +54,12 @@
     "find": "svg.appendChild(path(RIM, \"evenodd\"));",
     "replace": "svg.appendChild(path(RIM));",
     "expectFailing": "draws the BAN mark as Scryfall draws a store's, a glyph of paths its CSS fills"
+  },
+  {
+    "guard": "a language with no name after it is no name",
+    "file": "src/page.js",
+    "find": " || LANGUAGES.indexOf(parts[3]) >= 0",
+    "replace": "",
+    "expectFailing": "a printing in another language at its short address is left alone"
   }
 ]

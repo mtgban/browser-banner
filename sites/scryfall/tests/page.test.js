@@ -85,6 +85,13 @@ describe("elsewhere", () => {
     expect(mount("/card/war/1/ja/karn-the-great-creator").count()).toBe(0);
   });
 
+  test("a printing in another language at its short address is left alone", () => {
+    for (const path of ["/card/war/1/ja", "/card/war/1/ja/", "/card/war/1/zhs", "/card/m21/180/de", "/card/hoc/96/dw", "/card/trk/439/tlh"]) {
+      expect([path, mount(path).count()]).toEqual([path, 0]);
+    }
+    expect(mount("/card/unh/36/ow").count()).toBe(2);
+  });
+
   test("a page with no Buy This Card box is left alone", () => {
     expect(mount("/card/m21/180/feline-sovereign", "<div id=main></div>").count()).toBe(0);
   });

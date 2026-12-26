@@ -8,8 +8,10 @@ and foil), `cmr/514` (etched only) and `sld/VS` (foil only).
 
 `https://scryfall.com/card/<set>/<number>/<name>`, rendered on the server.
 `/card/<set>/<number>` alone answers too. A printing in another language is
-at `/card/<set>/<number>/<lang>/<name>`. The number is written as printed,
-and may carry a star (`war/1★`, sent as `1%E2%98%85`) or letters (`sld/VS`).
+at `/card/<set>/<number>/<lang>/<name>`, and at that address with no name,
+where only the code, one of Scryfall's own, tells it from a name. The number
+is written as printed, and may carry a star (`war/1★`, sent as
+`1%E2%98%85`) or letters (`sld/VS`).
 
 "Buy This Card" is
 
