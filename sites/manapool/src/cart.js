@@ -22,6 +22,9 @@ globalThis.MPB = globalThis.MPB || {};
   MPB.OPEN = 1000;
   MPB.WAIT = 3000;
   MPB.LEAVE = 1000;
+  // LATE is how long an item ManaPool did not take out in time is watched
+  // for leaving after all.
+  MPB.LATE = 15000;
   // SYNC is how long Put back waits for ManaPool to sync what it wrote.
   MPB.SYNC = 15000;
 
@@ -131,11 +134,27 @@ globalThis.MPB = globalThis.MPB || {};
     }
   }
 
+  // lost is the listings of before, a stored cart, that the cart no longer
+  // holds.
+  function lost(before) {
+    var after = MPB.stored();
+    return after ? before.cart.entries.filter(function (e) {
+      return !after.cart.entries.some(function (a) {
+        return a.inventoryId === e.inventoryId;
+      });
+    }) : [];
+  }
+
   // removeItem takes one item out through its quantity list, as a person
   // would by keyboard, and answers with the stored listings it took: one,
-  // with its quantity.
+  // with its quantity. Where ManaPool took none in time, the error's
+  // late(quiet) goes on watching while quiet() says that nothing else is
+  // changing the cart, and answers with the listing once the cart has lost
+  // that one alone and the item is off the page, or with null.
   MPB.removeItem = function (li) {
     var before = MPB.stored();
+    // Read first: ManaPool may empty the item as it takes it out.
+    var name = MPB.itemOf(li).name;
     var box = li.querySelector('[aria-label="Update Quantity"]');
     if (!before || !box) {
       return Promise.reject(new Error("ManaPool's cart could not be read"));
@@ -151,22 +170,28 @@ globalThis.MPB = globalThis.MPB || {};
       .then(function (remove) {
         if (!remove) {
           key(box, "Escape");
-          throw new Error("ManaPool offered no remove for " + MPB.itemOf(li).name);
+          throw new Error("ManaPool offered no remove for " + name);
         }
         key(box, "Enter");
         return waitFor(function () {
-          var after = MPB.stored();
-          var gone = after ? before.cart.entries.filter(function (e) {
-            return !after.cart.entries.some(function (a) {
-              return a.inventoryId === e.inventoryId;
-            });
-          }) : [];
+          var gone = lost(before);
           return gone.length ? gone : null;
         }, MPB.WAIT, MPB.TICK);
       })
       .then(function (gone) {
-        if (!gone || gone.length !== 1) {
-          throw new Error("ManaPool did not take out " + MPB.itemOf(li).name);
+        if (!gone) {
+          var err = new Error("ManaPool did not take out " + name);
+          err.item = li;
+          err.late = function (quiet) {
+            return waitFor(function () {
+              var since = quiet() ? lost(before) : [];
+              return since.length === 1 && !li.isConnected ? since : null;
+            }, MPB.LATE);
+          };
+          throw err;
+        }
+        if (gone.length !== 1) {
+          throw new Error("ManaPool's cart lost more than " + name + " at once; check what is left in it");
         }
         return gone;
       });
