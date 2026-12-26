@@ -301,6 +301,7 @@
       offers: offers,
       pages: 1,
       rows: MKM.countRows(document),
+      listed: MKM.articleIDs(document).length,
       // What was on offer here, not what the seller has: nothing was
       // promised beyond this page, so nothing can be short.
       expected: offers.length,
@@ -360,7 +361,7 @@
           // an empty list, and only one of the two is worth reporting.
           return {
             csv: "",
-            note: "None of the " + walked.rows + " offers here could be read",
+            note: "None of the " + walked.listed + " offers here could be read",
           };
         }
         return MKM.fetchRates().then(function (rates) {
@@ -395,9 +396,14 @@
     });
 
     var said = [];
-    var skipped = walked.rows - offers.length;
+    var skipped = walked.listed - offers.length;
     if (skipped > 0) {
       said.push(skipped + " skipped");
+    }
+    // An offer drawn again is not one left out.
+    var repeated = walked.rows - walked.listed;
+    if (repeated > 0) {
+      said.push(repeated + " repeated");
     }
     var foreign = MKM.foreignCount(offers);
     if (foreign > 0) {
@@ -416,7 +422,8 @@
       // like any other last page. Unsaid, the file is indistinguishable
       // from a small seller's complete one.
       said.push("capped at 100 pages");
-    } else if (walked.expected && walked.rows < walked.expected) {
+    }
+    if (walked.expected && walked.listed < walked.expected) {
       // The first page promised more than turned up. A sale mid-walk
       // shifts every later offer up a place and one falls between two
       // fetches.
@@ -435,9 +442,10 @@
     // Told apart from the ordinary shortfall by the size of it: an offer
     // sold mid-walk shifts the rest up a place and one falls between two
     // fetches, which is the note above. A whole page is not a sale.
-    var missing = walked.expected ? walked.expected - walked.rows : 0;
+    //
+    // A capped list promises its first 2000, and is held to them.
+    var missing = walked.expected ? walked.expected - walked.listed : 0;
     if (
-      !walked.capped &&
       !walked.stopped &&
       walked.perPage > 0 &&
       missing >= walked.perPage
@@ -445,7 +453,7 @@
       return {
         csv: "",
         note:
-          "Only " + walked.rows + " of " + walked.expected +
+          "Only " + walked.listed + " of " + walked.expected +
           " offers came back, so nothing was saved",
       };
     }

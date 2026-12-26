@@ -338,7 +338,7 @@
   {
     "guard": "the first page's size is kept for the shortfall",
     "file": "src/pages.js",
-    "find": "perPage = here;",
+    "find": "perPage = listed;",
     "replace": "perPage = 0;",
     "expectFailing": "it reports how big a page was, for measuring a shortfall in pages"
   },
@@ -810,5 +810,26 @@
     "find": "return MKM.rested(MKM.PACE)",
     "replace": "return Promise.resolve()",
     "expectFailing": "keeps the pace when stopped and started again on a later page"
+  },
+  {
+    "guard": "completeness is counted in offers, not rows",
+    "file": "src/content.js",
+    "find": "walked.expected ? walked.expected - walked.listed : 0",
+    "replace": "walked.expected ? walked.expected - walked.rows : 0",
+    "expectFailing": "and a page read twice does not stand in for the one it replaced"
+  },
+  {
+    "guard": "a capped list is held to its count",
+    "file": "src/content.js",
+    "find": "      !walked.stopped &&\n      walked.perPage",
+    "replace": "      !walked.capped &&\n      !walked.stopped &&\n      walked.perPage",
+    "expectFailing": "and a capped list is held to the count it shows"
+  },
+  {
+    "guard": "an offer listed on two pages is counted once",
+    "file": "src/pages.js",
+    "find": "if (!drawn[id]) {",
+    "replace": "if (true) {",
+    "expectFailing": "a row seen twice is carried once"
   }
 ]
