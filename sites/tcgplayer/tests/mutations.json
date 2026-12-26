@@ -792,7 +792,7 @@
   },
   {
     "guard": "a thread's link is only on the Message Center",
-    "file": "src/messages.js",
+    "file": "src/read.js",
     "find": "return path === \"/myaccount/messagecenter\" || path.indexOf(\"/myaccount/messagecenter/\") === 0;",
     "replace": "return path.indexOf(\"/myaccount/messagecenter\") === 0;",
     "expectFailing": "stays off a path that only begins like the Message Center's"
@@ -807,8 +807,8 @@
   {
     "guard": "a link asking for the search already held posts nothing",
     "file": "src/page.js",
-    "find": "if (asked.id !== filter.search || range !== filter.range) {",
-    "replace": "if (true) {",
+    "find": "&& (asked.id !== filter.search || range !== filter.range)) {",
+    "replace": "&& true) {",
     "expectFailing": "posts nothing when the list already holds that search"
   },
   {
@@ -922,5 +922,26 @@
     "find": "    } catch (err) {\n      return \"\";\n    }",
     "replace": "    } catch (err) {\n      throw err;\n    }",
     "expectFailing": "a cart cookie that does not decode is no cart key"
+  },
+  {
+    "guard": "only the Message Center's link searches",
+    "file": "src/page.js",
+    "find": "if (TCGB.fromMessages(document.referrer) && (",
+    "replace": "if (true && (",
+    "expectFailing": "searches nothing for a link from anywhere but the Message Center"
+  },
+  {
+    "guard": "the Message Center is this origin's",
+    "file": "src/read.js",
+    "find": "return from.origin === location.origin && TCGB",
+    "replace": "return TCGB",
+    "expectFailing": "searches nothing for a link from anywhere but the Message Center"
+  },
+  {
+    "guard": "the thread's link says where it was",
+    "file": "src/messages.js",
+    "find": "  link.referrerPolicy = \"same-origin\";\n",
+    "replace": "",
+    "expectFailing": "the link names the thread as its referrer whatever the page's policy"
   }
 ]

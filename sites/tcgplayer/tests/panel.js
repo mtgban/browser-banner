@@ -32,6 +32,7 @@ export function mount(options = {}) {
   const time = clock(window);
   const document = window.document;
   document.body.innerHTML = options.body ?? session.html(1);
+  Object.defineProperty(document, "referrer", { value: options.referrer ?? "", configurable: true });
 
   window.fetch = (url, init = {}) => {
     const asked = String(url);

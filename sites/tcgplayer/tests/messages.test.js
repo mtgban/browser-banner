@@ -22,6 +22,10 @@ describe("a thread's order number", () => {
     expect(p.panel === null).toBe(true);
   });
 
+  test("the link names the thread as its referrer whatever the page's policy", () => {
+    expect(link(thread()).getAttribute("referrerpolicy") ?? link(thread()).referrerPolicy).toBe("same-origin");
+  });
+
   test("a seller order links the same way", () => {
     const p = thread({ change: (h) => h.replaceAll("260704-1A2B", "1A2B3C4D-100000-10000") });
     expect(link(p).getAttribute("href")).toBe("/myaccount/orderhistory#ban-search=1A2B3C4D-100000-10000&year=2026");
@@ -54,8 +58,10 @@ describe("a thread's order number", () => {
 });
 
 describe("the order history, asked by a link", () => {
+  const asked = (options) => mount({ referrer: THREAD, ...options });
+
   test("searches the order in its year, as a click on its number does", () => {
-    const p = mount({ url: HISTORY + "#ban-search=260704-1A2B&year=2025" });
+    const p = asked({ url: HISTORY + "#ban-search=260704-1A2B&year=2025" });
     expect(p.submitted).toEqual([{ __RequestVerificationToken: "TOKEN", ClearSessionFilters: "False", SearchString: "260704-1A2B", DateRange: "2025" }]);
     // Taken from the address, so a reload does not search again.
     expect(p.window.location.hash).toBe("");
@@ -64,20 +70,33 @@ describe("the order history, asked by a link", () => {
 
   test("keeps the range for a link with no year, or one the dropdown does not offer", () => {
     for (const hash of ["#ban-search=260704-1A2B", "#ban-search=260704-1A2B&year=2015"]) {
-      const p = mount({ url: HISTORY + hash });
+      const p = asked({ url: HISTORY + hash });
       expect(p.submitted.map((s) => [s.SearchString, s.DateRange])).toEqual([["260704-1A2B", "Last 30 Days"]]);
     }
   });
 
   test("posts nothing when the list already holds that search", () => {
-    const p = mount({ url: HISTORY + "#ban-search=260704-1A2B&year=2025", range: "2025", search: "260704-1A2B" });
+    const p = asked({ url: HISTORY + "#ban-search=260704-1A2B&year=2025", range: "2025", search: "260704-1A2B" });
     expect(p.submitted).toEqual([]);
     expect(p.window.location.hash).toBe("");
   });
 
   test("searches nothing for a fragment that is not an order number", () => {
     for (const hash of ["#ban-search=<b>", "#ban-search=260704-1A2B&year=2025&x=1", "#search=260704-1A2B"]) {
-      expect(mount({ url: HISTORY + hash }).submitted).toEqual([]);
+      expect(asked({ url: HISTORY + hash }).submitted).toEqual([]);
+    }
+  });
+
+  test("searches nothing for a link from anywhere but the Message Center", () => {
+    for (const referrer of [
+      "",
+      "https://evil.example/myaccount/messagecenter/thread/1",
+      "https://store.tcgplayer.com/myaccount/orderhistory",
+      "https://www.tcgplayer.com/myaccount/messagecenter/thread/1",
+    ]) {
+      const p = asked({ url: HISTORY + "#ban-search=260704-1A2B&year=2025", referrer });
+      expect(p.submitted).toEqual([]);
+      expect(p.window.location.hash).toBe("");
     }
   });
 });

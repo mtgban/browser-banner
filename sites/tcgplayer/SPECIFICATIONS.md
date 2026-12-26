@@ -201,7 +201,12 @@ link carries none. The history (`page.js`) reads that fragment, takes it
 out of the address, so a reload does not search again, and searches as a
 click on the number does, in that year when the dropdown offers it, unless
 the session already holds that search in that range. A fragment whose
-number is not an order number searches nothing. The Message Center's page
+number is not an order number searches nothing, and neither does one on a
+page reached from anywhere but the Message Center: the search stays in the
+session, so no other site's link may set it. The link carries
+`referrerpolicy="same-origin"`, so the history is told the thread's address
+whatever policy TCGplayer's page sets; the address pasted by hand has no
+referrer and opens the list as it is. The Message Center's page
 carries no `__RequestVerificationToken`, so the search cannot be posted
 from there; a fragment stays in the tab and is never sent to TCGplayer.
 

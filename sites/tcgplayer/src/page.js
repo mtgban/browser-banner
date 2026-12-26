@@ -429,12 +429,13 @@ globalThis.TCGB = globalThis.TCGB || {};
   // The Message Center links a thread's order here (messages.js), with the
   // number and its year in the address's fragment. It is searched as a click
   // on the number searches, unless the list already holds that search. The
-  // fragment goes first, so a reload does not search again.
+  // fragment goes first, so a reload does not search again. The search is
+  // kept in the session, so only a link from the Message Center makes one.
   var asked = TCGB.searchAsked(location.hash);
   if (asked) {
     history.replaceState(null, "", location.pathname + location.search);
     var range = filter.years.indexOf(asked.year) >= 0 ? asked.year : filter.range;
-    if (asked.id !== filter.search || range !== filter.range) {
+    if (TCGB.fromMessages(document.referrer) && (asked.id !== filter.search || range !== filter.range)) {
       search({ id: asked.id, date: asked.year ? { year: asked.year } : null });
     }
   }
