@@ -114,9 +114,9 @@ named for how `internal/docparse`'s `ParseHeader` reads it. Changing one
 without checking that file silently turns a resolved row into a name-matched
 one, or a header holding "number" into the card's variant.
 
-`/upload/handoff` takes a list only from the sites in its `handoff_origins`,
-infrastructure config and not code. When a change here needs one there, land
-the site side first: an extension that speaks a protocol the deployment does
+`/upload/handoff` takes a list from any site; `handoff_origins`, infrastructure
+config and not code, only names the site it came from. When a change here
+needs one there, land the site side first: an extension that speaks a protocol the deployment does
 not serve is broken in a way the person using it cannot fix.
 
 Only public repositories are named in this one.

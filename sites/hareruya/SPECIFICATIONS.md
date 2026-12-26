@@ -74,8 +74,8 @@ order is all zeros.
 
 Read from the page on the click. One line per row with copies, in the
 page's order: Name, Set, Variant, Finish, Condition, Language, Quantity,
-Price, Yen, Title, headed so mtgban's upload reads each; Yen and Title are
-read by no rule. The upload reads the collector number and a line's other
+Price, Yen, Title, headed so mtgban's upload reads each; Language, Yen and
+Title are read by no rule. The upload reads the collector number and a line's other
 words from one column, so Variant carries both.
 
 `split.js` takes the line apart, and mtgban's matcher finds the printing:
@@ -117,8 +117,8 @@ day's rate from the feed go-mtgban reads; with no rate it is empty, and
 counted. Left out and counted: a row with no copies, and a row whose count,
 amount or name does not read. A canceled order has no cards to send. Send to
 BAN opens mtgban's `/upload/handoff` on the click, and hands it the CSV once
-the rate is in; mtgban takes it once `https://www.hareruyamtg.com` is one of
-its `handoff_origins`.
+the rate is in; its results name the store once `https://www.hareruyamtg.com`
+is one of mtgban's `handoff_origins`.
 
 ## 5. The panel
 

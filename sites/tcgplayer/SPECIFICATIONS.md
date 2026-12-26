@@ -367,11 +367,10 @@ not in English (docparse reads no language, so the product id would price
 the English printing), and lines not read whole. A refunded order's tooltip says the refund does not
 name its cards.
 
-**Site side.** mtgban-website's handoff page answers only origins in its
-`handoff_origins` (the infrastructure file, edited from the admin tab):
+**Site side.** mtgban-website's handoff page takes a list from any site, and
+names the ones in its `handoff_origins` (the infrastructure file, edited from the admin tab):
 `"https://store.tcgplayer.com": {"name": "TCGplayer"}`. It must be `store.`,
-the origin of the window that opens the tab and posts to it. Without the
-entry the page never says it is listening, and the send waits. The handoff
+the origin of the window that opens the tab and posts to it. The handoff
 lands in whichever mode, uploader or buylist, the reader last used.
 
 ## 7. The panel

@@ -161,8 +161,8 @@ the walk fails rather than leaving out every order after it.
 The upload needs mtgban's session, and its cookie is not sent on a request
 made from another site. So the rows go to a page of mtgban's own,
 `/upload/handoff`, opened by the visitor's click, and that page uploads them.
-It takes a list only from the sites in mtgban-website's `handoff_origins`,
-so a store's origin has to be listed there for its Send to BAN to work.
+It takes a list from any site, for a visitor whose account may upload;
+mtgban-website's `handoff_origins` only name the site a list came from.
 
 Each game has its own deployment (`core/handoff.js`, `HOSTS`); Magic's is
 `mtgban.com`. Cardmarket sends every game it and BAN share; ABU Games, whose
@@ -194,14 +194,12 @@ https://mtgban.com/upload/handoff#mtgban-handoff-rows=<{csv, rows, source}>
 ```
 
 The list is JSON, percent-encoded, in the fragment, which no server is sent.
-mtgban's page removes it from the address at once and takes it when the
-referrer's origin is an allowed one, so the link sends its origin
-(`referrerpolicy="origin"`). Where reading outlasts what the browser lets one
+mtgban's page removes it from the address at once and takes it, whatever the
+referrer; the link sends its origin alone (`referrerpolicy="origin"`). Where reading outlasts what the browser lets one
 click open, the panel asks for a second press.
 
-A referrer says which site a link was on and not who wrote it: anyone who can
-place a link on an allowed site can have whoever follows it price a list. The
-message route cannot be used that way. mtgban-website documents both.
+Anyone who can have a visitor follow such a link can have them price a list
+of their choosing.
 
 ## 8. Tests
 

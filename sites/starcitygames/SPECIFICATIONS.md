@@ -104,8 +104,8 @@ on these pages and is not known of.
 
 Read from the page itself on the click; nothing is asked. One line per
 card kept, in the page's order: Name, Set, Number, Finish, Condition,
-Language, Quantity, Price, SKU, headed so mtgban's upload reads them. Price
-is what was paid for each copy, as the store's script has printed it beside
+Language, Quantity, Price, SKU, headed so mtgban's upload reads them, all but
+Language, which it reads by no rule. Price is what was paid for each copy, as the store's script has printed it beside
 the card. Where it has not, the discount is taken off to the cent, which
 gives what it prints beside all five cards of the saved order with a coupon;
 it is empty where the discount is not one whole percent or the totals do not
@@ -129,8 +129,8 @@ Every card on the saved orders is found exactly.
 Left out and counted: refunded copies of anything, another game's cards,
 products that are not singles (a SKU not starting `SGL-`), and lines that do
 not read. Send to BAN opens mtgban's `/upload/handoff` and hands it the CSV;
-mtgban takes it because `https://starcitygames.com` is one of its
-`handoff_origins`.
+its results name the store, since `https://starcitygames.com` is one of
+mtgban's `handoff_origins`.
 
 ## 5. The panel
 

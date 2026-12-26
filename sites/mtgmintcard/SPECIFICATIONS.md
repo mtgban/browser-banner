@@ -79,7 +79,7 @@ Nonfoil for Regular and Foil for Foil; Condition the Condition column, NM,
 SP, or MP for Played; Price what a copy cost after the coupon. A coupon that
 is one whole percent of the Sub Total, to the cent, comes off each copy by
 that percent, rounded to the cent; any other leaves every price empty, and
-the panel counts them. Product ID is the store's own, and Product ID and
+the panel counts them. Product ID is the store's own; it, Language and
 Title are read by no rule. A row whose finish, condition, copies or price
 does not read is left out and counted; one whose name or edition the page
 cut is sent and counted. Where a row or a total does not read, or the lines
