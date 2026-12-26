@@ -46,7 +46,21 @@
     "file": "src/split.js",
     "find": "if (finish === \"Foil\" && /\\bEtched\\b/.test(out.variant)) {",
     "replace": "if (false) {",
-    "expectFailing": "reads an etched foil, by its finish or its variant"
+    "expectFailing": "reads an etched foil, by its finish or its variant, and says so in both"
+  },
+  {
+    "guard": "an etched card is etched in its variant",
+    "file": "src/split.js",
+    "find": "out.variant = (out.variant + \" Etched\").trim();",
+    "replace": "",
+    "expectFailing": "reads an etched foil, by its finish or its variant, and says so in both"
+  },
+  {
+    "guard": "a variant says Etched once",
+    "file": "src/split.js",
+    "find": "out.finish === \"Etched\" && !/\\bEtched\\b/.test(out.variant)",
+    "replace": "out.finish === \"Etched\"",
+    "expectFailing": "reads an etched foil, by its finish or its variant, and says so in both"
   },
   {
     "guard": "a language comes off the tail",

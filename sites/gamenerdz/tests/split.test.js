@@ -54,8 +54,9 @@ describe("a title", () => {
     expect(split("Peek (10E-094) - Tenth Edition (NM)").condition).toBe("NM");
   });
 
-  test("reads an etched foil", () => {
-    expect(split("Sol Ring (CMR-472) - Commander Legends Etched Foil")).toMatchObject({ set: "Commander Legends", finish: "Etched" });
+  test("reads an etched foil, and says so in the variant", () => {
+    expect(split("Sol Ring (CMR-472) - Commander Legends Etched Foil")).toMatchObject({ set: "Commander Legends", finish: "Etched", number: "472", variant: "472 Etched" });
+    expect(split("Sol Ring (CMR-472) - Commander Legends: (Etched) Etched Foil").variant).toBe("472 Etched");
   });
 
   test("takes a title with no code's number from its SKU, where that is a single's", () => {

@@ -117,7 +117,11 @@ no rule. `split.js` takes the title apart:
   number, so neither is taken; such a title is not a single's.
 - **Variant** is the number, then the brackets before the code and the
   treatments after the set (`004 Showcase Borderless`).
-- **Finish** is Foil, Etched (`Etched Foil`) or Nonfoil.
+- **Finish** is Foil, Etched (`Etched Foil`) or Nonfoil. An etched card
+  carries `Etched` in Variant too, since the upload reads no etched finish
+  from the Finish column: through `internal/docparse`, with the 2026-12-16
+  datastore, `Counterspell`, Modern Horizons 2, `267 Retro Frame` with no id
+  is the nonfoil, and `267 Retro Frame Etched` the etched one.
 - **Condition** is the grade in the upload's word: none or NM is NM, LP SP,
   MP MP, HP HP. A grade not known is no single's. Only NM and LP were seen.
 

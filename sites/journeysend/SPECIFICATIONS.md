@@ -100,7 +100,11 @@ Grade [Foil] [Language]`, apart:
   SP, Medium Play MP, Heavy Play HP, Damaged / Poor PO. A grade not known is
   no single's.
 - **Finish** is Foil, Etched (`Etched Foil`, or Foil with Etched in the
-  variant) or Nonfoil.
+  variant) or Nonfoil. An etched card carries `Etched` in Variant too, since
+  the upload reads no etched finish from the Finish column: through
+  `internal/docparse`, with the 2026-12-16 datastore, `Counterspell`,
+  Modern Horizons 2, `Retro Frame` with no id is the nonfoil 267, and
+  `Retro Frame Etched` the etched one.
 - **Language** is a word after the finish, or empty.
 
 Price is a copy's price as the page lists it, before any discount code:
