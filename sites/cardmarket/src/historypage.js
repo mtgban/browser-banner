@@ -31,12 +31,40 @@
   }
 
   // walk reads pages from the first until the list ends or an order is
-  // older than the range, and answers with the orders in it.
+  // older than the range, and answers with the orders in it. It throws when
+  // the list moved, or ended before the count it prints was reached.
   function walk(c, since, token) {
     var orders = [];
     var seen = Object.create(null);
     var unreadable = 0;
     var pages = 0;
+    var said = null;
+
+    // check refuses a page that is not one of this list as it stood when the
+    // walk began.
+    function check(doc) {
+      if (!doc.querySelector("#StatusTable")) {
+        throw new Error("Nothing saved: page " + (pages + 1) + " came back without its orders");
+      }
+      var count = MKM.totalSaid(doc);
+      if (said === null) {
+        said = count;
+      } else if (count !== said) {
+        throw new Error("Nothing saved: the list changed; reload the page and try again");
+      }
+    }
+
+    // ended refuses a list that ran out short of its count. A list of one
+    // page may print none, and then there is nothing to hold it to.
+    function ended(doc) {
+      if (MKM.capped(doc)) {
+        throw new Error("Nothing saved: Cardmarket lists only the first " + said + " orders");
+      }
+      var read = Object.keys(seen).length + unreadable;
+      if (said ? read !== MKM.totalCount(doc) : pages > 1) {
+        throw new Error("Nothing saved: read " + read + " of " + (said || "an unknown number of") + " orders");
+      }
+    }
 
     // take keeps a page's orders in range, and says whether one was older.
     function take(doc) {
@@ -63,8 +91,12 @@
       if (run !== token) {
         return null;
       }
+      check(doc);
       var past = take(doc);
       var next = MKM.nextPageURL(doc, href);
+      if (!past && !next) {
+        ended(doc);
+      }
       if (past || !next) {
         return { orders: orders, pages: pages, unreadable: unreadable, read: Object.keys(seen).length };
       }
@@ -80,7 +112,9 @@
 
     var first = MKM.firstPageURL(location.href);
     if (!first) {
-      return Promise.resolve(step(document, location.href));
+      return Promise.resolve().then(function () {
+        return step(document, location.href);
+      });
     }
     panel.word("page 1");
     return MKM.rested(MKM.PACE)
