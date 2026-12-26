@@ -79,8 +79,10 @@ that percent, rounded to the cent; any other leaves every price empty, and
 the panel counts them. Product ID is the store's own, and Product ID and
 Title are read by no rule. A row whose finish, condition, copies or price
 does not read is left out and counted; one whose name or edition the page
-cut is sent and counted. A cancelled or refunded purchase has no cards to
-send. The file is `mintcard-order-<n>.csv`.
+cut is sent and counted. Where a row or a total does not read, or the lines
+do not come to the Sub Total in copies and amount, a card may be missing:
+the lines are sent and the panel says to check them, and why. A cancelled
+or refunded purchase has no cards to send. The file is `mintcard-order-<n>.csv`.
 
 ## 4. A sale's cards
 
@@ -88,7 +90,9 @@ The same columns, one line a product and grade: New is NM, Slightly Played
 SP, Played MP, Poor HP, each at what the store paid for that copy. A copy
 still Unverified goes at the offer with no condition, and the panel counts
 them. A copy Missing, or graded nothing, was not bought, and is left out and
-counted. A product whose grades are not its copies is left out. The file is
+counted. A product whose grades are not its copies is left out. A row that
+does not read, or offers that do not come to the offer's Sub Total, are
+said as a purchase's are. The file is
 `mintcard-sale-<n>.csv`.
 
 ## 5. The order history

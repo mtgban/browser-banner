@@ -31,7 +31,8 @@ globalThis.MMCB = globalThis.MMCB || {};
     return (out.length ? "; left out: " + out.join(", ") : "") +
       (r.pending ? "; " + plural(r.pending, "copy", "copies") + " not yet graded, at the offer with no condition" : "") +
       (r.unpriced ? "; " + plural(r.unpriced, "line", "lines") + " without a price, the coupon not known for each" : "") +
-      (r.cut ? "; " + plural(r.cut, "line", "lines") + " whose name or set the page cut short" : "");
+      (r.cut ? "; " + plural(r.cut, "line", "lines") + " whose name or set the page cut short" : "") +
+      (r.why ? "; check the lines against the page: " + r.why : "");
   };
 
   // listPanel makes the panel, given o: read(), answering what
