@@ -81,6 +81,17 @@ describe("the history's page", () => {
   });
 });
 
+describe("the history's pager", () => {
+  test("is refused where it names no next page and does not end in a disabled link", () => {
+    const renamed = (x) => x.querySelector('[data-original-title=" Next Page "]').setAttribute("data-original-title", "Older");
+    expect(() => MMCB.nextURL(doc("list-first.html", renamed))).toThrow(MMCB.NO_PAGER);
+  });
+
+  test("is no more pages where the history draws none", () => {
+    expect(MMCB.nextURL(doc("list-last.html", (x) => x.querySelector(".pagination").remove()))).toBe("");
+  });
+});
+
 describe("a purchase's page", () => {
   test("reads its number, date, status, lines and totals", () => {
     const tracked = doc("order-plain.html", (x) => (x.querySelectorAll("dd")[2].innerHTML = "Shipped by USPS<br>[Tracking #: <a>0000</a>]"));

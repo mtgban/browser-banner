@@ -14,6 +14,7 @@ globalThis.MMCB = globalThis.MMCB || {};
   MMCB.fetchPage = net.fetchPage;
   MMCB.after = net.after;
   MMCB.NO_LIST = "MTGMintCard answered with no order history; sign in and try again";
+  MMCB.NO_PAGER = "MTGMintCard's order history does not say where its next page is; nothing saved";
   MMCB.NO_ORDER = "MTGMintCard answered with no order; sign in and try again";
 
   MMCB.PURCHASE = "Purchase";
@@ -109,7 +110,8 @@ globalThis.MMCB = globalThis.MMCB || {};
 
   // nextURL is the history's next page after doc, or "" on its last. The
   // page writes the link's name in its title, which its own script moves
-  // to data-original-title once it runs.
+  // to data-original-title once it runs. The last page's pager ends in a
+  // disabled link in its place; a pager with neither is refused.
   MMCB.nextURL = function (doc) {
     var links = doc.querySelectorAll(".pagination a[href]");
     for (var i = 0; i < links.length; i++) {
@@ -118,6 +120,9 @@ globalThis.MMCB = globalThis.MMCB || {};
         var to = new URL(links[i].getAttribute("href"), location.href);
         return to.pathname + to.search;
       }
+    }
+    if (doc.querySelector(".pagination") && !doc.querySelector(".pagination > li.disabled:last-child")) {
+      throw new Error(MMCB.NO_PAGER);
     }
     return "";
   };

@@ -40,6 +40,14 @@ describe("the history", () => {
     expect(it.tip()).toBe("Saved mintcard-orders-all.csv: 20 orders");
   });
 
+  test("saves nothing where the pager is not one it knows", async () => {
+    const renamed = (x) => x.querySelector('[data-original-title=" Next Page "]').setAttribute("data-original-title", "Older");
+    const it = await walk("all", { pages: [page("list-first.html", renamed), PAGES[1]] });
+    expect(it.saved).toEqual([]);
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toBe(it.MMCB.NO_PAGER);
+  });
+
   test("a purchase's line is its page's totals, after its coupon, with the credit it earned", async () => {
     const got = await lines(await walk("all"));
     expect(got[1]).toBe("700001,2026-11-26,Purchase,Shipped by USPS,34,21.26,0.00,3.50,24.76,1.06,");

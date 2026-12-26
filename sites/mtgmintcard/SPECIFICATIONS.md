@@ -29,7 +29,9 @@ Cross-Origin-Opener-Policy, so Send to BAN goes by message.
   followed by `[Tracking #: <n>]`. The date is `Mar 02, 2026`. The page says
   nothing of how many records there are. Its pager's next link carries
   `title=" Next Page "`, which the page's own script moves to
-  `data-original-title`; the last page has none. The total is the purchase's
+  `data-original-title`; the last page's pager ends in a disabled link
+  instead. A pager with neither is not one this knows, and the history is
+  refused rather than ended there. The total is the purchase's
   Total, or, for a sale, mostly but not always one of its two Total Store
   Credits, so the history takes neither from the list.
 - **A purchase** is headed "Order Detail". Its lines are `dl`s, of which
