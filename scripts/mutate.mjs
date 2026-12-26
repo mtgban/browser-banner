@@ -33,6 +33,22 @@ function pattern(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+// isTest says whether a "(fail)" line is the named test's, whole: bun prints
+// "(fail) describe > name [1.23ms]", and one name can open or close another.
+export function isTest(line, name) {
+  const said = line.replace(/^\(fail\) /, "").replace(/ \[[\d.]+m?s\]$/, "");
+  return said === name || said.endsWith(" > " + name);
+}
+
+// testsNamed is the full names of the tests an entry's expectFailing can
+// mean, among the sources of a site's test files: the one it is, or else
+// every one it is part of. An entry is good only where that is one test.
+export function testsNamed(sources, name) {
+  const all = sources.flatMap((text) => [...text.matchAll(/\btest(?:\.\w+(?:\([^)]*\))?)?\(\s*("(?:[^"\\]|\\.)*")/g)].map((m) => JSON.parse(m[1])));
+  const exact = all.filter((test) => test === name);
+  return exact.length ? exact : all.filter((test) => test.includes(name));
+}
+
 // tracked is what git would track under dir, relative to it.
 function tracked(dir) {
   const listed = spawnSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
@@ -80,8 +96,7 @@ function mutate(site) {
   const testFiles = readdirSync(join(dir, "tests"))
     .filter((file) => file.endsWith(".test.js"))
     .map((file) => "tests/" + file);
-  // holding is the test files whose source names a test.
-  const holding = (test) => testFiles.filter((file) => readFileSync(join(dir, file), "utf8").includes(test));
+  const sources = testFiles.map((file) => readFileSync(join(dir, file), "utf8"));
 
   const repo = mkdtempSync(join(tmpdir(), "browser-banner-" + name + "-"));
   const copy = join(repo, relative(root, dir));
@@ -100,12 +115,14 @@ function mutate(site) {
     }
 
     for (const m of mutations) {
-      const files = holding(m.expectFailing);
-      if (!files.length) {
-        console.log(`UNKNOWN  ${name}: ${m.guard}: no test file names "${m.expectFailing}"`);
+      const named = testsNamed(sources, m.expectFailing);
+      if (named.length !== 1) {
+        console.log(`UNKNOWN  ${name}: ${m.guard}: ${named.length} tests are named "${m.expectFailing}"`);
         missed++;
         continue;
       }
+      const test = named[0];
+      const files = testFiles.filter((file, i) => testsNamed([sources[i]], test).includes(test));
       const file = join(copy, m.file);
       const original = readFileSync(file, "utf8");
       const found = original.split(m.find).length - 1;
@@ -116,10 +133,10 @@ function mutate(site) {
         continue;
       }
       writeFileSync(file, original.replace(m.find, () => m.replace));
-      const result = run(copy, [...files, "-t", pattern(m.expectFailing)]);
+      const result = run(copy, [...files, "-t", "(^| )" + pattern(test) + "$"]);
       writeFileSync(file, original);
 
-      if (result.status !== 0 && result.failed.some((line) => line.includes(m.expectFailing))) {
+      if (result.status !== 0 && result.failed.some((line) => isTest(line, test))) {
         console.log(`caught   ${name}: ${m.guard}`);
         continue;
       }
@@ -144,15 +161,21 @@ function mutate(site) {
   return missed;
 }
 
-const sites = process.argv.length > 2 ? process.argv.slice(2) : guarded();
-if (!sites.length) {
-  throw new Error("no site has a tests/mutations.json");
-}
-let missed = 0;
-for (const site of sites) {
-  if (!existsSync(join(resolve(root, site), "tests/mutations.json"))) {
-    throw new Error(site + " has no tests/mutations.json");
+function main() {
+  const sites = process.argv.length > 2 ? process.argv.slice(2) : guarded();
+  if (!sites.length) {
+    throw new Error("no site has a tests/mutations.json");
   }
-  missed += mutate(site);
+  let missed = 0;
+  for (const site of sites) {
+    if (!existsSync(join(resolve(root, site), "tests/mutations.json"))) {
+      throw new Error(site + " has no tests/mutations.json");
+    }
+    missed += mutate(site);
+  }
+  process.exitCode = missed ? 1 : 0;
 }
-process.exitCode = missed ? 1 : 0;
+
+if (import.meta.main) {
+  main();
+}
