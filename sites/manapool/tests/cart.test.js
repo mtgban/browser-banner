@@ -210,6 +210,32 @@ describe("the cart", () => {
     expect(it.tip()).toBe("Put back 1 item");
   });
 
+  const grim = (quantitySelected) => ({ entry: { inventoryId: "inv-1", quantitySelected }, seller: { slug: "seller-a", name: "Seller A" }, item: { name: "Grim Guardian" } });
+
+  test("a listing set aside again is in stash once, with the larger quantity", async () => {
+    const it = mountCart({ stash: { items: [grim(3)] } });
+    it.press("Seller B", "Only this seller");
+    await it.settle(500);
+    expect(it.stash().items.map((s) => [s.entry.inventoryId, s.entry.quantitySelected])).toEqual([["inv-1", 3], ["inv-2", 1], ["inv-4", 1]]);
+    expect(it.word()).toBe("3 in stash");
+    it.back().click();
+    await it.settle(400);
+    expect(it.announced.at(-1).map((c) => c.slice(0, 2))).toEqual([["inv-1", 3], ["inv-2", 1], ["inv-4", 1]]);
+    expect(it.stored().sort()).toEqual(["inv-1", "inv-2", "inv-3", "inv-4"]);
+    expect(it.tip()).toBe("Put back 3 items");
+  });
+
+  test("a stash that holds a listing twice puts it back once", async () => {
+    const it = mountCart({ stash: { items: [grim(1), grim(2)] } });
+    expect(it.word()).toBe("1 in stash");
+    it.removeItem("Grim Guardian");
+    await it.settle(500);
+    it.back().click();
+    await it.settle(400);
+    expect(it.announced.at(-1).map((c) => c.slice(0, 2))).toEqual([["inv-1", 2]]);
+    expect(it.stored().filter((id) => id === "inv-1").length).toBe(1);
+  });
+
   test("Put back names a listing that sold out meanwhile, and its seller", async () => {
     const it = mountCart({ soldOut: ["Pyrrhic Revival"] });
     it.press("Seller B", "Only this seller");

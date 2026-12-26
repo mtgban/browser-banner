@@ -224,12 +224,28 @@ globalThis.MPB = globalThis.MPB || {};
     return next();
   }
 
+  // setAside adds a listing to the stash, once: set aside again, it keeps the
+  // larger quantity. The two are not added up, since the cart may have held
+  // the very copies in stash, written by a Put back not yet synced.
+  MPB.setAside = function (stash, kept) {
+    var had = stash.items.filter(function (s) {
+      return s.entry.inventoryId === kept.entry.inventoryId;
+    })[0];
+    if (!had) {
+      stash.items.push(kept);
+    } else if (kept.entry.quantitySelected > had.entry.quantitySelected) {
+      had.entry = kept.entry;
+    }
+    return stash;
+  };
+
   // stash is what Only this seller set aside: { items: [{ entry, seller,
-  // item }] }, kept in ManaPool's own localStorage beside the cart.
+  // item }] }, each listing once, kept in ManaPool's own localStorage beside
+  // the cart.
   MPB.stash = function () {
     try {
       var kept = JSON.parse(localStorage.getItem(MPB.STASH_KEY));
-      return kept && Array.isArray(kept.items) ? kept : { items: [] };
+      return kept && Array.isArray(kept.items) ? kept.items.reduce(MPB.setAside, { items: [] }) : { items: [] };
     } catch (err) {
       return { items: [] };
     }

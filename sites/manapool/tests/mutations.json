@@ -205,8 +205,8 @@
   {
     "guard": "Only this seller keeps what it sets aside",
     "file": "src/cartpage.js",
-    "find": "stash.items.push({ entry: gone[0], seller: { slug: owner.slug, name: owner.name }, item: MPB.itemOf(li) });",
-    "replace": "",
+    "find": "MPB.keepStash(MPB.setAside(MPB.stash(), {",
+    "replace": "(function () {}(MPB.stash(), {",
     "expectFailing": "Only this seller sets every other seller's items aside, each with its listing and seller"
   },
   {
@@ -859,5 +859,26 @@
     "find": "return hydrate(chunk.data, later(lines))(0);",
     "replace": "return [];",
     "expectFailing": "sends the cards it sent, at what was paid for those they replace"
+  },
+  {
+    "guard": "a listing set aside again is in stash once",
+    "file": "src/cart.js",
+    "find": "    if (!had) {\n      stash.items.push(kept);",
+    "replace": "    if (true) {\n      stash.items.push(kept);",
+    "expectFailing": "a listing set aside again is in stash once, with the larger quantity"
+  },
+  {
+    "guard": "a listing set aside again keeps the larger quantity",
+    "file": "src/cart.js",
+    "find": "} else if (kept.entry.quantitySelected > had.entry.quantitySelected) {",
+    "replace": "} else {",
+    "expectFailing": "a listing set aside again is in stash once, with the larger quantity"
+  },
+  {
+    "guard": "a stash is read with each listing once",
+    "file": "src/cart.js",
+    "find": "kept.items.reduce(MPB.setAside, { items: [] })",
+    "replace": "kept",
+    "expectFailing": "a stash that holds a listing twice puts it back once"
   }
 ]

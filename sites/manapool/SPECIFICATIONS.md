@@ -167,7 +167,10 @@ Where they do not fit beside the name they wrap under it.
 - **Only this seller** takes every other seller's items out the same way,
   and keeps each listing the stored cart lost, with its quantity, seller,
   name, set and tags, in localStorage beside it, `banner-manapool-stash`.
-  Only that seller is left to check out.
+  Only that seller is left to check out. A listing set aside again is in
+  the stash once, with the larger of the two quantities: they are not added
+  up, since the cart may have held the very copies in stash, put back and not
+  yet synced.
 - **Put back** writes the kept listings into the stored cart as changes,
   as ManaPool's own add queues them, and announces the write as another
   tab's would be; the page syncs them from their own sellers. A listing the
