@@ -111,6 +111,14 @@ globalThis.MPB = globalThis.MPB || {};
     return found;
   };
 
+  // unread is how many items the page shows under a seller that sellers could
+  // not read.
+  MPB.unread = function (doc) {
+    return MPB.sellers(doc).reduce(function (n, s) {
+      return n - s.items.length;
+    }, doc.querySelectorAll('li [aria-label="Update Quantity"]').length);
+  };
+
   // itemOf is what an item says of itself, to name it later.
   MPB.itemOf = function (li) {
     var tags = li.querySelectorAll("h3 + div span");

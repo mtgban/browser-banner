@@ -145,9 +145,24 @@ globalThis.MPB = globalThis.MPB || {};
     document.addEventListener("click", clicked);
 
     function onlySeller(seller) {
-      var others = MPB.sellers(document).filter(function (s) {
+      if (run) {
+        return;
+      }
+      var sellers = MPB.sellers(document);
+      var others = sellers.filter(function (s) {
         return s.slug !== seller.slug;
       });
+      if (others.length === sellers.length) {
+        panel.fail("The cart shows nothing from " + seller.name + " now; reload the page");
+        return;
+      }
+      // Another seller's items that cannot be told apart would stay in the
+      // cart, so nothing is taken out.
+      var unread = MPB.unread(document);
+      if (unread) {
+        panel.fail("The seller of " + plural(unread, "item", "items") + " could not be read, so nothing was set aside; reload the page");
+        return;
+      }
       // Each item is read before any is taken out: ManaPool may empty one as
       // it goes.
       var items = [];

@@ -943,5 +943,19 @@
     "find": "if (gone.length !== 1) {",
     "replace": "if (false) {",
     "expectFailing": "a cart that lost two listings at once stops the run and says so"
+  },
+  {
+    "guard": "Only this seller refuses items whose seller it cannot read",
+    "file": "src/cartpage.js",
+    "find": "      if (unread) {",
+    "replace": "      if (false) {",
+    "expectFailing": "Only this seller takes nothing out when an item's seller cannot be read"
+  },
+  {
+    "guard": "Only this seller refuses a seller not on the page",
+    "file": "src/cartpage.js",
+    "find": "      if (others.length === sellers.length) {",
+    "replace": "      if (false) {",
+    "expectFailing": "Only this seller takes nothing out when that seller is not on the page"
   }
 ]
