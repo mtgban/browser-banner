@@ -306,5 +306,19 @@
     "find": "sku === null ? [\"\", \"\", \"\"]",
     "replace": "!sku ? [\"\", \"\", \"\"]",
     "expectFailing": "is no single's with no code and a SKU that names no single's number"
+  },
+  {
+    "guard": "an etched card is etched in its variant",
+    "file": "src/split.js",
+    "find": "after.push(\"Etched\");",
+    "replace": "",
+    "expectFailing": "reads an etched foil, and says so in the variant"
+  },
+  {
+    "guard": "a variant says Etched once",
+    "file": "src/split.js",
+    "find": "finish === \"Etched\" && !/\\bEtched\\b/.test(before.concat(after).join(\" \"))",
+    "replace": "finish === \"Etched\"",
+    "expectFailing": "reads an etched foil, and says so in the variant"
   }
 ]

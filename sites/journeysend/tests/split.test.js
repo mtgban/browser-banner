@@ -30,9 +30,11 @@ describe("a title", () => {
     expect(["Near Mint", "Light Play", "Medium Play", "Heavy Play", "Damaged / Poor"].map(grade)).toEqual(["NM", "SP", "MP", "HP", "PO"]);
   });
 
-  test("reads an etched foil, by its finish or its variant", () => {
-    expect(split("Sol Ring (Etched) (Commander Legends) Near Mint Foil").finish).toBe("Etched");
-    expect(split("Sol Ring (Commander Legends) Near Mint Etched Foil").finish).toBe("Etched");
+  test("reads an etched foil, by its finish or its variant, and says so in both", () => {
+    expect(split("Sol Ring (Etched) (Commander Legends) Near Mint Foil")).toMatchObject({ finish: "Etched", variant: "Etched" });
+    expect(split("Sol Ring (Commander Legends) Near Mint Etched Foil")).toMatchObject({ finish: "Etched", variant: "Etched" });
+    expect(split("Sol Ring (Borderless) (Commander Legends) Near Mint Etched Foil").variant).toBe("Borderless Etched");
+    expect(split("Sol Ring (Foil Etched) (Commander Legends) Near Mint Etched Foil").variant).toBe("Foil Etched");
   });
 
   test("reads a language after the finish", () => {

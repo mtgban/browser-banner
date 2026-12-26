@@ -94,6 +94,11 @@ globalThis.JEB = globalThis.JEB || {};
     if (finish === "Foil" && /\bEtched\b/.test(out.variant)) {
       out.finish = "Etched";
     }
+    // Without an id, mtgban's upload takes a printing for etched by its
+    // variant alone.
+    if (out.finish === "Etched" && !/\bEtched\b/.test(out.variant)) {
+      out.variant = (out.variant + " Etched").trim();
+    }
     var wcd = WCD.exec(out.name);
     if (out.set === "World Championship Decks" && wcd) {
       out.name = wcd[1];

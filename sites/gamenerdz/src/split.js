@@ -90,6 +90,11 @@ globalThis.GNB = globalThis.GNB || {};
     if (!set) {
       return null;
     }
+    // Without an id, mtgban's upload takes a printing for etched by its
+    // variant alone.
+    if (finish === "Etched" && !/\bEtched\b/.test(before.concat(after).join(" "))) {
+      after.push("Etched");
+    }
     return {
       name: name,
       set: set,
