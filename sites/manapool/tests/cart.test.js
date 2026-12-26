@@ -316,6 +316,28 @@ describe("the cart", () => {
     expect(it.names()).toEqual(["Pinnacle Monk // Mystic Peak", "Alloy Myr", "Pyrrhic Revival"]);
   });
 
+  test("Only this seller takes nothing out when an item's seller cannot be read", async () => {
+    const it = mountCart();
+    const link = [...it.doc.querySelectorAll("h3 a")].find((a) => a.textContent === "Seller C");
+    link.replaceWith("Seller C");
+    it.press("Seller B", "Only this seller");
+    await it.settle(500);
+    expect(it.names()).toEqual(ALL);
+    expect(it.stash()).toBe(null);
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toBe("The seller of 1 item could not be read, so nothing was set aside; reload the page");
+  });
+
+  test("Only this seller takes nothing out when that seller is not on the page", async () => {
+    const it = mountCart();
+    const only = it.doc.querySelector(".ban-seller .ban-only");
+    [...it.doc.querySelectorAll('a[href$="/seller-a"]')].forEach((a) => a.setAttribute("href", "https://manapool.com/shop/seller-z"));
+    only.click();
+    await it.settle(500);
+    expect(it.names()).toEqual(ALL);
+    expect(it.tip()).toBe("The cart shows nothing from Seller A now; reload the page");
+  });
+
   test("an item is read before ManaPool empties it", async () => {
     const it = mountCart({ empties: true });
     it.press("Seller B", "Only this seller");

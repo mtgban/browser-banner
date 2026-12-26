@@ -167,7 +167,9 @@ Where they do not fit beside the name they wrap under it.
 - **Only this seller** takes every other seller's items out the same way,
   and keeps each listing the stored cart lost, with its quantity, seller,
   name, set and tags, in localStorage beside it, `banner-manapool-stash`.
-  Only that seller is left to check out. A listing set aside again is in
+  Only that seller is left to check out. Where the page shows an item whose
+  seller does not read, or nothing from that seller any more, it says so and
+  takes nothing out. A listing set aside again is in
   the stash once, with the larger of the two quantities: they are not added
   up, since the cart may have held the very copies in stash, put back and not
   yet synced.
