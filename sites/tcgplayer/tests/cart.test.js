@@ -213,6 +213,61 @@ describe("the cart", () => {
     expect(it.tip()).toBe("The cart holds nothing from Seller B now; reload the page");
   });
 
+  test("a check that does not answer after the removal still reloads the page", async () => {
+    const it = mountCart({ unread: [2] });
+    it.press("Seller B");
+    await it.idle();
+    expect(it.cart()).toEqual(["Counterspell"]);
+    expect(stashed(it)).toEqual(SET_ASIDE);
+    expect(it.failed()).toBe(true);
+    expect(it.tip()).toBe("TCGplayer answered 503; the cart was changed but not checked");
+    expect(it.reloads()).toBe(1);
+  });
+
+  test("a removal refused and not checked says to reload the page", async () => {
+    const it = mountCart({ refuseDelete: true, unread: [2] });
+    it.press("Seller B");
+    await it.idle();
+    expect(it.tip()).toBe("TCGplayer answered 503; reload the page to see the cart");
+    expect(it.reloads()).toBe(0);
+  });
+
+  test("a cart that cannot be read at first says so alone", async () => {
+    const it = mountCart({ unread: [1] });
+    it.press("Seller B");
+    await it.idle();
+    expect(it.tip()).toBe("TCGplayer answered 503");
+    expect(it.reloads()).toBe(0);
+  });
+
+  test("a run that outlives the cart leaves the visitor's page alone, and is told on coming back", async () => {
+    const it = mountCart();
+    it.press("Seller B");
+    it.visit("/checkout");
+    await it.settle(1000);
+    expect(it.cart()).toEqual(["Counterspell"]);
+    expect(it.shown()).toBe(false);
+    expect(it.reloads()).toBe(0);
+    it.visit("/cart");
+    await it.settle(600);
+    expect(it.tip()).toBe("Set aside 3 items from 2 other sellers; only Seller B is left to check out");
+  });
+
+  test("coming back to the cart while a run goes shows that run", async () => {
+    const it = mountCart();
+    it.window.TCGB.PACE = 2000;
+    it.press("Seller B");
+    it.visit("/checkout");
+    await it.settle(600);
+    it.visit("/cart");
+    await it.settle(600);
+    expect(it.busy()).toBe(true);
+    it.press("Seller A");
+    await it.idle();
+    expect(it.asked.filter((a) => a.method === "DELETE").length).toBe(1);
+    expect(it.reloads()).toBe(1);
+  });
+
   test("with no cart key it says so and asks nothing", async () => {
     const it = mountCart({ cookie: "" });
     it.press("Seller B");

@@ -644,7 +644,11 @@ Requests go one at a time, `PACE` apart. TCGplayer's page does not hear of a
 change made through the API, so a run that changed the cart reloads it, and
 the panel shows what was done again once the page is back (sessionStorage,
 `banner-tcgplayer-said`). A run that changed nothing leaves the page as it
-is.
+is. One whose last read of the cart does not answer reloads the page too when
+TCGplayer took the change, and otherwise says to reload it. A run goes on when
+the visitor leaves the cart for another page of the app: that page is not
+reloaded, what was done is told on coming back, and coming back sooner shows
+the run still going.
 
 Run on a signed-in cart of six items from five packages, Direct's among
 them, and on one of 52 items from 37 packages (2026-11-28): both buttons in
