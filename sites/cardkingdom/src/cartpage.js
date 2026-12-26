@@ -78,10 +78,10 @@
     writing: false,
     progress: "",
     run: null,
-    // locked is a cart whose state is no longer known after a failed update,
-    // so no other may be sent before the page is reloaded; leaving is a page
-    // let go for a reload, drawn no more until then.
-    locked: false,
+    // locked is why a cart's state is no longer known after a failed update,
+    // so no other may be sent before the page is reloaded, or ""; leaving is
+    // a page let go for a reload, drawn no more until then.
+    locked: "",
     leaving: false,
     // counts is the last marking's verdicts, shown its cart's signature,
     // wanted the lines it gave a mark, by line id, and jumped the line the
@@ -94,6 +94,8 @@
     // in for the count's own until the cart is marked again.
     said: null,
   };
+
+  var REDRAWN = "The page redrew the cart, so Update all stopped; press it again for the rest";
 
   // A list checked with CK this recently is taken as its latest, on this
   // page or the next. Cloudflare holds the list about ten minutes, so a
@@ -212,8 +214,19 @@
     return badge;
   }
 
-  // swap replaces a line's control with a badge, and says why on its tooltip.
-  function swap(box, text, tone, tip) {
+  // boxOf is the mark a line has now, or null: the page may redraw the line
+  // at any time, taking its mark along.
+  function boxOf(lineID) {
+    return document.querySelector('.ban-line[data-line="' + lineID + '"]');
+  }
+
+  // swap replaces a line's control with a badge, and says why on its
+  // tooltip, where the line still has its mark.
+  function swap(lineID, text, tone, tip) {
+    var box = boxOf(lineID);
+    if (!box) {
+      return;
+    }
     var control = box.querySelector(".ban-badge, .ban-update");
     var badge = badgeOf(text, tone);
     badge.setAttribute("aria-describedby", control.getAttribute("aria-describedby"));
@@ -271,7 +284,7 @@
     }
     var controls = document.querySelectorAll(".ban-update, .ban-update-all");
     for (var i = 0; i < controls.length; i++) {
-      controls[i].disabled = working || state.locked;
+      controls[i].disabled = working || !!state.locked;
     }
     clearTimeout(expiry);
     if (left > 0) {
@@ -289,9 +302,10 @@
     say("failed", message);
   }
 
-  // summarize lets the count speak for the panel again.
+  // summarize lets the count speak for the panel again, but on a locked cart,
+  // which goes on saying why.
   function summarize() {
-    state.said = null;
+    state.said = state.locked ? { mark: "failed", recap: state.locked } : null;
     render();
   }
 
@@ -425,19 +439,19 @@
     var line = CKB.readCart(document, location.href, side).filter(function (l) {
       return l.lineID === lineID && l.productID === productID;
     })[0];
-    var box = document.querySelector('.ban-line[data-line="' + lineID + '"]');
+    var box = boxOf(lineID);
     // A newer list read first may leave the line nothing to update.
     if (!box || !box.querySelector(".ban-update")) {
       summarize();
       return;
     }
     if (!CKB.fresh(state.list, Date.now())) {
-      swap(box, "Check again", "warn", "The price list is over an hour old; check prices again before updating.");
+      swap(lineID, "Check again", "warn", "The price list is over an hour old; check prices again before updating.");
       return;
     }
     var result = line ? CKB.compare(line, state.list, side, state.seen) : null;
     if (!result || result.verdict !== "better") {
-      swap(box, "Check again", "warn", "This line changed since it was marked; check prices again.");
+      swap(lineID, "Check again", "warn", "This line changed since it was marked; check prices again.");
       return;
     }
     // A line with no product id of its own goes with the one its card has.
@@ -448,14 +462,14 @@
     write("updating");
     CKB.updatePrice(line)
       .then(function (answer) {
-        return answered(line, box, answer);
+        return answered(line, answer);
       })
       .catch(function (err) {
-        broke(box, err);
+        broke(line, err);
       });
   }
 
-  function answered(line, box, answer) {
+  function answered(line, answer) {
     learn(line, answer);
     // Both of these end in a reload, so the line stays "Updating", and the
     // panel busy, until the cart shows CK's own figures; nothing else is sent.
@@ -466,23 +480,23 @@
     if (answer.outcome === "quantity") {
       return CKB.restoreQuantity(line, answer.lineID, line.qty).then(function (restored) {
         if (!restored) {
-          refused(box, "Card Kingdom set this line to " + answer.qty + ", and putting back " + line.qty + " failed");
+          refused(line, "Card Kingdom set this line to " + answer.qty + ", and putting back " + line.qty + " failed");
           return;
         }
         leave();
       });
     }
     if (answer.outcome === "lowered") {
-      lowered(line, box, answer);
+      lowered(line, answer);
       return;
     }
     if (answer.outcome !== "kept" && answer.outcome !== "current") {
-      refused(box, answer.message);
+      refused(line, answer.message);
       return;
     }
 
     state.writing = false;
-    settled(line, box, answer);
+    settled(line, answer);
     placeAll();
     summarize();
   }
@@ -505,36 +519,36 @@
 
   // settled marks a line CK left as it was: kept, though it pays more, or
   // current, since the line already has what it pays now.
-  function settled(line, box, answer) {
+  function settled(line, answer) {
     if (answer.outcome === "kept") {
-      swap(box, "Price kept", "warn", keptTip(answer.price, answer.buy));
+      swap(line.lineID, "Price kept", "warn", keptTip(answer.price, answer.buy));
     } else {
-      swap(box, "Price is current", "quiet", currentTip(answer.buy, line.listed));
+      swap(line.lineID, "Price is current", "quiet", currentTip(answer.buy, line.listed));
     }
   }
 
   // lowered reports CK repricing a line below what it had, the list having
   // said it paid more, and sends nothing more until the page is reloaded.
-  function lowered(line, box, answer) {
-    refused(box, "Card Kingdom lowered this line to " + each(answer.price) + " from " + each(line.each) +
+  function lowered(line, answer) {
+    refused(line, "Card Kingdom lowered this line to " + each(answer.price) + " from " + each(line.each) +
       ", though the price list said " + each(line.listed), "Price lowered");
   }
 
   // refused marks the line "Not updated", or with badge, and sends nothing
   // more until the page is reloaded, since the cart may no longer be what
   // the page shows.
-  function refused(box, message, badge) {
+  function refused(line, message, badge) {
     state.writing = false;
     state.run = null;
-    state.locked = true;
-    swap(box, badge || "Not updated", "bad", message + ". Reload the page to see what Card Kingdom holds.");
-    fail(message + ". Reload the page to see what Card Kingdom holds; no other update will be sent until then.");
+    state.locked = message + ". Reload the page to see what Card Kingdom holds; no other update will be sent until then.";
+    swap(line.lineID, badge || "Not updated", "bad", message + ". Reload the page to see what Card Kingdom holds.");
+    summarize();
   }
 
   // broke ends an update the page itself failed on once CK had answered as
   // a refusal ends, rather than leaving the panel busy.
-  function broke(box, err) {
-    refused(box, "The page failed after Card Kingdom answered (" + (err && err.message ? err.message : String(err)) + ")");
+  function broke(line, err) {
+    refused(line, "The page failed after Card Kingdom answered (" + (err && err.message ? err.message : String(err)) + ")");
   }
 
   // updateAll sends Update price's request for every line the list pays
@@ -566,7 +580,7 @@
       summarize();
       return;
     }
-    state.run = { stopped: false, changed: false };
+    state.run = { stopped: false, changed: false, redrawn: false };
     all.querySelector("button").textContent = "Updating";
     write("updating");
     send(lines, 0);
@@ -578,12 +592,17 @@
       return;
     }
     var line = lines[i];
-    var box = document.querySelector('.ban-line[data-line="' + line.lineID + '"]');
     state.progress = "updating " + (i + 1) + "/" + lines.length;
     render();
     CKB.after(i ? CKB.PACE : 0)
       .then(function () {
         if (state.run.stopped) {
+          return null;
+        }
+        // A line redrawn since the run began is not the one it read.
+        var box = boxOf(line.lineID);
+        if (!box) {
+          state.run.redrawn = true;
           return null;
         }
         box.querySelector(".ban-update").textContent = "Updating";
@@ -597,41 +616,51 @@
         learn(line, answer);
         if (answer.outcome === "repriced") {
           state.run.changed = true;
-          swap(box, "Updated", "good", "Card Kingdom now pays " + each(answer.buy) + ".");
+          swap(line.lineID, "Updated", "good", "Card Kingdom now pays " + each(answer.buy) + ".");
           send(lines, i + 1);
         } else if (answer.outcome === "kept" || answer.outcome === "current") {
-          settled(line, box, answer);
+          settled(line, answer);
           send(lines, i + 1);
         } else if (answer.outcome === "lowered") {
-          lowered(line, box, answer);
+          lowered(line, answer);
         } else if (answer.outcome === "quantity") {
           state.run.changed = true;
           return CKB.restoreQuantity(line, answer.lineID, line.qty).then(function (restored) {
             if (!restored) {
-              refused(box, "Card Kingdom set this line to " + answer.qty + ", and putting back " + line.qty + " failed");
+              refused(line, "Card Kingdom set this line to " + answer.qty + ", and putting back " + line.qty + " failed");
               return;
             }
-            swap(box, "Updated", "warn", "Card Kingdom set this line to " + answer.qty + "; it was put back to " + line.qty + ".");
+            swap(line.lineID, "Updated", "warn", "Card Kingdom set this line to " + answer.qty + "; it was put back to " + line.qty + ".");
             send(lines, i + 1);
           });
         } else {
-          refused(box, answer.message);
+          refused(line, answer.message);
         }
       })
       .catch(function (err) {
-        broke(box, err);
+        broke(line, err);
       });
   }
 
   // ran ends an Update all that was not refused: with a reload when CK
-  // changed the cart, so it shows CK's own figures, or else as it stands.
+  // changed the cart, so it shows CK's own figures, or else as it stands. One
+  // that met a redrawn line says it stopped, and marks the cart again.
   function ran() {
-    if (state.run.changed) {
+    var run = state.run;
+    if (run.changed) {
+      if (run.redrawn) {
+        fail(REDRAWN);
+      }
       leave();
       return;
     }
     state.writing = false;
     state.run = null;
+    if (run.redrawn) {
+      annotate();
+      fail(REDRAWN);
+      return;
+    }
     placeAll();
     summarize();
   }

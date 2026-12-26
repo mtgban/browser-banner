@@ -450,14 +450,14 @@
   {
     "guard": "a lowered line locks",
     "file": "src/cartpage.js",
-    "find": "    if (answer.outcome === \"lowered\") {\n      lowered(line, box, answer);\n      return;\n    }",
+    "find": "    if (answer.outcome === \"lowered\") {\n      lowered(line, answer);\n      return;\n    }",
     "replace": "",
     "expectFailing": "a line CK priced lower is said in red, and every update locks"
   },
   {
     "guard": "Update all stops at a lowered line",
     "file": "src/cartpage.js",
-    "find": "        } else if (answer.outcome === \"lowered\") {\n          lowered(line, box, answer);",
+    "find": "        } else if (answer.outcome === \"lowered\") {\n          lowered(line, answer);",
     "replace": "        } else if (answer.outcome === \"lowered\") {\n          send(lines, i + 1);",
     "expectFailing": "Update all moves past a current line and stops at a lowered one"
   },
@@ -492,15 +492,15 @@
   {
     "guard": "a failed update locks the others",
     "file": "src/cartpage.js",
-    "find": "    state.locked = true;\n",
+    "find": "    state.locked = message + \". Reload the page to see what Card Kingdom holds; no other update will be sent until then.\";\n",
     "replace": "",
     "expectFailing": "a failed update locks every other until the page is reloaded"
   },
   {
     "guard": "a stale list sends nothing",
     "file": "src/cartpage.js",
-    "find": "if (!CKB.fresh(state.list, Date.now())) {\n      swap(box,",
-    "replace": "if (false) {\n      swap(box,",
+    "find": "if (!CKB.fresh(state.list, Date.now())) {\n      swap(lineID,",
+    "replace": "if (false) {\n      swap(lineID,",
     "expectFailing": "a list that went stale since it was read sends nothing"
   },
   {
@@ -576,7 +576,7 @@
   {
     "guard": "Update all stops at the first refusal",
     "file": "src/cartpage.js",
-    "find": "        } else {\n          refused(box, answer.message);\n        }",
+    "find": "        } else {\n          refused(line, answer.message);\n        }",
     "replace": "        } else {\n          send(lines, i + 1);\n        }",
     "expectFailing": "stops at the first refusal and locks every update"
   },
@@ -597,7 +597,7 @@
   {
     "guard": "a cart Update all changed is reloaded",
     "file": "src/cartpage.js",
-    "find": "    if (state.run.changed) {",
+    "find": "    if (run.changed) {",
     "replace": "    if (false) {",
     "expectFailing": "updates every better line, top to bottom, then reloads"
   },
@@ -947,15 +947,15 @@
   {
     "guard": "Update price never leaves the panel busy",
     "file": "src/cartpage.js",
-    "find": "        return answered(line, box, answer);\n      })\n      .catch(function (err) {\n        broke(box, err);\n      });",
-    "replace": "        return answered(line, box, answer);\n      });",
+    "find": "        return answered(line, answer);\n      })\n      .catch(function (err) {\n        broke(line, err);\n      });",
+    "replace": "        return answered(line, answer);\n      });",
     "expectFailing": "a page that fails once CK answered says so, rather than hanging"
   },
   {
     "guard": "Update all never leaves the panel busy",
     "file": "src/cartpage.js",
-    "find": "          refused(box, answer.message);\n        }\n      })\n      .catch(function (err) {\n        broke(box, err);\n      });",
-    "replace": "          refused(box, answer.message);\n        }\n      });",
+    "find": "          refused(line, answer.message);\n        }\n      })\n      .catch(function (err) {\n        broke(line, err);\n      });",
+    "replace": "          refused(line, answer.message);\n        }\n      });",
     "expectFailing": "stops, and says so, when the page fails once CK answered"
   },
   {
@@ -1363,5 +1363,26 @@
     "find": "            if (state.reading !== controller) {",
     "replace": "            if (state.reading !== controller && !controller.signal.aborted) {",
     "expectFailing": "Escape while the list read is being marked sends nothing"
+  },
+  {
+    "guard": "Update all stops at a line the page redrew",
+    "file": "src/cartpage.js",
+    "find": "        if (!box) {\n          state.run.redrawn = true;\n          return null;\n        }\n",
+    "replace": "",
+    "expectFailing": "stops at a line the page redrew, and reloads what CK changed"
+  },
+  {
+    "guard": "a line with no mark is not swapped",
+    "file": "src/cartpage.js",
+    "find": "    var box = boxOf(lineID);\n    if (!box) {\n      return;\n    }\n    var control",
+    "replace": "    var box = boxOf(lineID);\n    var control",
+    "expectFailing": "a line redrawn while its own request runs does not stop the others"
+  },
+  {
+    "guard": "a locked cart keeps saying why",
+    "file": "src/cartpage.js",
+    "find": "state.said = state.locked ? { mark: \"failed\", recap: state.locked } : null;",
+    "replace": "state.said = null;",
+    "expectFailing": "a refusal still says why once the page redraws the cart"
   }
 ]
