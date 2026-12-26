@@ -318,8 +318,12 @@ describe("the cart", () => {
 
   test("a list with no remove is closed again, and the run stops", async () => {
     const it = mountCart({ noRemove: ["Grim Guardian"] });
+    // The Escape that closes the list is the extension's own, not a stop.
+    const words = [];
+    it.doc.addEventListener("keydown", (event) => event.key === "Escape" && words.push(it.word()));
     it.press("Seller A", "Remove seller");
     await it.settle(400);
+    expect(words).toEqual(["removing"]);
     expect(it.tip()).toBe("ManaPool offered no remove for Grim Guardian; 0 items taken out before it");
     expect(it.doc.querySelector('[role="listbox"]') === null).toBe(true);
     expect(it.names()).toEqual(ALL);
@@ -347,6 +351,36 @@ describe("the cart", () => {
     it.escape();
     await it.settle(500);
     expect(it.names()).toEqual(["Pinnacle Monk // Mystic Peak", "Alloy Myr", "Pyrrhic Revival"]);
+  });
+
+  test("Escape while an item is being set aside leaves the panel ready, with that item in stash", async () => {
+    const it = mountCart({ answer: 100, linger: 300 });
+    it.press("Seller B", "Only this seller");
+    await it.settle(50);
+    it.escape();
+    expect(it.word()).toBe("stopping");
+    expect(it.back().disabled).toBe(true);
+    await it.settle(100);
+    expect(it.stored()).toEqual(["inv-2", "inv-3", "inv-4"]);
+    expect(it.word()).toBe("stopping");
+    await it.settle(500);
+    expect(it.stash().items.map((s) => s.entry.inventoryId)).toEqual(["inv-1"]);
+    expect(it.word()).toBe("1 in stash");
+    expect(it.back().disabled).toBe(false);
+    expect(it.clear().disabled).toBe(false);
+    it.back().click();
+    await it.settle(400);
+    expect(it.stored().sort()).toEqual(["inv-1", "inv-2", "inv-3", "inv-4"]);
+  });
+
+  test("no other run starts before the removal Escape stopped is answered", async () => {
+    const it = mountCart({ answer: 100 });
+    it.press("Seller B", "Only this seller");
+    await it.settle(50);
+    it.escape();
+    it.removeItem("Pyrrhic Revival");
+    await it.settle(500);
+    expect(it.stored()).toEqual(["inv-2", "inv-3", "inv-4"]);
   });
 
   test("leaving the cart takes the panel and the seller buttons away", async () => {

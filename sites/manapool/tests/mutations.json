@@ -880,5 +880,26 @@
     "find": "kept.items.reduce(MPB.setAside, { items: [] })",
     "replace": "kept",
     "expectFailing": "a stash that holds a listing twice puts it back once"
+  },
+  {
+    "guard": "a stopped run keeps the panel's word",
+    "file": "src/cartpage.js",
+    "find": "        if (run === token && !token.stopped) {\n          panel.word(",
+    "replace": "        if (true) {\n          panel.word(",
+    "expectFailing": "Escape while an item is being set aside leaves the panel ready, with that item in stash"
+  },
+  {
+    "guard": "Escape stops between items",
+    "file": "src/cartpage.js",
+    "find": "        return run === token && !token.stopped;",
+    "replace": "        return run === token;",
+    "expectFailing": "Escape stops between items"
+  },
+  {
+    "guard": "a stopped run ends once its removal is answered",
+    "file": "src/cartpage.js",
+    "find": "        if (run && run.removing) {",
+    "replace": "        if (false) {",
+    "expectFailing": "no other run starts before the removal Escape stopped is answered"
   }
 ]
