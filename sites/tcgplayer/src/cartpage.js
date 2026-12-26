@@ -66,6 +66,10 @@ globalThis.TCGB = globalThis.TCGB || {};
     }
   }
 
+  function onCart() {
+    return /^\/cart\/?$/i.test(location.pathname);
+  }
+
   function cart() {
     var panel = TCGB.panel();
     document.body.appendChild(panel.root);
@@ -110,25 +114,41 @@ globalThis.TCGB = globalThis.TCGB || {};
       return key;
     }
 
+    // write follows a change sent to the cart: once TCGplayer has taken it,
+    // the page no longer shows the cart as it is; until then, it may not.
+    function write(sent) {
+      var mine = run;
+      mine.sent = true;
+      return sent.then(function (answer) {
+        mine.taken = true;
+        return answer;
+      });
+    }
+
     // say ends a run: it says what was done and, where the cart changed,
-    // reloads the page to show the cart as TCGplayer now holds it.
+    // reloads the page to show the cart as TCGplayer now holds it. A visitor
+    // who has left the cart keeps their page, and is told on coming back.
     function say(text, failed, changed) {
       run = null;
       panel.busy(false);
       idle();
       panel.mark(failed ? "failed" : "done");
       panel.recap(text);
-      if (changed) {
+      if (changed || !onCart()) {
         keepSaid(text, failed);
+      }
+      if (changed && onCart()) {
         TCGB.reload();
       }
     }
 
+    // failed ends a run that threw, one whose check of the cart did not come
+    // back included.
     function failed(err) {
-      run = null;
-      panel.busy(false);
-      idle();
-      panel.fail(err && err.message ? err.message : String(err));
+      var was = run || {};
+      say((err && err.message ? err.message : String(err)) +
+        (was.taken ? "; the cart was changed but not checked" : was.sent ? "; reload the page to see the cart" : ""),
+      true, !!was.taken);
     }
 
     // onlySeller sets aside every item outside pkg, and checks with the cart
@@ -158,9 +178,9 @@ globalThis.TCGB = globalThis.TCGB || {};
           panel.word("setting aside " + plural(others.length, "item", "items"));
           return TCGB.after(TCGB.PACE)
             .then(function () {
-              return TCGB.removeItems(key, others.map(function (item) {
+              return write(TCGB.removeItems(key, others.map(function (item) {
                 return item.cartItemId;
-              }));
+              })));
             })
             .catch(function (err) {
               refused = err;
@@ -295,16 +315,16 @@ globalThis.TCGB = globalThis.TCGB || {};
               panel.word("consolidating " + cards(count(others)) + " into Direct");
               return TCGB.after(TCGB.PACE)
                 .then(function () {
-                  return TCGB.removeItems(key, others.map(function (item) {
+                  return write(TCGB.removeItems(key, others.map(function (item) {
                     return item.cartItemId;
-                  }));
+                  })));
                 })
                 .then(function () {
                   if (!adds.length) {
                     return null;
                   }
                   return TCGB.after(TCGB.PACE).then(function () {
-                    return TCGB.addItems(key, adds);
+                    return write(TCGB.addItems(key, adds));
                   });
                 })
                 .catch(function (err) {
@@ -402,7 +422,7 @@ globalThis.TCGB = globalThis.TCGB || {};
           panel.word("putting back " + plural(stash.items.length, "item", "items"));
           return TCGB.after(TCGB.PACE)
             .then(function () {
-              return TCGB.addItems(key, stash.items);
+              return write(TCGB.addItems(key, stash.items));
             })
             .catch(function (err) {
               refused = err;
@@ -550,6 +570,9 @@ globalThis.TCGB = globalThis.TCGB || {};
 
     return {
       panel: panel,
+      running: function () {
+        return !!run;
+      },
       refresh: buttons,
       leave: function () {
         panel.root.remove();
@@ -560,16 +583,20 @@ globalThis.TCGB = globalThis.TCGB || {};
     };
   }
 
+  // away is a cart left while its run went on: coming back before it ends
+  // shows it again, so a second run cannot start beside it.
   var shown = null;
+  var away = null;
 
   function follow() {
-    var onCart = /^\/cart\/?$/i.test(location.pathname);
-    if (shown && !onCart) {
+    if (shown && !onCart()) {
       shown.leave();
+      away = shown;
       shown = null;
     }
-    if (onCart && !shown) {
-      shown = cart();
+    if (onCart() && !shown) {
+      shown = away && away.running() ? away : cart();
+      away = null;
     }
     if (shown && !shown.panel.root.isConnected) {
       document.body.appendChild(shown.panel.root);
