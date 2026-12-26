@@ -96,8 +96,8 @@ kits, Commander decks, a Jumpstart case, a Japanese box, `Strixhaven` for
 `Modern Horizons Booster Box Factory Sealed - like Masters!!`.
 
 Send to BAN opens mtgban's `/upload/handoff` on the click, and hands it
-the CSV once the order is read; mtgban takes it once
-`https://go.mvpsportsandgames.com` is one of its `handoff_origins`.
+the CSV once the order is read; its results name the store once
+`https://go.mvpsportsandgames.com` is one of mtgban's `handoff_origins`.
 
 ## 5. The order history
 

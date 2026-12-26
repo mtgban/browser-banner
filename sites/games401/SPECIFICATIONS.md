@@ -111,8 +111,8 @@ own). Without it 136 resolve, and Japanese alternate arts and promos land
 on the plain printing.
 
 Send to BAN opens mtgban's `/upload/handoff` on the click, and hands it the
-CSV once the order is read; mtgban takes it once
-`https://store.401games.ca` is one of its `handoff_origins`.
+CSV once the order is read; its results name the store once
+`https://store.401games.ca` is one of mtgban's `handoff_origins`.
 
 ## 4. The order history
 

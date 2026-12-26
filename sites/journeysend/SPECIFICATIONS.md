@@ -84,8 +84,8 @@ every count reads, and the amount only when every line reads.
 
 One line per Magic single, in the page's order: TCGplayer Product ID, Name,
 Set, Variant, Finish, Condition, Language, Quantity, Price, Title, headed so
-mtgban's upload reads each (the id by "tcgplayer product" and "id"); Title
-is read by no rule. `split.js` takes the title, `Name (Variant)... (Set)
+mtgban's upload reads each (the id by "tcgplayer product" and "id");
+Language and Title are read by no rule. `split.js` takes the title, `Name (Variant)... (Set)
 Grade [Foil] [Language]`, apart:
 
 - **Set** is the last group, **Variant** the groups before it, nested ones

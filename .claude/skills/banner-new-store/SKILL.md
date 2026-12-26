@@ -364,6 +364,6 @@ Rules that bite:
   `git -C ~/src/browser-banner checkout master && git -C ~/src/browser-banner merge --ff-only origin/master`,
   then `git -C ~/src/browser-banner worktree remove ~/src/claude-scratchpad/worktrees/browser-banner/<store>`,
   and delete the saved pages.
-- **Tell the user**: Send to BAN works only once `https://<store host>` is in
-  mtgban's `handoff_origins` (infrastructure config, not code). Until then
-  mtgban's page refuses the list; CSV still works.
+- **Tell the user**: mtgban names the store on the results only once
+  `https://<store host>` is in its `handoff_origins` (infrastructure config,
+  not code). Send to BAN works without it.

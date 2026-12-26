@@ -93,7 +93,7 @@ expansion's name), `Variant` (the collector number, then the version),
 `Finish` ("Foil" or empty), `Condition` (NM, SP, MP, HP or PO; CardTrader's
 "Played" is HP), `Language`, `Quantity`, `Price`, a copy's dollars, then
 what a copy cost in the currency paid (headed by its code), `Set Code` and
-`Blueprint`, which the upload does not read.
+`Blueprint`. The upload reads neither `Language` nor those last three.
 
 A copy's dollars are its price paid times the order's `subtotal_cents`
 over `buyer_subtotal_cents`, rounded to the cent, or the price itself

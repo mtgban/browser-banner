@@ -139,8 +139,8 @@ datastore: all 20 resolve, Wrath of God (no id, its catalogue record
 gone) to Seventh Edition 57★ foil, as Scryfall numbers its foil.
 
 Send to BAN opens mtgban's `/upload/handoff` on the click, and hands it the
-CSV once the order is read; mtgban takes it once `https://www.gamenerdz.com`
-is one of its `handoff_origins`.
+CSV once the order is read; its results name the store once
+`https://www.gamenerdz.com` is one of mtgban's `handoff_origins`.
 
 ## 5. The order history
 
