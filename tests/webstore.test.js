@@ -85,6 +85,13 @@ test("an upload never done being checked gives up rather than waiting on", async
   expect(s.asked.filter((a) => a.url.endsWith(":publish")).length).toBe(0);
 });
 
+test("a submission the store refuses, or says nothing of, fails", async () => {
+  for (const [body, why] of [[{ state: "REJECTED" }, "the submission ended REJECTED"], [{}, "the submission ended with no state"]]) {
+    const s = store([[200, { access_token: "tok" }], [200, { uploadState: "SUCCEEDED" }], [200, body]]);
+    await expect(publish(Buffer.from("zip"), env, s.deps)).rejects.toThrow(why);
+  }
+});
+
 test("a refusal says who refused and what they said", async () => {
   const s = store([
     [200, { access_token: "tok" }],
