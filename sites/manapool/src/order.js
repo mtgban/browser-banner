@@ -53,7 +53,8 @@ globalThis.MPB = globalThis.MPB || {};
   // - away: a replacement shipped on its own is its own order's;
   // - unnamed: a replacement in the same package whose card ManaPool does
   //   not name, which is also how it writes a card refunded at its hub;
-  // - sealed, and unreadable lines.
+  // - sealed, and unreadable lines: a refund that names no item of the
+  //   seller's, and an item refunded or replaced in no stated quantity.
   //
   // A replacement in the same package that names its card is that card.
   MPB.orderLines = function (order) {
@@ -66,10 +67,20 @@ globalThis.MPB = globalThis.MPB || {};
     sellers.forEach(function (s) {
       var items = Array.isArray(s.items) ? s.items : [];
       var shipped = Array.isArray(s.fulfillments) && s.fulfillments.length ? s.fulfillments[s.fulfillments.length - 1] : null;
+      var whole = !!shipped && shipped.status === "refunded";
+      // A refund of no item here is a line of its own that does not read;
+      // one of an item, but not of how many, makes that item's NaN, whatever
+      // else is refunded of it.
       var refundOf = {};
       (Array.isArray(s.refunded_items) ? s.refunded_items : []).forEach(function (r) {
-        if (r && count(r.quantity)) {
-          refundOf[r.order_item_id] = (refundOf[r.order_item_id] || 0) + r.quantity;
+        var named = r && r.order_item_id && items.some(function (it) {
+          return it && it.order_item_id === r.order_item_id;
+        });
+        if (named) {
+          var before = refundOf[r.order_item_id] === undefined ? 0 : refundOf[r.order_item_id];
+          refundOf[r.order_item_id] = before + (count(r.quantity) ? r.quantity : NaN);
+        } else if (!whole) {
+          left.unreadable++;
         }
       });
       items.forEach(function (it) {
@@ -78,8 +89,12 @@ globalThis.MPB = globalThis.MPB || {};
           left.unreadable++;
           return;
         }
-        if (shipped && shipped.status === "refunded") {
+        if (whole) {
           left.refunded += it.quantity;
+          return;
+        }
+        if (refundOf[it.order_item_id] !== refundOf[it.order_item_id]) {
+          left.unreadable++;
           return;
         }
         var refunded = Math.min(it.quantity, refundOf[it.order_item_id] || 0);
@@ -93,7 +108,11 @@ globalThis.MPB = globalThis.MPB || {};
           return;
         }
         var swap = it.replacement;
-        var swapped = swap && count(swap.quantity) ? Math.min(q, swap.quantity) : 0;
+        if (swap && !count(swap.quantity)) {
+          left.unreadable++;
+          return;
+        }
+        var swapped = swap ? Math.min(q, swap.quantity) : 0;
         var other = null;
         if (swapped && !swap.same_package) {
           left.away += swapped;

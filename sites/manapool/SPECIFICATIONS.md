@@ -267,7 +267,9 @@ collector number. Left out, and counted on the panel:
   is only in the order page's own data. So the panel says these cards were
   replaced or refunded, ManaPool not saying which.
 - **Sealed products**, which carry no Scryfall id, and any line that does
-  not read whole.
+  not read whole. A refund that names none of its seller's items is such a
+  line; an item refunded or replaced with no quantity stated is one too, and
+  is left out whole.
 
 ManaPool's own count of an order's items agrees with this on 8 of 10 real
 orders, among them refunds, a seller refunded whole, and replacements of
