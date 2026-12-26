@@ -45,6 +45,10 @@ globalThis.MMCB = globalThis.MMCB || {};
         return MMCB.nextURL(doc);
       },
       readList: MMCB.readList,
+      // A purchase and a sale of one number are two orders.
+      key: function (o) {
+        return o.type + " " + o.id;
+      },
       orderURL: function (o) {
         return MMCB.orderURL(o.type, o.id);
       },

@@ -108,7 +108,7 @@ describe("the history's panel", () => {
     it.choose("2026");
     it.go();
     await it.done();
-    expect(it.asked).toEqual([1, 2, 3, 4, 5, 6].map((n) => ORDER + (1000000 + n)));
+    expect(it.asked).toEqual([LIST, ...[1, 2, 3, 4, 5, 6].map((n) => ORDER + (1000000 + n))]);
     expect((await it.file()).name).toBe("scg-orders-2026.csv");
     const out = await lines(it);
     expect(out[0]).toBe(HEADER);
@@ -123,7 +123,7 @@ describe("the history's panel", () => {
     it.choose("2026");
     it.go();
     await it.done();
-    expect(it.asked.filter((u) => u.includes("order_status"))).toEqual([2, 3].map((n) => LIST + "&limit=10&page=" + n));
+    expect(it.asked.filter((u) => u.includes("order_status"))).toEqual([LIST, ...[2, 3].map((n) => LIST + "&limit=10&page=" + n)]);
     expect(await numbers(it)).toEqual([1, 2, 3, 4, 5, 6].map((n) => String(1000000 + n)));
   });
 
@@ -132,7 +132,7 @@ describe("the history's panel", () => {
     it.choose("all");
     it.go();
     await it.done();
-    expect(it.asked.filter((u) => u.includes("order_status")).length).toBe(2);
+    expect(it.asked.filter((u) => u.includes("order_status")).length).toBe(3);
     expect((await numbers(it)).length).toBe(10);
   });
 
@@ -161,7 +161,7 @@ describe("the history's panel", () => {
     it.choose("all");
     it.go();
     await it.done();
-    expect(it.asked.filter((u) => u.includes("order_status")).length).toBe(1);
+    expect(it.asked.filter((u) => u.includes("order_status")).length).toBe(2);
     expect((await numbers(it)).length).toBe(10);
   });
 
@@ -243,8 +243,7 @@ describe("the history's panel", () => {
   });
 
   test("a page with no list, or an order's with no order, says to sign in and saves nothing", async () => {
-    const it = mount();
-    it.window.document.querySelector(".orders-list").remove();
+    const it = mount({ pages: ["<h1>Sign in</h1>"] });
     it.go();
     await it.done();
     expect(it.failed()).toBe(true);

@@ -130,7 +130,11 @@ Game Nerdz and MTGMintCard. The walk reads the list newest first until an
 order is older than the range or the list is done. A list that says how many
 orders it holds is done once that many are read, and a walk short of it
 fails; one that does not is done when it has no next page, or one already
-read.
+read. Its first page is asked for afresh, not read off the tab. An order
+read already on a later page, or a count that changed, says the list moved
+under the walk, which fails. Where an order's page does not read, the list is
+asked for once more at the end: a session that ended has no list to show, and
+the walk fails rather than leaving out every order after it.
 
 ## 6. Reading
 

@@ -83,7 +83,7 @@ describe("the history's panel", () => {
     const f = await p.file();
     expect(f.name).toBe("gamenerdz-orders-all.csv");
     expect(f.text).toBe(HEADER + "\n1000001,2026-11-25," + LINE + "\n");
-    expect(p.asked).toEqual([ORDER + "1000001"]);
+    expect(p.asked).toEqual([LIST, ORDER + "1000001"]);
     expect(p.tip()).toBe("Saved gamenerdz-orders-all.csv: 1 order");
   });
 
@@ -95,7 +95,7 @@ describe("the history's panel", () => {
     await p.done();
     const f = await p.file();
     expect(f.text.trim().split("\n").map((l) => l.split(",")[0])).toEqual(["Order Number", "1000001", "1000002"]);
-    expect(p.asked).toEqual([LIST + "&page=2", ORDER + "1000001", ORDER + "1000002"]);
+    expect(p.asked).toEqual([LIST, LIST + "&page=2", ORDER + "1000001", ORDER + "1000002"]);
     expect(f.name).toMatch(/^gamenerdz-orders-last-30-days-\d{4}-\d{2}-\d{2}\.csv$/);
   });
 
@@ -140,7 +140,7 @@ describe("the history's panel", () => {
     p.choose("days:30");
     p.go();
     await p.done();
-    expect([p.saved.length, p.tip(), p.asked.length]).toEqual([0, "No orders in that range", 0]);
+    expect([p.saved.length, p.tip(), p.asked.length]).toEqual([0, "No orders in that range", 1]);
   });
 
   test("fails, rather than saying there are none, where no order on the list reads", async () => {

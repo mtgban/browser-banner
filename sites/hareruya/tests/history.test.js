@@ -80,7 +80,7 @@ describe("the history", () => {
     expect(opened(it).length).toBe(10);
   });
 
-  test("a page that adds no order, short of the list's count, fails and saves nothing", async () => {
+  test("a page with orders already read, as when a new one arrives, fails and saves nothing", async () => {
     const pages = listPages(4);
     pages[1] = pages[0];
     const it = mount({ pages });
@@ -90,7 +90,7 @@ describe("the history", () => {
     expect(listed(it).length).toBe(2);
     expect(opened(it)).toEqual([]);
     expect(it.failed()).toBe(true);
-    expect(it.tip()).toBe("Hareruya's list holds 10 orders, and only 4 could be found; nothing saved");
+    expect(it.tip()).toBe("The order list changed while it was read; nothing saved, try again");
     expect(it.saved).toEqual([]);
   });
 
