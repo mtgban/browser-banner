@@ -24,7 +24,9 @@ globalThis.MKM = globalThis.MKM || {};
   }
 
   var panel = MKM.panel();
-  var working = false;
+  // run is the save waiting for its rates, or null. Escape clears it, and
+  // a rate that comes back to a run that is over writes nothing.
+  var run = null;
 
   var plural = MKM.plural;
 
@@ -56,14 +58,18 @@ globalThis.MKM = globalThis.MKM || {};
   }
 
   function save() {
-    if (working) {
+    if (run) {
       return;
     }
-    working = true;
+    var token = {};
+    run = token;
     panel.clear();
     panel.busy(true);
     rows().then(function (done) {
-      working = false;
+      if (run !== token) {
+        return;
+      }
+      run = null;
       panel.busy(false);
       var name = "cm-purchase-" + id + ".csv";
       MKM.download(done.csv, name);
@@ -74,7 +80,7 @@ globalThis.MKM = globalThis.MKM || {};
   // send hands the rows CSV would save to mtgban's upload. window.open needs
   // the click, so the tab opens at once and the rows follow it.
   function send() {
-    if (working) {
+    if (run) {
       return;
     }
     var done = null;
@@ -118,4 +124,10 @@ globalThis.MKM = globalThis.MKM || {};
   button("ban-send", "Send to BAN", send).disabled = !MKM.handoffURL(game) || !read.cards.length;
   button("ban-save", "CSV", save).disabled = !read.cards.length;
   document.body.appendChild(panel.root);
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && run) {
+      run = null;
+      panel.busy(false);
+    }
+  });
 })(globalThis.MKM);

@@ -43,7 +43,6 @@ globalThis.MKM = globalThis.MKM || {};
   // answer one meant for a person.
   var net = BAN.net("Cardmarket");
   MKM.CHALLENGE = net.CHALLENGE;
-  var deadline = net.deadline;
   var after = net.after;
 
   // nextPageURL answers with the next page's address, or "" at the end.
@@ -279,7 +278,6 @@ globalThis.MKM = globalThis.MKM || {};
   };
 
   MKM.PACE = PACE;
-  MKM.deadline = deadline;
   MKM.nextPageURL = nextPageURL;
   MKM.firstPageURL = firstPageURL;
   MKM.totalCount = totalCount;

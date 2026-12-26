@@ -747,5 +747,26 @@
     "find": "GRADES[row.getAttribute(\"data-condition\")] || conditionOf(titles)",
     "replace": "GRADES[row.getAttribute(\"data-condition\")] || \"\"",
     "expectFailing": "a grade whose number is not known is read off its tooltip"
+  },
+  {
+    "guard": "the rate feed is asked with a deadline",
+    "file": "src/rates.js",
+    "find": ", signal: deadline() }",
+    "replace": " }",
+    "expectFailing": "asks for the rate with a deadline on it"
+  },
+  {
+    "guard": "Escape ends a purchase's wait for a rate",
+    "file": "src/orderpage.js",
+    "find": "event.key === \"Escape\" && run",
+    "replace": "event.key === \"Esc\" && run",
+    "expectFailing": "Escape ends the wait for a rate, and a late one writes nothing"
+  },
+  {
+    "guard": "a rate that comes after Escape writes no file",
+    "file": "src/orderpage.js",
+    "find": "if (run !== token) {",
+    "replace": "if (false) {",
+    "expectFailing": "Escape ends the wait for a rate, and a late one writes nothing"
   }
 ]
