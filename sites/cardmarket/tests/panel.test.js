@@ -317,6 +317,27 @@ describe("clicking send", () => {
     expect(it.send().textContent).toBe("Send to BAN");
   });
 
+  test("a read is dropped when the table changes while it runs", async () => {
+    const it = mount();
+    let answer = null;
+    it.window.fetch = () => new Promise((done) => (answer = done));
+    it.save().click();
+    await it.settle(10);
+    expect(it.busy()).toBe(true);
+
+    const rows = [...it.window.document.querySelectorAll('[id^="stockRow"]')];
+    rows[0].parentNode.insertBefore(rows[rows.length - 1], rows[0]);
+    await it.settle(400);
+    expect(it.busy()).toBe(true);
+
+    answer({ ok: true, status: 200, json: () => Promise.resolve({ usd: { eur: 0.9 } }) });
+    await it.settle();
+    expect(it.busy()).toBe(false);
+    expect(it.markFailed()).toBe(true);
+    expect(it.tip()).toBe("The list changed while it was read, so nothing was saved");
+    expect(it.armed()).toBe(false);
+  });
+
   test("rows in hand are dropped when the scope changes", async () => {
     const it = mount();
     it.send().click();

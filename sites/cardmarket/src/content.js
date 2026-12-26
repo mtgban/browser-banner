@@ -475,6 +475,7 @@
   // in the same breath as asking for it.
   function read() {
     var mine = ++state.generation;
+    var table = tableState();
     function stale() {
       return mine !== state.generation;
     }
@@ -487,6 +488,12 @@
         busy(false);
         if (!done.csv) {
           say(done.note);
+          return null;
+        }
+        // The observer sits a read out, so a table refilled during one is
+        // caught here: these rows are of the list it replaced.
+        if (tableState() !== table) {
+          say("The list changed while it was read, so nothing was saved");
           return null;
         }
         return done;
