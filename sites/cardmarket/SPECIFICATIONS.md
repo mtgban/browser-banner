@@ -542,17 +542,13 @@ loosely.
 | fleshandblood | `fleshandblood.mtgban.com` |
 | riftbound | `riftbound.mtgban.com` |
 | gundam | `gundam.mtgban.com` |
-| palworld | `palworld.mtgban.com` |
 
-All nine games BAN prices, each verified answering `/upload/handoff`, and the
+All BAN games are here, each verified answering `/upload/handoff`. This is the
 table `core/handoff.js` keeps for every store: `curl` gets the same
 `Unauthorized` page from every one of them, which is what a request carrying
-no session is owed. **Palworld is in the table and unreachable** - Cardmarket
-does not sell it, so no path can name it. It is listed because the list that
-moves is Cardmarket's: Gundam arrived there after the first seven were wired
-up, and an entry costs less than a dead button on the day the next one does.
+no session is owed.
 
-What can be sent is the overlap, which is **eight** games. A game outside
+What can be sent is the overlap, which is every game above. A game outside
 it still gets the panel and the file; see §2.
 
 **The rows reach a deployment that does not scrape Cardmarket.**
