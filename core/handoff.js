@@ -25,7 +25,7 @@ globalThis.BAN = globalThis.BAN || {};
   // answers at the bare domain: magic.mtgban.com redirects there, which
   // changes the origin on the way, so it is named as it ends up.
   //
-  // All nine BAN prices are here. What a store can send is the overlap of
+  // All BAN games are here. What a store can send is the overlap of
   // this list and the games it reads, which the store decides.
   var HOSTS = {
     magic: "mtgban.com",
@@ -36,7 +36,6 @@ globalThis.BAN = globalThis.BAN || {};
     fleshandblood: "fleshandblood.mtgban.com",
     riftbound: "riftbound.mtgban.com",
     gundam: "gundam.mtgban.com",
-    palworld: "palworld.mtgban.com",
   };
 
   // GAMES is every game BAN prices.
